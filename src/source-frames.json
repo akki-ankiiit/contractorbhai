@@ -1,0 +1,5693 @@
+[
+  {
+    "id": "1:64",
+    "index": 1,
+    "name": "Overview",
+    "originalName": "Dashboard",
+    "size": {
+      "x": 402,
+      "y": 1417
+    },
+    "texts": [
+      {
+        "id": "1:77",
+        "text": "ContractorBhai",
+        "visible": true
+      },
+      {
+        "id": "1:91",
+        "text": "Good Morning",
+        "visible": true
+      },
+      {
+        "id": "1:94",
+        "text": "Natwar ​",
+        "visible": true
+      },
+      {
+        "id": "1:95",
+        "text": "👋",
+        "visible": true
+      },
+      {
+        "id": "1:98",
+        "text": "Track contractor growth, loyalty, and utilization.",
+        "visible": true
+      },
+      {
+        "id": "1:108",
+        "text": "Regional Manager · North Zone",
+        "visible": true
+      },
+      {
+        "id": "1:120",
+        "text": "Total",
+        "visible": true
+      },
+      {
+        "id": "1:123",
+        "text": "50",
+        "visible": true
+      },
+      {
+        "id": "1:124",
+        "text": "+4.2% this month",
+        "visible": true
+      },
+      {
+        "id": "1:133",
+        "text": "Active",
+        "visible": true
+      },
+      {
+        "id": "1:136",
+        "text": "279",
+        "visible": true
+      },
+      {
+        "id": "1:137",
+        "text": "+12 this week",
+        "visible": true
+      },
+      {
+        "id": "1:143",
+        "text": "Your Contractors",
+        "visible": true
+      },
+      {
+        "id": "1:145",
+        "text": "See All ​",
+        "visible": true
+      },
+      {
+        "id": "1:155",
+        "text": "A+",
+        "visible": true
+      },
+      {
+        "id": "1:159",
+        "text": "NILLU BHAIYA",
+        "visible": true
+      },
+      {
+        "id": "1:165",
+        "text": "Elite",
+        "visible": true
+      },
+      {
+        "id": "1:167",
+        "text": "Ajmer, Rajasthan",
+        "visible": true
+      },
+      {
+        "id": "1:174",
+        "text": "75% ",
+        "visible": true
+      },
+      {
+        "id": "1:192",
+        "text": "Rajasthani",
+        "visible": true
+      },
+      {
+        "id": "1:194",
+        "text": "Premium Regional",
+        "visible": true
+      },
+      {
+        "id": "1:201",
+        "text": "84% ",
+        "visible": true
+      },
+      {
+        "id": "1:203",
+        "text": "Utilization",
+        "visible": true
+      },
+      {
+        "id": "1:204",
+        "text": "₹27.8L",
+        "visible": true
+      },
+      {
+        "id": "1:207",
+        "text": "₹23.7L",
+        "visible": true
+      },
+      {
+        "id": "1:212",
+        "text": "GREY",
+        "visible": true
+      },
+      {
+        "id": "1:213",
+        "text": "Consumption",
+        "visible": true
+      },
+      {
+        "id": "1:226",
+        "text": "Loyalty Intent",
+        "visible": true
+      },
+      {
+        "id": "1:228",
+        "text": "(Deep Love)",
+        "visible": true
+      },
+      {
+        "id": "1:230",
+        "text": "5",
+        "visible": true
+      },
+      {
+        "id": "1:239",
+        "text": "Output",
+        "visible": true
+      },
+      {
+        "id": "1:240",
+        "text": "40L(4m)",
+        "visible": true
+      },
+      {
+        "id": "1:244",
+        "text": "Last meeting",
+        "visible": true
+      },
+      {
+        "id": "1:246",
+        "text": "05 May 2026",
+        "visible": true
+      },
+      {
+        "id": "1:256",
+        "text": "A+",
+        "visible": true
+      },
+      {
+        "id": "1:260",
+        "text": "NAGENDRA",
+        "visible": true
+      },
+      {
+        "id": "1:266",
+        "text": "Elite",
+        "visible": true
+      },
+      {
+        "id": "1:268",
+        "text": "Begusarai, Bihar",
+        "visible": true
+      },
+      {
+        "id": "1:275",
+        "text": "80% ",
+        "visible": true
+      },
+      {
+        "id": "1:293",
+        "text": "Rajasthani",
+        "visible": true
+      },
+      {
+        "id": "1:295",
+        "text": "Premium Regional",
+        "visible": true
+      },
+      {
+        "id": "1:302",
+        "text": "84% ",
+        "visible": true
+      },
+      {
+        "id": "1:304",
+        "text": "Utilization",
+        "visible": true
+      },
+      {
+        "id": "1:305",
+        "text": "₹27.8L",
+        "visible": true
+      },
+      {
+        "id": "1:308",
+        "text": "₹23.7L",
+        "visible": true
+      },
+      {
+        "id": "1:313",
+        "text": "GREY",
+        "visible": true
+      },
+      {
+        "id": "1:314",
+        "text": "Consumption",
+        "visible": true
+      },
+      {
+        "id": "1:327",
+        "text": "Loyalty Intent",
+        "visible": true
+      },
+      {
+        "id": "1:329",
+        "text": "(Deep Love)",
+        "visible": true
+      },
+      {
+        "id": "1:331",
+        "text": "5",
+        "visible": true
+      },
+      {
+        "id": "1:340",
+        "text": "Output",
+        "visible": true
+      },
+      {
+        "id": "1:341",
+        "text": "30L(8m)",
+        "visible": true
+      },
+      {
+        "id": "1:345",
+        "text": "Last meeting",
+        "visible": true
+      },
+      {
+        "id": "1:347",
+        "text": "04 May 2026",
+        "visible": true
+      },
+      {
+        "id": "1:357",
+        "text": "A",
+        "visible": true
+      },
+      {
+        "id": "1:361",
+        "text": "NAZIR",
+        "visible": true
+      },
+      {
+        "id": "1:367",
+        "text": "Elite",
+        "visible": true
+      },
+      {
+        "id": "1:369",
+        "text": "Aman Nagar, Bihar-Begusaray",
+        "visible": true
+      },
+      {
+        "id": "1:376",
+        "text": "90% ",
+        "visible": true
+      },
+      {
+        "id": "1:394",
+        "text": "Rajasthani",
+        "visible": true
+      },
+      {
+        "id": "1:396",
+        "text": "Premium Regional",
+        "visible": true
+      },
+      {
+        "id": "1:403",
+        "text": "84% ",
+        "visible": true
+      },
+      {
+        "id": "1:405",
+        "text": "Utilization",
+        "visible": true
+      },
+      {
+        "id": "1:406",
+        "text": "₹27.8L",
+        "visible": true
+      },
+      {
+        "id": "1:409",
+        "text": "₹23.7L",
+        "visible": true
+      },
+      {
+        "id": "1:414",
+        "text": "GREY",
+        "visible": true
+      },
+      {
+        "id": "1:415",
+        "text": "Consumption",
+        "visible": true
+      },
+      {
+        "id": "1:428",
+        "text": "Loyalty Intent",
+        "visible": true
+      },
+      {
+        "id": "1:430",
+        "text": "(Deep Love)",
+        "visible": true
+      },
+      {
+        "id": "1:432",
+        "text": "5",
+        "visible": true
+      },
+      {
+        "id": "1:441",
+        "text": "Output",
+        "visible": true
+      },
+      {
+        "id": "1:442",
+        "text": "20L(8m)",
+        "visible": true
+      },
+      {
+        "id": "1:446",
+        "text": "Last meeting",
+        "visible": true
+      },
+      {
+        "id": "1:448",
+        "text": "18 May 2026",
+        "visible": true
+      },
+      {
+        "id": "1:458",
+        "text": "A",
+        "visible": true
+      },
+      {
+        "id": "1:462",
+        "text": "RAJIV",
+        "visible": true
+      },
+      {
+        "id": "1:468",
+        "text": "Elite",
+        "visible": true
+      },
+      {
+        "id": "1:470",
+        "text": "Housing Board Colony, Pirda",
+        "visible": true
+      },
+      {
+        "id": "1:477",
+        "text": "90% ",
+        "visible": true
+      },
+      {
+        "id": "1:481",
+        "text": "Premium Regional",
+        "visible": true
+      },
+      {
+        "id": "1:486",
+        "text": "Chhattisagarhi",
+        "visible": true
+      },
+      {
+        "id": "1:609",
+        "text": "84% ",
+        "visible": true
+      },
+      {
+        "id": "1:611",
+        "text": "Utilization",
+        "visible": true
+      },
+      {
+        "id": "1:612",
+        "text": "₹27.8L",
+        "visible": true
+      },
+      {
+        "id": "1:615",
+        "text": "₹23.7L",
+        "visible": true
+      },
+      {
+        "id": "1:620",
+        "text": "GREY",
+        "visible": true
+      },
+      {
+        "id": "1:621",
+        "text": "Consumption",
+        "visible": true
+      },
+      {
+        "id": "1:634",
+        "text": "Loyalty Intent",
+        "visible": true
+      },
+      {
+        "id": "1:636",
+        "text": "(Deep Love)",
+        "visible": true
+      },
+      {
+        "id": "1:638",
+        "text": "5",
+        "visible": true
+      },
+      {
+        "id": "1:647",
+        "text": "Output",
+        "visible": true
+      },
+      {
+        "id": "1:648",
+        "text": "50L(6m)",
+        "visible": true
+      },
+      {
+        "id": "1:652",
+        "text": "Last meeting",
+        "visible": true
+      },
+      {
+        "id": "1:654",
+        "text": "22 May 2026",
+        "visible": true
+      },
+      {
+        "id": "1:670",
+        "text": "Home",
+        "visible": true
+      },
+      {
+        "id": "1:680",
+        "text": "Contractors",
+        "visible": true
+      },
+      {
+        "id": "1:689",
+        "text": "AI",
+        "visible": true
+      },
+      {
+        "id": "1:697",
+        "text": "Favorites",
+        "visible": true
+      },
+      {
+        "id": "1:705",
+        "text": "Profile",
+        "visible": true
+      }
+    ],
+    "images": [
+      {
+        "hash": "60b87ffb53eb20cf28c00f50b14bcf9265a82de2",
+        "id": "1:100",
+        "name": "IMG-37"
+      },
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:153",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "60c0da4453526f7a74dad1900fc8f409dda8c3cd",
+        "id": "1:153",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "a05be7c8081ecbd37487e880e5acc2dcc2d9271c",
+        "id": "1:191",
+        "name": "image 7"
+      },
+      {
+        "hash": "a9de8a5188aba6381575c531d6631c354d2410ee",
+        "id": "1:191",
+        "name": "image 7"
+      },
+      {
+        "hash": "54273ea9df33d394205c845c4ef37553bd9002a4",
+        "id": "1:209",
+        "name": "Generated Image August 28, 2025 - 9_07PM (2)"
+      },
+      {
+        "hash": "853fa2f9e5456c57d2a11b7a223a746500008aac",
+        "id": "1:209",
+        "name": "Generated Image August 28, 2025 - 9_07PM (2)"
+      },
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:254",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "60c0da4453526f7a74dad1900fc8f409dda8c3cd",
+        "id": "1:254",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "e65cfab08cb2567ec2dfbbceeccd77992971e0d8",
+        "id": "1:254",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "a05be7c8081ecbd37487e880e5acc2dcc2d9271c",
+        "id": "1:292",
+        "name": "image 7"
+      },
+      {
+        "hash": "a9de8a5188aba6381575c531d6631c354d2410ee",
+        "id": "1:292",
+        "name": "image 7"
+      },
+      {
+        "hash": "54273ea9df33d394205c845c4ef37553bd9002a4",
+        "id": "1:310",
+        "name": "Generated Image August 28, 2025 - 9_07PM (2)"
+      },
+      {
+        "hash": "853fa2f9e5456c57d2a11b7a223a746500008aac",
+        "id": "1:310",
+        "name": "Generated Image August 28, 2025 - 9_07PM (2)"
+      },
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:355",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "60c0da4453526f7a74dad1900fc8f409dda8c3cd",
+        "id": "1:355",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "e65cfab08cb2567ec2dfbbceeccd77992971e0d8",
+        "id": "1:355",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "5ed3b72b032b9e45d5d6140d84fe9ded0b34ea14",
+        "id": "1:355",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "a05be7c8081ecbd37487e880e5acc2dcc2d9271c",
+        "id": "1:393",
+        "name": "image 7"
+      },
+      {
+        "hash": "a9de8a5188aba6381575c531d6631c354d2410ee",
+        "id": "1:393",
+        "name": "image 7"
+      },
+      {
+        "hash": "54273ea9df33d394205c845c4ef37553bd9002a4",
+        "id": "1:411",
+        "name": "Generated Image August 28, 2025 - 9_07PM (2)"
+      },
+      {
+        "hash": "853fa2f9e5456c57d2a11b7a223a746500008aac",
+        "id": "1:411",
+        "name": "Generated Image August 28, 2025 - 9_07PM (2)"
+      },
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:456",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "60c0da4453526f7a74dad1900fc8f409dda8c3cd",
+        "id": "1:456",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "e65cfab08cb2567ec2dfbbceeccd77992971e0d8",
+        "id": "1:456",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "5ed3b72b032b9e45d5d6140d84fe9ded0b34ea14",
+        "id": "1:456",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "00e8c2ca18efff55f0c906b8f98ae90b00b2408c",
+        "id": "1:456",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "a05be7c8081ecbd37487e880e5acc2dcc2d9271c",
+        "id": "1:485",
+        "name": "image 7"
+      },
+      {
+        "hash": "a9de8a5188aba6381575c531d6631c354d2410ee",
+        "id": "1:485",
+        "name": "image 7"
+      },
+      {
+        "hash": "d43430065757684fc41187fab064305708785591",
+        "id": "1:601",
+        "name": "image 22"
+      },
+      {
+        "hash": "ec00316012d0af2693c633fd5eac2b63201ae21c",
+        "id": "1:601",
+        "name": "image 22"
+      },
+      {
+        "hash": "54273ea9df33d394205c845c4ef37553bd9002a4",
+        "id": "1:617",
+        "name": "Generated Image August 28, 2025 - 9_07PM (2)"
+      },
+      {
+        "hash": "853fa2f9e5456c57d2a11b7a223a746500008aac",
+        "id": "1:617",
+        "name": "Generated Image August 28, 2025 - 9_07PM (2)"
+      }
+    ]
+  },
+  {
+    "id": "1:707",
+    "index": 2,
+    "name": "Contractor profile",
+    "originalName": "Profile Page",
+    "size": {
+      "x": 402,
+      "y": 7642
+    },
+    "texts": [
+      {
+        "id": "1:719",
+        "text": "CONTRACTOR PROFILE",
+        "visible": true
+      },
+      {
+        "id": "1:720",
+        "text": "Last Updated : 20 May 2026",
+        "visible": true
+      },
+      {
+        "id": "1:741",
+        "text": "ContractorBhai",
+        "visible": true
+      },
+      {
+        "id": "1:750",
+        "text": "3",
+        "visible": true
+      },
+      {
+        "id": "1:759",
+        "text": "A+",
+        "visible": true
+      },
+      {
+        "id": "1:762",
+        "text": "MUKESH KUMAWAT",
+        "visible": true
+      },
+      {
+        "id": "1:763",
+        "text": "Profile",
+        "visible": true
+      },
+      {
+        "id": "1:777",
+        "text": "Elite",
+        "visible": true
+      },
+      {
+        "id": "1:779",
+        "text": "Highly Reliable",
+        "visible": true
+      },
+      {
+        "id": "1:781",
+        "text": "Premium Regional",
+        "visible": true
+      },
+      {
+        "id": "1:785",
+        "text": "75% ",
+        "visible": true
+      },
+      {
+        "id": "1:792",
+        "text": "84% ",
+        "visible": true
+      },
+      {
+        "id": "1:794",
+        "text": "Utilization",
+        "visible": true
+      },
+      {
+        "id": "1:795",
+        "text": "₹27.8L",
+        "visible": true
+      },
+      {
+        "id": "1:798",
+        "text": "₹23.7L",
+        "visible": true
+      },
+      {
+        "id": "1:803",
+        "text": "GREY",
+        "visible": true
+      },
+      {
+        "id": "1:819",
+        "text": "Rajasthani",
+        "visible": true
+      },
+      {
+        "id": "1:828",
+        "text": "Loyalty Intent",
+        "visible": true
+      },
+      {
+        "id": "1:834",
+        "text": "(Deep Love)",
+        "visible": true
+      },
+      {
+        "id": "1:836",
+        "text": "5",
+        "visible": true
+      },
+      {
+        "id": "1:845",
+        "text": "Output",
+        "visible": true
+      },
+      {
+        "id": "1:848",
+        "text": "20L\n(8m)",
+        "visible": true
+      },
+      {
+        "id": "1:856",
+        "text": "Origin",
+        "visible": true
+      },
+      {
+        "id": "1:859",
+        "text": "Ajmer \n(Rajasthan)",
+        "visible": true
+      },
+      {
+        "id": "1:867",
+        "text": "Age",
+        "visible": true
+      },
+      {
+        "id": "1:870",
+        "text": "48 Yrs",
+        "visible": true
+      },
+      {
+        "id": "1:871",
+        "text": "12 Jan 1978",
+        "visible": true
+      },
+      {
+        "id": "1:872",
+        "text": "Consumption",
+        "visible": true
+      },
+      {
+        "id": "1:880",
+        "text": "Call Contractor",
+        "visible": true
+      },
+      {
+        "id": "1:886",
+        "text": "WhatsApp",
+        "visible": true
+      },
+      {
+        "id": "1:890",
+        "text": "Last meeting",
+        "visible": true
+      },
+      {
+        "id": "1:892",
+        "text": "26 May 2026",
+        "visible": true
+      },
+      {
+        "id": "1:893",
+        "text": "3 days ago",
+        "visible": true
+      },
+      {
+        "id": "1:895",
+        "text": "Purpose",
+        "visible": true
+      },
+      {
+        "id": "1:900",
+        "text": "Delight/Relationship PR",
+        "visible": true
+      },
+      {
+        "id": "1:902",
+        "text": "Site Conversion",
+        "visible": true
+      },
+      {
+        "id": "1:904",
+        "text": "Tours Scheme Communication",
+        "visible": true
+      },
+      {
+        "id": "1:906",
+        "text": "Commission/Payment Settlement",
+        "visible": true
+      },
+      {
+        "id": "1:918",
+        "text": "Relationship Journey - 8 months",
+        "visible": true
+      },
+      {
+        "id": "1:933",
+        "text": "224",
+        "visible": true
+      },
+      {
+        "id": "1:934",
+        "text": "days",
+        "visible": true
+      },
+      {
+        "id": "1:937",
+        "text": "Databased",
+        "visible": true
+      },
+      {
+        "id": "1:940",
+        "text": "Aug ‘24",
+        "visible": true
+      },
+      {
+        "id": "1:953",
+        "text": "202",
+        "visible": true
+      },
+      {
+        "id": "1:954",
+        "text": "days",
+        "visible": true
+      },
+      {
+        "id": "1:956",
+        "text": "1st",
+        "visible": true
+      },
+      {
+        "id": "1:957",
+        "text": "contacted",
+        "visible": true
+      },
+      {
+        "id": "1:960",
+        "text": "Sep ‘24",
+        "visible": true
+      },
+      {
+        "id": "1:970",
+        "text": "154",
+        "visible": true
+      },
+      {
+        "id": "1:971",
+        "text": "1st Order - ",
+        "visible": true
+      },
+      {
+        "id": "1:972",
+        "text": "(Swarnbhoomi, B-21)",
+        "visible": true
+      },
+      {
+        "id": "1:973",
+        "text": "50 bags",
+        "visible": true
+      },
+      {
+        "id": "1:974",
+        "text": "days",
+        "visible": true
+      },
+      {
+        "id": "1:977",
+        "text": "Onboarded",
+        "visible": true
+      },
+      {
+        "id": "1:980",
+        "text": "Oct ‘24",
+        "visible": true
+      },
+      {
+        "id": "1:990",
+        "text": "103",
+        "visible": true
+      },
+      {
+        "id": "1:991",
+        "text": "days",
+        "visible": true
+      },
+      {
+        "id": "1:994",
+        "text": "Love",
+        "visible": true
+      },
+      {
+        "id": "1:997",
+        "text": "Nov ‘24",
+        "visible": true
+      },
+      {
+        "id": "1:1007",
+        "text": "55",
+        "visible": true
+      },
+      {
+        "id": "1:1008",
+        "text": "days",
+        "visible": true
+      },
+      {
+        "id": "1:1011",
+        "text": "Deep Love",
+        "visible": true
+      },
+      {
+        "id": "1:1014",
+        "text": "Dec ‘24",
+        "visible": true
+      },
+      {
+        "id": "1:1027",
+        "text": "Relationship Investment",
+        "visible": true
+      },
+      {
+        "id": "1:1032",
+        "text": "0.1L",
+        "visible": true
+      },
+      {
+        "id": "1:1033",
+        "text": "0.4L",
+        "visible": true
+      },
+      {
+        "id": "1:1034",
+        "text": "0.7L",
+        "visible": true
+      },
+      {
+        "id": "1:1035",
+        "text": "1.2L",
+        "visible": true
+      },
+      {
+        "id": "1:1036",
+        "text": "sampling/trial",
+        "visible": true
+      },
+      {
+        "id": "1:1037",
+        "text": "1st order",
+        "visible": true
+      },
+      {
+        "id": "1:1038",
+        "text": "love stage",
+        "visible": true
+      },
+      {
+        "id": "1:1039",
+        "text": "deep love",
+        "visible": true
+      },
+      {
+        "id": "1:1043",
+        "text": "CAC Expenditure ( ₹ ) ",
+        "visible": true
+      },
+      {
+        "id": "1:1053",
+        "text": "ROI - CAC : LTV ",
+        "visible": true
+      },
+      {
+        "id": "1:1055",
+        "text": "8 months",
+        "visible": true
+      },
+      {
+        "id": "1:1056",
+        "text": "(as of today)",
+        "visible": true
+      },
+      {
+        "id": "1:1060",
+        "text": "Gross Margins (CM1)",
+        "visible": true
+      },
+      {
+        "id": "1:1063",
+        "text": "40",
+        "visible": true
+      },
+      {
+        "id": "1:1067",
+        "text": "CM2",
+        "visible": true
+      },
+      {
+        "id": "1:1070",
+        "text": "15",
+        "visible": true
+      },
+      {
+        "id": "1:1080",
+        "text": "Sales with us",
+        "visible": true
+      },
+      {
+        "id": "1:1088",
+        "text": "Total Sites Worked",
+        "visible": true
+      },
+      {
+        "id": "1:1091",
+        "text": "11",
+        "visible": true
+      },
+      {
+        "id": "1:1095",
+        "text": "Average Quarterly (Last 4)",
+        "visible": true
+      },
+      {
+        "id": "1:1098",
+        "text": "₹12L",
+        "visible": true
+      },
+      {
+        "id": "1:1103",
+        "text": "Active Type",
+        "visible": true
+      },
+      {
+        "id": "1:1106",
+        "text": "Steady Growth",
+        "visible": true
+      },
+      {
+        "id": "1:1110",
+        "text": "Average Monthly (Last 6)",
+        "visible": true
+      },
+      {
+        "id": "1:1113",
+        "text": "₹4L",
+        "visible": true
+      },
+      {
+        "id": "1:1115",
+        "text": "Monthly (Quarter)",
+        "visible": true
+      },
+      {
+        "id": "1:1117",
+        "text": "Quarterly (till date)",
+        "visible": true
+      },
+      {
+        "id": "1:1119",
+        "text": "Monthly (Year)",
+        "visible": true
+      },
+      {
+        "id": "1:1121",
+        "text": "Monthly (till date)",
+        "visible": true
+      },
+      {
+        "id": "1:1126",
+        "text": "Quarterly (Year)",
+        "visible": true
+      },
+      {
+        "id": "1:1137",
+        "text": "Feb",
+        "visible": true
+      },
+      {
+        "id": "1:1138",
+        "text": "40%",
+        "visible": true
+      },
+      {
+        "id": "1:1139",
+        "text": "75%",
+        "visible": true
+      },
+      {
+        "id": "1:1140",
+        "text": "100%",
+        "visible": true
+      },
+      {
+        "id": "1:1141",
+        "text": "100%",
+        "visible": true
+      },
+      {
+        "id": "1:1149",
+        "text": "March",
+        "visible": true
+      },
+      {
+        "id": "1:1157",
+        "text": "April",
+        "visible": true
+      },
+      {
+        "id": "1:1163",
+        "text": "2L",
+        "visible": true
+      },
+      {
+        "id": "1:1164",
+        "text": "12 days",
+        "visible": true
+      },
+      {
+        "id": "1:1167",
+        "text": "May",
+        "visible": true
+      },
+      {
+        "id": "1:1168",
+        "text": "5L",
+        "visible": true
+      },
+      {
+        "id": "1:1169",
+        "text": "3L",
+        "visible": true
+      },
+      {
+        "id": "1:1170",
+        "text": "2L",
+        "visible": true
+      },
+      {
+        "id": "1:1171",
+        "text": "5L",
+        "visible": true
+      },
+      {
+        "id": "1:1172",
+        "text": "4L",
+        "visible": true
+      },
+      {
+        "id": "1:1184",
+        "text": "Personal Assessment",
+        "visible": true
+      },
+      {
+        "id": "1:1186",
+        "text": "As per RM",
+        "visible": true
+      },
+      {
+        "id": "1:1200",
+        "text": "Growth Potential",
+        "visible": true
+      },
+      {
+        "id": "1:1203",
+        "text": "4/5",
+        "visible": true
+      },
+      {
+        "id": "1:1215",
+        "text": "Market Influence",
+        "visible": true
+      },
+      {
+        "id": "1:1218",
+        "text": "3/5",
+        "visible": true
+      },
+      {
+        "id": "1:1226",
+        "text": "Market Influence",
+        "visible": true
+      },
+      {
+        "id": "1:1229",
+        "text": "3/5",
+        "visible": true
+      },
+      {
+        "id": "1:1239",
+        "text": "Bootlicking",
+        "visible": true
+      },
+      {
+        "id": "1:1240",
+        "text": "Relationship Type",
+        "visible": true
+      },
+      {
+        "id": "1:1243",
+        "text": "Dealmaking",
+        "visible": true
+      },
+      {
+        "id": "1:1252",
+        "text": "Follow-up Frequency required ",
+        "visible": true
+      },
+      {
+        "id": "1:1255",
+        "text": "3/5",
+        "visible": true
+      },
+      {
+        "id": "1:1269",
+        "text": "Credit Score",
+        "visible": true
+      },
+      {
+        "id": "1:1273",
+        "text": "Overall Credit Score",
+        "visible": true
+      },
+      {
+        "id": "1:1276",
+        "text": "888",
+        "visible": true
+      },
+      {
+        "id": "1:1280",
+        "text": "Last updated",
+        "visible": true
+      },
+      {
+        "id": "1:1283",
+        "text": "12 Jan 2026",
+        "visible": true
+      },
+      {
+        "id": "1:1301",
+        "text": "Media & Hobbies ",
+        "visible": true
+      },
+      {
+        "id": "1:1315",
+        "text": "Youtube",
+        "visible": true
+      },
+      {
+        "id": "1:1318",
+        "text": "3/4",
+        "visible": true
+      },
+      {
+        "id": "1:1329",
+        "text": "Dream Material Purchase",
+        "visible": true
+      },
+      {
+        "id": "1:1332",
+        "text": "Defender",
+        "visible": true
+      },
+      {
+        "id": "1:1334",
+        "text": "Fav Youtube Channel",
+        "visible": true
+      },
+      {
+        "id": "1:1335",
+        "text": "AAJ TAK YouTube",
+        "visible": true
+      },
+      {
+        "id": "1:1336",
+        "text": "Dhruv Rathee",
+        "visible": true
+      },
+      {
+        "id": "1:1337",
+        "text": "Nat Geo Channel",
+        "visible": true
+      },
+      {
+        "id": "1:1343",
+        "text": "Fav Web-series or movie",
+        "visible": true
+      },
+      {
+        "id": "1:1346",
+        "text": "Ram Teri Ganga Maili",
+        "visible": true
+      },
+      {
+        "id": "1:1347",
+        "text": "Mirzapur",
+        "visible": true
+      },
+      {
+        "id": "1:1348",
+        "text": "Gangs of Wasseypur",
+        "visible": true
+      },
+      {
+        "id": "1:1360",
+        "text": "Instagram",
+        "visible": true
+      },
+      {
+        "id": "1:1363",
+        "text": "2/4",
+        "visible": true
+      },
+      {
+        "id": "1:1367",
+        "text": "Facebook",
+        "visible": true
+      },
+      {
+        "id": "1:1378",
+        "text": "4/4",
+        "visible": true
+      },
+      {
+        "id": "1:1404",
+        "text": "Body Dimension",
+        "visible": true
+      },
+      {
+        "id": "1:1420",
+        "text": "Shirt/Tshirt Size",
+        "visible": true
+      },
+      {
+        "id": "1:1423",
+        "text": "XL",
+        "visible": true
+      },
+      {
+        "id": "1:1427",
+        "text": "Waist",
+        "visible": true
+      },
+      {
+        "id": "1:1430",
+        "text": "36",
+        "visible": true
+      },
+      {
+        "id": "1:1436",
+        "text": "Height",
+        "visible": true
+      },
+      {
+        "id": "1:1441",
+        "text": "5’ 10”",
+        "visible": true
+      },
+      {
+        "id": "1:1445",
+        "text": "Shoe Size",
+        "visible": true
+      },
+      {
+        "id": "1:1448",
+        "text": "10",
+        "visible": true
+      },
+      {
+        "id": "1:1452",
+        "text": "Skin color",
+        "visible": true
+      },
+      {
+        "id": "1:1475",
+        "text": "Travel, Food, Drinks & Heath/Fitness ",
+        "visible": true
+      },
+      {
+        "id": "1:1492",
+        "text": "Travel Freak",
+        "visible": true
+      },
+      {
+        "id": "1:1495",
+        "text": "3/4",
+        "visible": true
+      },
+      {
+        "id": "1:1502",
+        "text": "Health & Fitness",
+        "visible": true
+      },
+      {
+        "id": "1:1507",
+        "text": "Obesity",
+        "visible": true
+      },
+      {
+        "id": "1:1510",
+        "text": "3/4",
+        "visible": true
+      },
+      {
+        "id": "1:1519",
+        "text": "Overall health score",
+        "visible": true
+      },
+      {
+        "id": "1:1522",
+        "text": "2/4",
+        "visible": true
+      },
+      {
+        "id": "1:1529",
+        "text": "Reasons:",
+        "visible": true
+      },
+      {
+        "id": "1:1530",
+        "text": "High BP & Sugar\nbad micro-vitals\nHigh Cholestrol",
+        "visible": true
+      },
+      {
+        "id": "1:1546",
+        "text": "Thailand",
+        "visible": true
+      },
+      {
+        "id": "1:1547",
+        "text": "Dream Destination",
+        "visible": true
+      },
+      {
+        "id": "1:1556",
+        "text": "Alcohol Habit",
+        "visible": true
+      },
+      {
+        "id": "1:1565",
+        "text": "(Everyday) 5/5",
+        "visible": true
+      },
+      {
+        "id": "1:1570",
+        "text": "Fav Liquor Brand ",
+        "visible": true
+      },
+      {
+        "id": "1:1572",
+        "text": "Old Monk",
+        "visible": true
+      },
+      {
+        "id": "1:1573",
+        "text": "Glenfiddich",
+        "visible": true
+      },
+      {
+        "id": "1:1579",
+        "text": "Non-vegetarian",
+        "visible": true
+      },
+      {
+        "id": "1:1583",
+        "text": "Maruti Baleno",
+        "visible": true
+      },
+      {
+        "id": "1:1587",
+        "text": "Chain Smoker",
+        "visible": true
+      },
+      {
+        "id": "1:1590",
+        "text": "View PDF",
+        "visible": true
+      },
+      {
+        "id": "1:1602",
+        "text": "Premiumness & work quality",
+        "visible": true
+      },
+      {
+        "id": "1:1624",
+        "text": "Top 1%",
+        "visible": true
+      },
+      {
+        "id": "1:1625",
+        "text": "(CG)",
+        "visible": true
+      },
+      {
+        "id": "1:1635",
+        "text": "Worksmanship/Skillfullness Finnese ",
+        "visible": true
+      },
+      {
+        "id": "1:1638",
+        "text": "3/4",
+        "visible": true
+      },
+      {
+        "id": "1:1641",
+        "text": "Worked under Babulal & worked upwards from mistry than manager from day 0 ",
+        "visible": true
+      },
+      {
+        "id": "1:1646",
+        "text": "Reliability/ Trust Score  ",
+        "visible": true
+      },
+      {
+        "id": "1:1649",
+        "text": "3/4",
+        "visible": true
+      },
+      {
+        "id": "1:1652",
+        "text": "Very few instances of leaving site incomplete found. ",
+        "visible": true
+      },
+      {
+        "id": "1:1659",
+        "text": "Financial Management Savvyness",
+        "visible": true
+      },
+      {
+        "id": "1:1662",
+        "text": "4/4",
+        "visible": true
+      },
+      {
+        "id": "1:1665",
+        "text": "Organized & disciplined in personal & business finances. Top quality paymaster ",
+        "visible": true
+      },
+      {
+        "id": "1:1672",
+        "text": "Systematic & Organized",
+        "visible": true
+      },
+      {
+        "id": "1:1675",
+        "text": "4/4",
+        "visible": true
+      },
+      {
+        "id": "1:1678",
+        "text": "from management of sites, payroll to team & policies around his work  ",
+        "visible": true
+      },
+      {
+        "id": "1:1685",
+        "text": "Tech Friendly",
+        "visible": true
+      },
+      {
+        "id": "1:1688",
+        "text": "4/4",
+        "visible": true
+      },
+      {
+        "id": "1:1703",
+        "text": "Landmark Sites",
+        "visible": true
+      },
+      {
+        "id": "1:1712",
+        "text": "Swarnbhoomi, B12 (Phase 1)",
+        "visible": true
+      },
+      {
+        "id": "1:1713",
+        "text": "Sapphire Greens, 44C",
+        "visible": true
+      },
+      {
+        "id": "1:1714",
+        "text": "Humming Sanjeeva, 9A",
+        "visible": true
+      },
+      {
+        "id": "1:1719",
+        "text": "Expertise",
+        "visible": true
+      },
+      {
+        "id": "1:1722",
+        "text": "3/4",
+        "visible": true
+      },
+      {
+        "id": "1:1727",
+        "text": "Education",
+        "visible": true
+      },
+      {
+        "id": "1:1730",
+        "text": "2/4",
+        "visible": true
+      },
+      {
+        "id": "1:1737",
+        "text": "Marble Finness",
+        "visible": true
+      },
+      {
+        "id": "1:1746",
+        "text": "Educated ",
+        "visible": true
+      },
+      {
+        "id": "1:1747",
+        "text": "12th dropout, but self taught in English & good with numbers.  ",
+        "visible": true
+      },
+      {
+        "id": "1:1749",
+        "text": "4/4",
+        "visible": true
+      },
+      {
+        "id": "1:1757",
+        "text": "ePoxy finishing ",
+        "visible": true
+      },
+      {
+        "id": "1:1758",
+        "text": "LV of Contractors : Only deals in luxury villas.",
+        "visible": true
+      },
+      {
+        "id": "1:1765",
+        "text": "Price/sqft (Premiumness)",
+        "visible": true
+      },
+      {
+        "id": "1:1768",
+        "text": "4/4",
+        "visible": true
+      },
+      {
+        "id": "1:1782",
+        "text": "Important Others",
+        "visible": true
+      },
+      {
+        "id": "1:1796",
+        "text": "Political Fanatic",
+        "visible": true
+      },
+      {
+        "id": "1:1799",
+        "text": "3/4",
+        "visible": true
+      },
+      {
+        "id": "1:1809",
+        "text": "Kids pro education",
+        "visible": true
+      },
+      {
+        "id": "1:1812",
+        "text": "3/4",
+        "visible": true
+      },
+      {
+        "id": "1:1815",
+        "text": "Serious, wants to make him an engineer, son studies in RV college (bnglr)",
+        "visible": true
+      },
+      {
+        "id": "1:1836",
+        "text": "Fav Local Politician",
+        "visible": true
+      },
+      {
+        "id": "1:1837",
+        "text": "Vikash Upadhyay",
+        "visible": true
+      },
+      {
+        "id": "1:1841",
+        "text": "Fav National Politician",
+        "visible": true
+      },
+      {
+        "id": "1:1842",
+        "text": "Narendra Modi",
+        "visible": true
+      },
+      {
+        "id": "1:1846",
+        "text": "Fav Party",
+        "visible": true
+      },
+      {
+        "id": "1:1847",
+        "text": "BJP",
+        "visible": true
+      },
+      {
+        "id": "1:1848",
+        "text": "Favourite ",
+        "visible": true
+      },
+      {
+        "id": "1:1857",
+        "text": "Ideological Type",
+        "visible": true
+      },
+      {
+        "id": "1:1858",
+        "text": "Right Wing",
+        "visible": true
+      },
+      {
+        "id": "1:1862",
+        "text": "Fav Baba/Cult Figure",
+        "visible": true
+      },
+      {
+        "id": "1:1863",
+        "text": "Dhirendra Shastri",
+        "visible": true
+      },
+      {
+        "id": "1:1866",
+        "text": "Last 30 Years",
+        "visible": true
+      },
+      {
+        "id": "1:1868",
+        "text": "RSS Member",
+        "visible": true
+      },
+      {
+        "id": "1:1869",
+        "text": "Religion Fanatic",
+        "visible": true
+      },
+      {
+        "id": "1:1916",
+        "text": "Religion Fanatic",
+        "visible": true
+      },
+      {
+        "id": "1:1917",
+        "text": "Hindutva",
+        "visible": true
+      },
+      {
+        "id": "1:1919",
+        "text": "3/4",
+        "visible": true
+      },
+      {
+        "id": "1:1927",
+        "text": "Astrology Belief",
+        "visible": true
+      },
+      {
+        "id": "1:1930",
+        "text": "3/4",
+        "visible": true
+      },
+      {
+        "id": "1:1938",
+        "text": "God Belief",
+        "visible": true
+      },
+      {
+        "id": "1:1939",
+        "text": "Atheist",
+        "visible": true
+      },
+      {
+        "id": "1:1940",
+        "text": "Devotional",
+        "visible": true
+      },
+      {
+        "id": "1:1943",
+        "text": "2/4",
+        "visible": true
+      },
+      {
+        "id": "1:1951",
+        "text": "Ideal worship fanatic",
+        "visible": true
+      },
+      {
+        "id": "1:1954",
+        "text": "3/4",
+        "visible": true
+      },
+      {
+        "id": "1:1957",
+        "text": "Superstition",
+        "visible": true
+      },
+      {
+        "id": "1:1979",
+        "text": "Tharak Level",
+        "visible": true
+      },
+      {
+        "id": "1:1982",
+        "text": "3/4",
+        "visible": true
+      },
+      {
+        "id": "1:1985",
+        "text": "Extremely interested and motivated for upcoming Thailand tour 😉",
+        "visible": true
+      },
+      {
+        "id": "1:1992",
+        "text": "Online E-Satta ",
+        "visible": true
+      },
+      {
+        "id": "1:1995",
+        "text": "3/4",
+        "visible": true
+      },
+      {
+        "id": "1:2005",
+        "text": "Zupee App",
+        "visible": true
+      },
+      {
+        "id": "1:2011",
+        "text": "LUDO King",
+        "visible": true
+      },
+      {
+        "id": "1:2016",
+        "text": "Junglee Rummy",
+        "visible": true
+      },
+      {
+        "id": "1:2017",
+        "text": "Favourite Apps",
+        "visible": true
+      },
+      {
+        "id": "1:2020",
+        "text": "Hobbies / Interests : ",
+        "visible": true
+      },
+      {
+        "id": "1:2022",
+        "text": "Cricket",
+        "visible": true
+      },
+      {
+        "id": "1:2033",
+        "text": "4/4",
+        "visible": true
+      },
+      {
+        "id": "1:2041",
+        "text": "Karaoke Singer",
+        "visible": true
+      },
+      {
+        "id": "1:2045",
+        "text": "Shayari",
+        "visible": true
+      },
+      {
+        "id": "1:2049",
+        "text": "Dancer",
+        "visible": true
+      },
+      {
+        "id": "1:2061",
+        "text": "Gift Preferences",
+        "visible": true
+      },
+      {
+        "id": "1:2067",
+        "text": "iPhone 15 Pro",
+        "visible": true
+      },
+      {
+        "id": "1:2073",
+        "text": "120,000 pts",
+        "visible": true
+      },
+      {
+        "id": "1:2075",
+        "text": "67%",
+        "visible": true
+      },
+      {
+        "id": "1:2082",
+        "text": "MacBook Pro 14\"",
+        "visible": true
+      },
+      {
+        "id": "1:2088",
+        "text": "180,000 pts",
+        "visible": true
+      },
+      {
+        "id": "1:2090",
+        "text": "100%",
+        "visible": true
+      },
+      {
+        "id": "1:2097",
+        "text": "AirPods Pro 2",
+        "visible": true
+      },
+      {
+        "id": "1:2103",
+        "text": "35,000 pts",
+        "visible": true
+      },
+      {
+        "id": "1:2105",
+        "text": "19%",
+        "visible": true
+      },
+      {
+        "id": "1:2112",
+        "text": "Samsung Split AC",
+        "visible": true
+      },
+      {
+        "id": "1:2118",
+        "text": "55,000 pts",
+        "visible": true
+      },
+      {
+        "id": "1:2120",
+        "text": "31%",
+        "visible": true
+      },
+      {
+        "id": "1:2127",
+        "text": "Sony WH-1000XM5",
+        "visible": true
+      },
+      {
+        "id": "1:2133",
+        "text": "28,000 pts",
+        "visible": true
+      },
+      {
+        "id": "1:2135",
+        "text": "16%",
+        "visible": true
+      },
+      {
+        "id": "1:2142",
+        "text": "Gold Coin (8g)",
+        "visible": true
+      },
+      {
+        "id": "1:2148",
+        "text": "52,000 pts",
+        "visible": true
+      },
+      {
+        "id": "1:2150",
+        "text": "29%",
+        "visible": true
+      },
+      {
+        "id": "1:2157",
+        "text": "Smart Watch Ultra",
+        "visible": true
+      },
+      {
+        "id": "1:2163",
+        "text": "42,000 pts",
+        "visible": true
+      },
+      {
+        "id": "1:2165",
+        "text": "23%",
+        "visible": true
+      },
+      {
+        "id": "1:2172",
+        "text": "Kitchen Mixer",
+        "visible": true
+      },
+      {
+        "id": "1:2178",
+        "text": "18,000 pts",
+        "visible": true
+      },
+      {
+        "id": "1:2180",
+        "text": "10%",
+        "visible": true
+      },
+      {
+        "id": "1:2187",
+        "text": "Tablet Pad",
+        "visible": true
+      },
+      {
+        "id": "1:2193",
+        "text": "38,000 pts",
+        "visible": true
+      },
+      {
+        "id": "1:2195",
+        "text": "21%",
+        "visible": true
+      },
+      {
+        "id": "1:2202",
+        "text": "Travel Suitcase Set",
+        "visible": true
+      },
+      {
+        "id": "1:2208",
+        "text": "25,000 pts",
+        "visible": true
+      },
+      {
+        "id": "1:2210",
+        "text": "14%",
+        "visible": true
+      },
+      {
+        "id": "1:2217",
+        "text": "Dinner Voucher",
+        "visible": true
+      },
+      {
+        "id": "1:2223",
+        "text": "12,000 pts",
+        "visible": true
+      },
+      {
+        "id": "1:2225",
+        "text": "7%",
+        "visible": true
+      },
+      {
+        "id": "1:2232",
+        "text": "LED TV 55\"",
+        "visible": true
+      },
+      {
+        "id": "1:2238",
+        "text": "68,000 pts",
+        "visible": true
+      },
+      {
+        "id": "1:2240",
+        "text": "38%",
+        "visible": true
+      },
+      {
+        "id": "1:2247",
+        "text": "Redeemed Gifts (4)",
+        "visible": true
+      },
+      {
+        "id": "1:2254",
+        "text": "Tablet Pad",
+        "visible": true
+      },
+      {
+        "id": "1:2257",
+        "text": "Tech-savvy contractor bonus",
+        "visible": true
+      },
+      {
+        "id": "1:2260",
+        "text": "21 Nov 2024",
+        "visible": true
+      },
+      {
+        "id": "1:2272",
+        "text": "MacBook Pro 14\"",
+        "visible": true
+      },
+      {
+        "id": "1:2275",
+        "text": "Top performing contractor of the year",
+        "visible": true
+      },
+      {
+        "id": "1:2278",
+        "text": "28 Apr 2023",
+        "visible": true
+      },
+      {
+        "id": "1:2290",
+        "text": "Smart Watch Ultra",
+        "visible": true
+      },
+      {
+        "id": "1:2293",
+        "text": "Modern tech adoption bonus",
+        "visible": true
+      },
+      {
+        "id": "1:2296",
+        "text": "7 Dec 2024",
+        "visible": true
+      },
+      {
+        "id": "1:2312",
+        "text": "Family Details",
+        "visible": true
+      },
+      {
+        "id": "1:2329",
+        "text": "Marital Status",
+        "visible": true
+      },
+      {
+        "id": "1:2331",
+        "text": "Married",
+        "visible": true
+      },
+      {
+        "id": "1:2340",
+        "text": "Wife Name",
+        "visible": true
+      },
+      {
+        "id": "1:2342",
+        "text": "Rekha",
+        "visible": true
+      },
+      {
+        "id": "1:2353",
+        "text": "Wife's Birthday",
+        "visible": true
+      },
+      {
+        "id": "1:2355",
+        "text": "18 Jul",
+        "visible": true
+      },
+      {
+        "id": "1:2364",
+        "text": "Anniversary",
+        "visible": true
+      },
+      {
+        "id": "1:2366",
+        "text": "5 Dec",
+        "visible": true
+      },
+      {
+        "id": "1:2375",
+        "text": "Children",
+        "visible": true
+      },
+      {
+        "id": "1:2377",
+        "text": "2",
+        "visible": true
+      },
+      {
+        "id": "1:2386",
+        "text": "Child Birthday",
+        "visible": true
+      },
+      {
+        "id": "1:2388",
+        "text": "12 Jun, 15 Apr",
+        "visible": true
+      },
+      {
+        "id": "1:2398",
+        "text": "Passport",
+        "visible": true
+      },
+      {
+        "id": "1:2400",
+        "text": "No",
+        "visible": true
+      },
+      {
+        "id": "1:2409",
+        "text": "Gifts",
+        "visible": true
+      },
+      {
+        "id": "1:2416",
+        "text": "Tours",
+        "visible": true
+      },
+      {
+        "id": "1:2426",
+        "text": "Events attended",
+        "visible": true
+      },
+      {
+        "id": "1:2441",
+        "text": "This meeting was held in Maira Raipur, annual meeting with more than 5000 contractors attended this event.",
+        "visible": true
+      },
+      {
+        "id": "1:2447",
+        "text": "Kamdhenu Group Annual Meet",
+        "visible": true
+      },
+      {
+        "id": "1:2448",
+        "text": "Maira, Raipur",
+        "visible": true
+      },
+      {
+        "id": "1:2449",
+        "text": "28 Aug 2025",
+        "visible": true
+      },
+      {
+        "id": "1:2460",
+        "text": "K-Series Launch Event",
+        "visible": true
+      },
+      {
+        "id": "1:2461",
+        "text": "Mayfair, Raipur",
+        "visible": true
+      },
+      {
+        "id": "1:2462",
+        "text": "31 Nov 2025",
+        "visible": true
+      },
+      {
+        "id": "1:2471",
+        "text": "K-Series Feedback Session",
+        "visible": true
+      },
+      {
+        "id": "1:2472",
+        "text": "Courtyard Marriot, Raipur",
+        "visible": true
+      },
+      {
+        "id": "1:2473",
+        "text": "05 Dec 2025",
+        "visible": true
+      },
+      {
+        "id": "1:2482",
+        "text": "Post-Launch Review",
+        "visible": true
+      },
+      {
+        "id": "1:2483",
+        "text": "Babylon Capital, Raipur",
+        "visible": true
+      },
+      {
+        "id": "1:2484",
+        "text": "15 Dec 2025",
+        "visible": true
+      },
+      {
+        "id": "1:2495",
+        "text": "Awards & Achievements",
+        "visible": true
+      },
+      {
+        "id": "1:2508",
+        "text": "Contractor of the Year",
+        "visible": true
+      },
+      {
+        "id": "1:2509",
+        "text": "Jan 2025",
+        "visible": true
+      },
+      {
+        "id": "1:2513",
+        "text": "Kamdhenu Dhurandhar",
+        "visible": true
+      },
+      {
+        "id": "1:2514",
+        "text": "Mar 2026",
+        "visible": true
+      },
+      {
+        "id": "1:2524",
+        "text": "Home",
+        "visible": true
+      },
+      {
+        "id": "1:2532",
+        "text": "Contractors",
+        "visible": true
+      },
+      {
+        "id": "1:2541",
+        "text": "AI",
+        "visible": true
+      },
+      {
+        "id": "1:2549",
+        "text": "Favorites",
+        "visible": true
+      },
+      {
+        "id": "1:2557",
+        "text": "Profile",
+        "visible": true
+      }
+    ],
+    "images": [
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:757",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "54273ea9df33d394205c845c4ef37553bd9002a4",
+        "id": "1:800",
+        "name": "Generated Image August 28, 2025 - 9_07PM (2)"
+      },
+      {
+        "hash": "853fa2f9e5456c57d2a11b7a223a746500008aac",
+        "id": "1:800",
+        "name": "Generated Image August 28, 2025 - 9_07PM (2)"
+      },
+      {
+        "hash": "a05be7c8081ecbd37487e880e5acc2dcc2d9271c",
+        "id": "1:818",
+        "name": "image 7"
+      },
+      {
+        "hash": "a9de8a5188aba6381575c531d6631c354d2410ee",
+        "id": "1:818",
+        "name": "image 7"
+      },
+      {
+        "hash": "54273ea9df33d394205c845c4ef37553bd9002a4",
+        "id": "1:924",
+        "name": "Generated Image August 28, 2025 - 9_07PM (2)"
+      },
+      {
+        "hash": "853fa2f9e5456c57d2a11b7a223a746500008aac",
+        "id": "1:924",
+        "name": "Generated Image August 28, 2025 - 9_07PM (2)"
+      },
+      {
+        "hash": "9f1347694031f50846cf4dc2b15c7c982e401652",
+        "id": "1:1331",
+        "name": "Rectangle 234"
+      },
+      {
+        "hash": "d2d81e8add92bb77f48fec15ae6be80a02294fa3",
+        "id": "1:1339",
+        "name": "Rectangle 234"
+      },
+      {
+        "hash": "d974a0b01ce93eaec054936bebb5e51645fbafc1",
+        "id": "1:1340",
+        "name": "Rectangle 235"
+      },
+      {
+        "hash": "f88119ddf9fe00b62942db9c8a7243987f70995e",
+        "id": "1:1341",
+        "name": "Rectangle 236"
+      },
+      {
+        "hash": "ea107a21b51df278ca2b8ffdb149ff17ec94ea10",
+        "id": "1:1345",
+        "name": "Rectangle 234"
+      },
+      {
+        "hash": "71e086a67a07b8209a11e8a4636c2aba1d95796c",
+        "id": "1:1349",
+        "name": "Rectangle 235"
+      },
+      {
+        "hash": "720c38cee82deab9b9c6afbc84164b086458b5ea",
+        "id": "1:1350",
+        "name": "Rectangle 236"
+      },
+      {
+        "hash": "ceadf030d9c9a89ee73f6dcab52ab10dbd093bde",
+        "id": "1:1416",
+        "name": "image 8"
+      },
+      {
+        "hash": "70dcf8635f06345b4d83f488f3b2c2e20cbc71a3",
+        "id": "1:1431",
+        "name": "Rectangle 239"
+      },
+      {
+        "hash": "39bda22f0895c4590a1ecf7601c8504e268787b3",
+        "id": "1:1432",
+        "name": "Rectangle 240"
+      },
+      {
+        "hash": "b56c8ef0fe0b79fc5174f97b7f90aa8992c2ad51",
+        "id": "1:1463",
+        "name": "Rectangle 241"
+      },
+      {
+        "hash": "1b9739c116596232d64270eafa61cfeedc1de15d",
+        "id": "1:1464",
+        "name": "Rectangle 242"
+      },
+      {
+        "hash": "ad3585b79e1f6fe833de8781e4745d83081f75c3",
+        "id": "1:1545",
+        "name": "Rectangle 235"
+      },
+      {
+        "hash": "7e328c6059b8a0010928219c48519a3766c2f08c",
+        "id": "1:1571",
+        "name": "Rectangle 234"
+      },
+      {
+        "hash": "73dc66bb4be7b850d47e8e44dd2c719ed70e7ad5",
+        "id": "1:1574",
+        "name": "Rectangle 235"
+      },
+      {
+        "hash": "563b25986ed2584a7e5511a640ec86ba815043b7",
+        "id": "1:1578",
+        "name": "Rectangle 234"
+      },
+      {
+        "hash": "563b25986ed2584a7e5511a640ec86ba815043b7",
+        "id": "1:1582",
+        "name": "Rectangle 234"
+      },
+      {
+        "hash": "a805123961001ff533d7b0b0361f2346e8b35974",
+        "id": "1:1582",
+        "name": "Rectangle 234"
+      },
+      {
+        "hash": "8f7ff6f7d0205c4c18f5fde47877a08107f055a5",
+        "id": "1:1586",
+        "name": "Rectangle 234"
+      },
+      {
+        "hash": "311fd28b372c41be35fcc2c84b70c8d01667cc07",
+        "id": "1:1709",
+        "name": "Rectangle 235"
+      },
+      {
+        "hash": "8e1a62b1ed45d87615d6287753274b4db2f57df8",
+        "id": "1:1710",
+        "name": "Rectangle 236"
+      },
+      {
+        "hash": "1b16f6f0484b26a9e5726f151121a944c7a32b84",
+        "id": "1:1711",
+        "name": "Rectangle 237"
+      },
+      {
+        "hash": "be8944b4abd3b16ceab57e67d41d0be54d6f13e2",
+        "id": "1:1807",
+        "name": "image 14"
+      },
+      {
+        "hash": "1d695642eac7bcf85d5f5f3424b24a31e1369dc4",
+        "id": "1:1807",
+        "name": "image 14"
+      },
+      {
+        "hash": "63e4796dbc0c34c58623dc51680781dc90cb3958",
+        "id": "1:1835",
+        "name": "Rectangle 234"
+      },
+      {
+        "hash": "6b978cdb825b68e42b397ba89dca69bcbcd0726c",
+        "id": "1:1840",
+        "name": "Rectangle 234"
+      },
+      {
+        "hash": "b6be437ccfbb25aded90aa0c16b3ed5b44a7a33a",
+        "id": "1:1845",
+        "name": "Rectangle 234"
+      },
+      {
+        "hash": "a35107c0225f64c3f01fb52678d1cc2f987ffb70",
+        "id": "1:1856",
+        "name": "image 19"
+      },
+      {
+        "hash": "6556e3767030a1bdcae414d1f72bf853a28f1767",
+        "id": "1:1856",
+        "name": "image 19"
+      },
+      {
+        "hash": "4b475a37bed4691e1921e6830ffa6b9f39bea5e0",
+        "id": "1:1861",
+        "name": "Rectangle 234"
+      },
+      {
+        "hash": "1bb6bc68644b2315d37c56c72b5f5edc3e5e5af5",
+        "id": "1:1867",
+        "name": "Rectangle 234"
+      },
+      {
+        "hash": "1e42a7c5d6afd42af8b02acd483cd12b61eadf35",
+        "id": "1:1914",
+        "name": "Ellipse 4"
+      },
+      {
+        "hash": "d7026f53293676e235242f1014e92191e93f73ba",
+        "id": "1:1925",
+        "name": "Ellipse 5"
+      },
+      {
+        "hash": "af62862a489ec2d7c21d4f58ac62e07fd5471190",
+        "id": "1:1936",
+        "name": "image 15"
+      },
+      {
+        "hash": "28f14b625545568c0b675d4b3dffbb8ee5c72db7",
+        "id": "1:1936",
+        "name": "image 15"
+      },
+      {
+        "hash": "6e3f16a0ac9dc73c49ae7d3419d6e652c98b5af5",
+        "id": "1:1949",
+        "name": "image 13"
+      },
+      {
+        "hash": "8f432603bb7759826e76d118dda2d8848f446886",
+        "id": "1:1949",
+        "name": "image 13"
+      },
+      {
+        "hash": "5769fa6fdf1ee9d86f7567790594e6aa0e731c9d",
+        "id": "1:2010",
+        "name": "image 18"
+      },
+      {
+        "hash": "21c04bfb01a78793f44d92231ffa6e9bdd59ab50",
+        "id": "1:2015",
+        "name": "Rectangle 234"
+      },
+      {
+        "hash": "5c977bcf4a0a3deed71832797860a44ef192d46c",
+        "id": "1:2040",
+        "name": "Rectangle 234"
+      },
+      {
+        "hash": "ec8c4619b3db762c61dd3cf23bae96b19091fa33",
+        "id": "1:2044",
+        "name": "Rectangle 234"
+      },
+      {
+        "hash": "3e5e74efe815a8247bd0a99d94bb61d6e41fe1d2",
+        "id": "1:2048",
+        "name": "Rectangle 234"
+      },
+      {
+        "hash": "069ced3403da28c94821492269dea4c0fd43a4f9",
+        "id": "1:2050",
+        "name": "Ellipse 3"
+      },
+      {
+        "hash": "c85804b79e87cba3c7f2fd2993fb7dde9003b41b",
+        "id": "1:2050",
+        "name": "Ellipse 3"
+      },
+      {
+        "hash": "7fad0aa4935504020abaf6c8de8933ba0c83cf98",
+        "id": "1:2053",
+        "name": "image 16"
+      },
+      {
+        "hash": "15efc9cb85e67b76e9f88faa4cc1da46732b7fd6",
+        "id": "1:2065",
+        "name": "IMG-675"
+      },
+      {
+        "hash": "9287cb7a149cf4a9a7d3b85e57a3fa138f3d22df",
+        "id": "1:2080",
+        "name": "IMG-690"
+      },
+      {
+        "hash": "4090e73396ffe3767f4f468b70653c943d83c72b",
+        "id": "1:2095",
+        "name": "IMG-705"
+      },
+      {
+        "hash": "ba5181fb19b61880a6aff099803795a885152480",
+        "id": "1:2110",
+        "name": "IMG-720"
+      },
+      {
+        "hash": "9c15508b2c844e2e2e1549f5ba68b74da8b10ff9",
+        "id": "1:2125",
+        "name": "IMG-735"
+      },
+      {
+        "hash": "afe19bd15f8ab39ef68ec2399c9dfe6e11eb4c70",
+        "id": "1:2140",
+        "name": "IMG-750"
+      },
+      {
+        "hash": "635be3b7eec834b16c0200a12cb91f5155dc5a00",
+        "id": "1:2155",
+        "name": "IMG-765"
+      },
+      {
+        "hash": "dc17b777c38ca13c1bcb5696df1a0cf789476a1d",
+        "id": "1:2170",
+        "name": "IMG-780"
+      },
+      {
+        "hash": "731694149b2396a1dafa50d4b6beea18f0285a8e",
+        "id": "1:2185",
+        "name": "IMG-795"
+      },
+      {
+        "hash": "997b105c0d1456fa4de8924d9f479a2a7e4ac207",
+        "id": "1:2200",
+        "name": "IMG-810"
+      },
+      {
+        "hash": "f0f55945542ab888de5c62a1a394b48ebfa2e116",
+        "id": "1:2215",
+        "name": "IMG-825"
+      },
+      {
+        "hash": "c535a6e1978171d5e2394df4d690a76adde79420",
+        "id": "1:2230",
+        "name": "IMG-840"
+      },
+      {
+        "hash": "731694149b2396a1dafa50d4b6beea18f0285a8e",
+        "id": "1:2251",
+        "name": "IMG-861"
+      },
+      {
+        "hash": "9287cb7a149cf4a9a7d3b85e57a3fa138f3d22df",
+        "id": "1:2269",
+        "name": "IMG-877"
+      },
+      {
+        "hash": "635be3b7eec834b16c0200a12cb91f5155dc5a00",
+        "id": "1:2287",
+        "name": "IMG-893"
+      },
+      {
+        "hash": "089b24dcb90fbdf2c53ba32ec590a3826a9cc189",
+        "id": "1:2434",
+        "name": "Rectangle 254"
+      },
+      {
+        "hash": "089b24dcb90fbdf2c53ba32ec590a3826a9cc189",
+        "id": "1:2437",
+        "name": "Rectangle 255"
+      },
+      {
+        "hash": "cf021faf46b918fa58b2139f95c542b224908ceb",
+        "id": "1:2438",
+        "name": "Rectangle 256"
+      },
+      {
+        "hash": "e2daed94188492df8a03cd8185a5297de25313a7",
+        "id": "1:2439",
+        "name": "Rectangle 257"
+      },
+      {
+        "hash": "c5d4147f66387620775c7df9fc6e37cbf905f2d3",
+        "id": "1:2458",
+        "name": "Rectangle 254"
+      },
+      {
+        "hash": "587e51ff2aa611c5645078fee1a5bb50ef7eb0de",
+        "id": "1:2469",
+        "name": "Rectangle 254"
+      },
+      {
+        "hash": "d372b8b4aed767583c05b1340392d6c6b81ba58f",
+        "id": "1:2480",
+        "name": "Rectangle 254"
+      },
+      {
+        "hash": "60e8b9f971bb7b83268f53b1237ce0c50050ce36",
+        "id": "1:2507",
+        "name": "Rectangle 234"
+      },
+      {
+        "hash": "f6323d1ba0875937b1dca7c3e25a157c61ccbf71",
+        "id": "1:2512",
+        "name": "Rectangle 234"
+      }
+    ]
+  },
+  {
+    "id": "1:2559",
+    "index": 3,
+    "name": "Birthday reminders",
+    "originalName": "Dashboard",
+    "size": {
+      "x": 402,
+      "y": 1047
+    },
+    "texts": [
+      {
+        "id": "1:2572",
+        "text": "ContractorBhai",
+        "visible": true
+      },
+      {
+        "id": "1:2584",
+        "text": "Reminders",
+        "visible": true
+      },
+      {
+        "id": "1:2587",
+        "text": "Birthdays & Anniversaries",
+        "visible": true
+      },
+      {
+        "id": "1:2592",
+        "text": "Birthdays",
+        "visible": true
+      },
+      {
+        "id": "1:2593",
+        "text": "Festivals",
+        "visible": true
+      },
+      {
+        "id": "1:2599",
+        "text": "Today",
+        "visible": true
+      },
+      {
+        "id": "1:2601",
+        "text": "04 events",
+        "visible": true
+      },
+      {
+        "id": "1:2609",
+        "text": "ASHOK & ANJALI DEVI",
+        "visible": true
+      },
+      {
+        "id": "1:2611",
+        "text": "Anniversary · 2 Jun",
+        "visible": true
+      },
+      {
+        "id": "1:2623",
+        "text": "Send message",
+        "visible": true
+      },
+      {
+        "id": "1:2629",
+        "text": "RAJIV BHAIYA",
+        "visible": true
+      },
+      {
+        "id": "1:2631",
+        "text": "Birthday · 2 Jun",
+        "visible": true
+      },
+      {
+        "id": "1:2643",
+        "text": "Send message",
+        "visible": true
+      },
+      {
+        "id": "1:2649",
+        "text": "NILLU BHAIYA",
+        "visible": true
+      },
+      {
+        "id": "1:2651",
+        "text": "Birthday · 2 Jun",
+        "visible": true
+      },
+      {
+        "id": "1:2663",
+        "text": "Send message",
+        "visible": true
+      },
+      {
+        "id": "1:2669",
+        "text": "“Amar” - RAJIV’s Child",
+        "visible": true
+      },
+      {
+        "id": "1:2671",
+        "text": "Birthday · 2 Jun",
+        "visible": true
+      },
+      {
+        "id": "1:2683",
+        "text": "Send message",
+        "visible": true
+      },
+      {
+        "id": "1:2694",
+        "text": "Jun 2026",
+        "visible": true
+      },
+      {
+        "id": "1:2703",
+        "text": "Sun",
+        "visible": true
+      },
+      {
+        "id": "1:2705",
+        "text": "Mon",
+        "visible": true
+      },
+      {
+        "id": "1:2707",
+        "text": "Tue",
+        "visible": true
+      },
+      {
+        "id": "1:2709",
+        "text": "Wed",
+        "visible": true
+      },
+      {
+        "id": "1:2711",
+        "text": "Thu",
+        "visible": true
+      },
+      {
+        "id": "1:2713",
+        "text": "Fri",
+        "visible": true
+      },
+      {
+        "id": "1:2715",
+        "text": "Sat",
+        "visible": true
+      },
+      {
+        "id": "1:2719",
+        "text": "31",
+        "visible": true
+      },
+      {
+        "id": "1:2722",
+        "text": "1",
+        "visible": true
+      },
+      {
+        "id": "1:2725",
+        "text": "2",
+        "visible": true
+      },
+      {
+        "id": "1:2731",
+        "text": "3",
+        "visible": true
+      },
+      {
+        "id": "1:2737",
+        "text": "4",
+        "visible": true
+      },
+      {
+        "id": "1:2740",
+        "text": "5",
+        "visible": true
+      },
+      {
+        "id": "1:2743",
+        "text": "6",
+        "visible": true
+      },
+      {
+        "id": "1:2746",
+        "text": "7",
+        "visible": true
+      },
+      {
+        "id": "1:2749",
+        "text": "8",
+        "visible": true
+      },
+      {
+        "id": "1:2755",
+        "text": "9",
+        "visible": true
+      },
+      {
+        "id": "1:2758",
+        "text": "10",
+        "visible": true
+      },
+      {
+        "id": "1:2764",
+        "text": "11",
+        "visible": true
+      },
+      {
+        "id": "1:2767",
+        "text": "12",
+        "visible": true
+      },
+      {
+        "id": "1:2773",
+        "text": "13",
+        "visible": true
+      },
+      {
+        "id": "1:2779",
+        "text": "14",
+        "visible": true
+      },
+      {
+        "id": "1:2782",
+        "text": "15",
+        "visible": true
+      },
+      {
+        "id": "1:2785",
+        "text": "16",
+        "visible": true
+      },
+      {
+        "id": "1:2788",
+        "text": "17",
+        "visible": true
+      },
+      {
+        "id": "1:2791",
+        "text": "18",
+        "visible": true
+      },
+      {
+        "id": "1:2794",
+        "text": "19",
+        "visible": true
+      },
+      {
+        "id": "1:2797",
+        "text": "20",
+        "visible": true
+      },
+      {
+        "id": "1:2800",
+        "text": "21",
+        "visible": true
+      },
+      {
+        "id": "1:2803",
+        "text": "22",
+        "visible": true
+      },
+      {
+        "id": "1:2809",
+        "text": "23",
+        "visible": true
+      },
+      {
+        "id": "1:2812",
+        "text": "24",
+        "visible": true
+      },
+      {
+        "id": "1:2815",
+        "text": "25",
+        "visible": true
+      },
+      {
+        "id": "1:2821",
+        "text": "26",
+        "visible": true
+      },
+      {
+        "id": "1:2824",
+        "text": "27",
+        "visible": true
+      },
+      {
+        "id": "1:2827",
+        "text": "28",
+        "visible": true
+      },
+      {
+        "id": "1:2830",
+        "text": "29",
+        "visible": true
+      },
+      {
+        "id": "1:2833",
+        "text": "30",
+        "visible": true
+      },
+      {
+        "id": "1:2836",
+        "text": "1",
+        "visible": true
+      },
+      {
+        "id": "1:2842",
+        "text": "2",
+        "visible": true
+      },
+      {
+        "id": "1:2845",
+        "text": "3",
+        "visible": true
+      },
+      {
+        "id": "1:2852",
+        "text": "4",
+        "visible": true
+      },
+      {
+        "id": "1:2859",
+        "text": "5",
+        "visible": true
+      },
+      {
+        "id": "1:2865",
+        "text": "6",
+        "visible": true
+      },
+      {
+        "id": "1:2871",
+        "text": "7",
+        "visible": true
+      },
+      {
+        "id": "1:2874",
+        "text": "8",
+        "visible": true
+      },
+      {
+        "id": "1:2877",
+        "text": "9",
+        "visible": true
+      },
+      {
+        "id": "1:2880",
+        "text": "10",
+        "visible": true
+      },
+      {
+        "id": "1:2886",
+        "text": "11",
+        "visible": true
+      },
+      {
+        "id": "1:2892",
+        "text": "Birthday",
+        "visible": true
+      },
+      {
+        "id": "1:2896",
+        "text": "Anniversary",
+        "visible": true
+      },
+      {
+        "id": "1:2900",
+        "text": "Child’s Birthday",
+        "visible": true
+      },
+      {
+        "id": "1:2901",
+        "text": "Calendar",
+        "visible": true
+      },
+      {
+        "id": "1:2911",
+        "text": "Home",
+        "visible": true
+      },
+      {
+        "id": "1:2921",
+        "text": "Contractors",
+        "visible": true
+      },
+      {
+        "id": "1:2930",
+        "text": "AI",
+        "visible": true
+      },
+      {
+        "id": "1:2938",
+        "text": "Favorites",
+        "visible": true
+      },
+      {
+        "id": "1:2946",
+        "text": "Profile",
+        "visible": true
+      }
+    ],
+    "images": []
+  },
+  {
+    "id": "1:2948",
+    "index": 4,
+    "name": "Festival reminders",
+    "originalName": "Dashboard",
+    "size": {
+      "x": 402,
+      "y": 966
+    },
+    "texts": [
+      {
+        "id": "1:2961",
+        "text": "ContractorBhai",
+        "visible": true
+      },
+      {
+        "id": "1:2973",
+        "text": "Reminders",
+        "visible": true
+      },
+      {
+        "id": "1:2976",
+        "text": "Birthdays & Anniversaries",
+        "visible": true
+      },
+      {
+        "id": "1:2981",
+        "text": "Birthdays",
+        "visible": true
+      },
+      {
+        "id": "1:2982",
+        "text": "Festivals",
+        "visible": true
+      },
+      {
+        "id": "1:2988",
+        "text": "Today",
+        "visible": true
+      },
+      {
+        "id": "1:2990",
+        "text": "04 events",
+        "visible": true
+      },
+      {
+        "id": "1:2994",
+        "text": "🪔",
+        "visible": true
+      },
+      {
+        "id": "1:2995",
+        "text": "Diwali",
+        "visible": true
+      },
+      {
+        "id": "1:2997",
+        "text": "Biggest Hindu Festival · 2 Nov",
+        "visible": true
+      },
+      {
+        "id": "1:3005",
+        "text": "Send Bulk Message",
+        "visible": true
+      },
+      {
+        "id": "1:3017",
+        "text": "Nov 2026",
+        "visible": true
+      },
+      {
+        "id": "1:3026",
+        "text": "Sun",
+        "visible": true
+      },
+      {
+        "id": "1:3028",
+        "text": "Mon",
+        "visible": true
+      },
+      {
+        "id": "1:3030",
+        "text": "Tue",
+        "visible": true
+      },
+      {
+        "id": "1:3032",
+        "text": "Wed",
+        "visible": true
+      },
+      {
+        "id": "1:3034",
+        "text": "Thu",
+        "visible": true
+      },
+      {
+        "id": "1:3036",
+        "text": "Fri",
+        "visible": true
+      },
+      {
+        "id": "1:3038",
+        "text": "Sat",
+        "visible": true
+      },
+      {
+        "id": "1:3042",
+        "text": "31",
+        "visible": true
+      },
+      {
+        "id": "1:3045",
+        "text": "1",
+        "visible": true
+      },
+      {
+        "id": "1:3048",
+        "text": "2",
+        "visible": true
+      },
+      {
+        "id": "1:3054",
+        "text": "3",
+        "visible": true
+      },
+      {
+        "id": "1:3060",
+        "text": "4",
+        "visible": true
+      },
+      {
+        "id": "1:3063",
+        "text": "5",
+        "visible": true
+      },
+      {
+        "id": "1:3066",
+        "text": "6",
+        "visible": true
+      },
+      {
+        "id": "1:3069",
+        "text": "7",
+        "visible": true
+      },
+      {
+        "id": "1:3072",
+        "text": "8",
+        "visible": true
+      },
+      {
+        "id": "1:3078",
+        "text": "9",
+        "visible": true
+      },
+      {
+        "id": "1:3081",
+        "text": "10",
+        "visible": true
+      },
+      {
+        "id": "1:3087",
+        "text": "11",
+        "visible": true
+      },
+      {
+        "id": "1:3090",
+        "text": "12",
+        "visible": true
+      },
+      {
+        "id": "1:3096",
+        "text": "13",
+        "visible": true
+      },
+      {
+        "id": "1:3102",
+        "text": "14",
+        "visible": true
+      },
+      {
+        "id": "1:3105",
+        "text": "15",
+        "visible": true
+      },
+      {
+        "id": "1:3108",
+        "text": "16",
+        "visible": true
+      },
+      {
+        "id": "1:3111",
+        "text": "17",
+        "visible": true
+      },
+      {
+        "id": "1:3114",
+        "text": "18",
+        "visible": true
+      },
+      {
+        "id": "1:3117",
+        "text": "19",
+        "visible": true
+      },
+      {
+        "id": "1:3120",
+        "text": "20",
+        "visible": true
+      },
+      {
+        "id": "1:3123",
+        "text": "21",
+        "visible": true
+      },
+      {
+        "id": "1:3126",
+        "text": "22",
+        "visible": true
+      },
+      {
+        "id": "1:3132",
+        "text": "23",
+        "visible": true
+      },
+      {
+        "id": "1:3135",
+        "text": "24",
+        "visible": true
+      },
+      {
+        "id": "1:3138",
+        "text": "25",
+        "visible": true
+      },
+      {
+        "id": "1:3144",
+        "text": "26",
+        "visible": true
+      },
+      {
+        "id": "1:3147",
+        "text": "27",
+        "visible": true
+      },
+      {
+        "id": "1:3150",
+        "text": "28",
+        "visible": true
+      },
+      {
+        "id": "1:3153",
+        "text": "29",
+        "visible": true
+      },
+      {
+        "id": "1:3156",
+        "text": "30",
+        "visible": true
+      },
+      {
+        "id": "1:3159",
+        "text": "1",
+        "visible": true
+      },
+      {
+        "id": "1:3165",
+        "text": "2",
+        "visible": true
+      },
+      {
+        "id": "1:3168",
+        "text": "3",
+        "visible": true
+      },
+      {
+        "id": "1:3175",
+        "text": "4",
+        "visible": true
+      },
+      {
+        "id": "1:3182",
+        "text": "5",
+        "visible": true
+      },
+      {
+        "id": "1:3188",
+        "text": "6",
+        "visible": true
+      },
+      {
+        "id": "1:3194",
+        "text": "7",
+        "visible": true
+      },
+      {
+        "id": "1:3197",
+        "text": "8",
+        "visible": true
+      },
+      {
+        "id": "1:3200",
+        "text": "9",
+        "visible": true
+      },
+      {
+        "id": "1:3203",
+        "text": "10",
+        "visible": true
+      },
+      {
+        "id": "1:3209",
+        "text": "11",
+        "visible": true
+      },
+      {
+        "id": "1:3215",
+        "text": "Festivals",
+        "visible": true
+      },
+      {
+        "id": "1:3219",
+        "text": "Birthday",
+        "visible": true
+      },
+      {
+        "id": "1:3223",
+        "text": "Anniversary",
+        "visible": true
+      },
+      {
+        "id": "1:3227",
+        "text": "Child’s Birthday",
+        "visible": true
+      },
+      {
+        "id": "1:3228",
+        "text": "Calendar",
+        "visible": true
+      }
+    ],
+    "images": []
+  },
+  {
+    "id": "1:3230",
+    "index": 5,
+    "name": "Birthday composer",
+    "originalName": "Dashboard",
+    "size": {
+      "x": 402,
+      "y": 1739
+    },
+    "texts": [
+      {
+        "id": "1:3243",
+        "text": "ContractorBhai",
+        "visible": true
+      },
+      {
+        "id": "1:3257",
+        "text": "RAJIV BHAIYA",
+        "visible": true
+      },
+      {
+        "id": "1:3259",
+        "text": "Birthday · 2 Jun",
+        "visible": true
+      },
+      {
+        "id": "1:3271",
+        "text": "Send message",
+        "visible": true
+      },
+      {
+        "id": "1:3272",
+        "text": "Recipient",
+        "visible": true
+      },
+      {
+        "id": "1:3273",
+        "text": "Preview Message",
+        "visible": true
+      },
+      {
+        "id": "1:3282",
+        "text": "RAJIV\nBHAIYA",
+        "visible": true
+      },
+      {
+        "id": "1:3283",
+        "text": "HAPPY BIRTHDAY",
+        "visible": true
+      },
+      {
+        "id": "1:3287",
+        "text": "AdhesivE",
+        "visible": true
+      },
+      {
+        "id": "1:3289",
+        "text": "WISHES YOU",
+        "visible": true
+      },
+      {
+        "id": "1:3290",
+        "text": "RAJIV BHAIYA",
+        "visible": true
+      },
+      {
+        "id": "1:3295",
+        "text": "Namaste Rajiv ji, \nWishing you a very happy birthday! Have a healthy year ahead and i wish that this year will bring more achievements to you.  I wish that our bond as family will grow and blossom.",
+        "visible": true
+      },
+      {
+        "id": "1:3298",
+        "text": "10:42 AM",
+        "visible": true
+      },
+      {
+        "id": "1:3303",
+        "text": "Choose Tone",
+        "visible": true
+      },
+      {
+        "id": "1:3307",
+        "text": "Formal 💼",
+        "visible": true
+      },
+      {
+        "id": "1:3309",
+        "text": "Friendly 👋",
+        "visible": true
+      },
+      {
+        "id": "1:3311",
+        "text": "Quirky😉",
+        "visible": true
+      },
+      {
+        "id": "1:3313",
+        "text": "Size",
+        "visible": true
+      },
+      {
+        "id": "1:3317",
+        "text": "Short",
+        "visible": true
+      },
+      {
+        "id": "1:3319",
+        "text": "Mid",
+        "visible": true
+      },
+      {
+        "id": "1:3321",
+        "text": "Long",
+        "visible": true
+      },
+      {
+        "id": "1:3323",
+        "text": "MESSAGE TYPE",
+        "visible": true
+      },
+      {
+        "id": "1:3327",
+        "text": "General",
+        "visible": true
+      },
+      {
+        "id": "1:3329",
+        "text": "Personalised - 1",
+        "visible": true
+      },
+      {
+        "id": "1:3331",
+        "text": "Personalised - 2",
+        "visible": true
+      },
+      {
+        "id": "1:3333",
+        "text": "Personalised - 2",
+        "visible": true
+      },
+      {
+        "id": "1:3335",
+        "text": "MESSAGE TEXT",
+        "visible": true
+      },
+      {
+        "id": "1:3338",
+        "text": "Namaste Rajiv ji, \nWishing you a very happy birthday! Have a healthy year ahead and i wish that this year will bring more achievements to you.  I wish that our bond as family will grow and blossom.",
+        "visible": true
+      },
+      {
+        "id": "1:3340",
+        "text": "Select Language",
+        "visible": true
+      },
+      {
+        "id": "1:3344",
+        "text": "English",
+        "visible": true
+      },
+      {
+        "id": "1:3346",
+        "text": "हिंदी",
+        "visible": true
+      },
+      {
+        "id": "1:3348",
+        "text": "Hinglish",
+        "visible": true
+      },
+      {
+        "id": "1:3350",
+        "text": "मराठी",
+        "visible": true
+      },
+      {
+        "id": "1:3352",
+        "text": "मराठी",
+        "visible": true
+      },
+      {
+        "id": "1:3354",
+        "text": "Choose Template",
+        "visible": true
+      },
+      {
+        "id": "1:3359",
+        "text": "RAJIV\nBHAIYA",
+        "visible": true
+      },
+      {
+        "id": "1:3360",
+        "text": "HAPPY BIRTHDAY",
+        "visible": true
+      },
+      {
+        "id": "1:3364",
+        "text": "AdhesivE",
+        "visible": true
+      },
+      {
+        "id": "1:3366",
+        "text": "WISHES YOU",
+        "visible": true
+      },
+      {
+        "id": "1:3367",
+        "text": "RAJIV BHAIYA",
+        "visible": true
+      },
+      {
+        "id": "1:3387",
+        "text": "Send via WhatsApp",
+        "visible": true
+      }
+    ],
+    "images": [
+      {
+        "hash": "10655a55ec79232904a9e80359c3adde980f24fb",
+        "id": "1:3275",
+        "name": "Background Pattern Mockup"
+      },
+      {
+        "hash": "66e6c251da593157d92596cd087cbecc3bb24186",
+        "id": "1:3278",
+        "name": "AB6AXuDpFcBQM-TD-KGYNNBjJk214D-usakxki8riLeR8ikTPpgqmAdjbwRsjZ0rx_6XKMYe593aqONU-lkUuBTQQ1y64BmoDaqP8cDBr4aE0MshGgl0lRuZ_okcLc2nyF2-peCnAK0GZiCs6j69K5H4XOzFppg3mYFWhoGsJbG_HC6dFwPxWp8Jz870YBZpKGP98BE77lqPGtUjI8JeelNgRiH3brpQvoieZMGn3vKBRDhTPJn0NpWlbp6tUjX0I15Ga7m5dcPHWOjCfgVM"
+      },
+      {
+        "hash": "b438f4979eee9f1c2e8cb517443b124f59d94c4a",
+        "id": "1:3281",
+        "name": "PHOTO-2025-05-26-12-04-22 2"
+      },
+      {
+        "hash": "42a7704ab9e3c255eed9a9bbba7a8fb0207657d8",
+        "id": "1:3291",
+        "name": "image 36"
+      },
+      {
+        "hash": "cbaae277498e30fb9074fc81768d0042b01916f2",
+        "id": "1:3291",
+        "name": "image 36"
+      },
+      {
+        "hash": "b438f4979eee9f1c2e8cb517443b124f59d94c4a",
+        "id": "1:3358",
+        "name": "PHOTO-2025-05-26-12-04-22 2"
+      },
+      {
+        "hash": "42a7704ab9e3c255eed9a9bbba7a8fb0207657d8",
+        "id": "1:3368",
+        "name": "image 36"
+      },
+      {
+        "hash": "cbaae277498e30fb9074fc81768d0042b01916f2",
+        "id": "1:3368",
+        "name": "image 36"
+      },
+      {
+        "hash": "73500882e13b64ce3aa05ee770a1fcf924d63fc1",
+        "id": "1:3371",
+        "name": "image 37"
+      },
+      {
+        "hash": "921ac77ffb7905f971f88cc1b97c46a608ebb297",
+        "id": "1:3376",
+        "name": "image 37"
+      },
+      {
+        "hash": "9174feae5fb029f99d0e90c8439ac095ef81a754",
+        "id": "1:3379",
+        "name": "image 37"
+      }
+    ]
+  },
+  {
+    "id": "1:3389",
+    "index": 6,
+    "name": "Festival composer",
+    "originalName": "Dashboard",
+    "size": {
+      "x": 402,
+      "y": 1642
+    },
+    "texts": [
+      {
+        "id": "1:3402",
+        "text": "ContractorBhai",
+        "visible": true
+      },
+      {
+        "id": "1:3414",
+        "text": "🪔",
+        "visible": true
+      },
+      {
+        "id": "1:3415",
+        "text": "Diwali",
+        "visible": true
+      },
+      {
+        "id": "1:3417",
+        "text": "Biggest Hindu Festival · 2 Nov",
+        "visible": true
+      },
+      {
+        "id": "1:3418",
+        "text": "Festival",
+        "visible": true
+      },
+      {
+        "id": "1:3419",
+        "text": "Preview Message",
+        "visible": true
+      },
+      {
+        "id": "1:3430",
+        "text": "Namaste Rajesh ji, Wishing you and your family a very Happy Diwali! May this festival bring prosperity to your home and our projects. Looking forward to more great work together.",
+        "visible": true
+      },
+      {
+        "id": "1:3433",
+        "text": "10:42 AM",
+        "visible": true
+      },
+      {
+        "id": "1:3439",
+        "text": "Choose Tone",
+        "visible": true
+      },
+      {
+        "id": "1:3443",
+        "text": "Formal 💼",
+        "visible": true
+      },
+      {
+        "id": "1:3445",
+        "text": "Friendly 👋",
+        "visible": true
+      },
+      {
+        "id": "1:3447",
+        "text": "Quirky😉",
+        "visible": true
+      },
+      {
+        "id": "1:3449",
+        "text": "Size",
+        "visible": true
+      },
+      {
+        "id": "1:3453",
+        "text": "Short",
+        "visible": true
+      },
+      {
+        "id": "1:3455",
+        "text": "Mid",
+        "visible": true
+      },
+      {
+        "id": "1:3457",
+        "text": "Long",
+        "visible": true
+      },
+      {
+        "id": "1:3459",
+        "text": "MESSAGE TYPE",
+        "visible": true
+      },
+      {
+        "id": "1:3463",
+        "text": "General",
+        "visible": true
+      },
+      {
+        "id": "1:3465",
+        "text": "Personalised - 1",
+        "visible": true
+      },
+      {
+        "id": "1:3467",
+        "text": "Personalised - 2",
+        "visible": true
+      },
+      {
+        "id": "1:3469",
+        "text": "Personalised - 2",
+        "visible": true
+      },
+      {
+        "id": "1:3471",
+        "text": "Select Language",
+        "visible": true
+      },
+      {
+        "id": "1:3475",
+        "text": "English",
+        "visible": true
+      },
+      {
+        "id": "1:3477",
+        "text": "हिंदी",
+        "visible": true
+      },
+      {
+        "id": "1:3479",
+        "text": "Hinglish",
+        "visible": true
+      },
+      {
+        "id": "1:3481",
+        "text": "मराठी",
+        "visible": true
+      },
+      {
+        "id": "1:3483",
+        "text": "मराठी",
+        "visible": true
+      },
+      {
+        "id": "1:3487",
+        "text": "MESSAGE TEXT",
+        "visible": true
+      },
+      {
+        "id": "1:3490",
+        "text": "Namaste, Wishing you and your family a very Happy Diwali! May this festival bring prosperity to your home and our projects. Looking forward to more great work together.",
+        "visible": true
+      },
+      {
+        "id": "1:3492",
+        "text": "Choose Template",
+        "visible": true
+      },
+      {
+        "id": "1:3511",
+        "text": "Send Bulk Message via WhatsApp",
+        "visible": true
+      }
+    ],
+    "images": [
+      {
+        "hash": "10655a55ec79232904a9e80359c3adde980f24fb",
+        "id": "1:3421",
+        "name": "Background Pattern Mockup"
+      },
+      {
+        "hash": "66e6c251da593157d92596cd087cbecc3bb24186",
+        "id": "1:3424",
+        "name": "AB6AXuDpFcBQM-TD-KGYNNBjJk214D-usakxki8riLeR8ikTPpgqmAdjbwRsjZ0rx_6XKMYe593aqONU-lkUuBTQQ1y64BmoDaqP8cDBr4aE0MshGgl0lRuZ_okcLc2nyF2-peCnAK0GZiCs6j69K5H4XOzFppg3mYFWhoGsJbG_HC6dFwPxWp8Jz870YBZpKGP98BE77lqPGtUjI8JeelNgRiH3brpQvoieZMGn3vKBRDhTPJn0NpWlbp6tUjX0I15Ga7m5dcPHWOjCfgVM"
+      },
+      {
+        "hash": "7a436f4357153fe20f2660c52ce9d5b13e329c51",
+        "id": "1:3426",
+        "name": "image 35"
+      },
+      {
+        "hash": "73500882e13b64ce3aa05ee770a1fcf924d63fc1",
+        "id": "1:3495",
+        "name": "image 37"
+      },
+      {
+        "hash": "7a436f4357153fe20f2660c52ce9d5b13e329c51",
+        "id": "1:3495",
+        "name": "image 37"
+      },
+      {
+        "hash": "a4fb8620e0d8c69deb9146d4a114913fc2e25cb0",
+        "id": "1:3498",
+        "name": "image 37"
+      },
+      {
+        "hash": "93e174fe0b0fe8e14b911f043b0b55777194ce06",
+        "id": "1:3501",
+        "name": "image 37"
+      },
+      {
+        "hash": "24eb9835b67d166ec2dba7fdad4d6325745fa53c",
+        "id": "1:3504",
+        "name": "image 37"
+      }
+    ]
+  },
+  {
+    "id": "1:3513",
+    "index": 7,
+    "name": "Recipients - selected",
+    "originalName": "Dashboard",
+    "size": {
+      "x": 402,
+      "y": 874
+    },
+    "texts": [
+      {
+        "id": "1:3526",
+        "text": "ContractorBhai",
+        "visible": true
+      },
+      {
+        "id": "1:3535",
+        "text": "Recipients",
+        "visible": true
+      },
+      {
+        "id": "1:3540",
+        "text": "NILLU BHAIYA",
+        "visible": true
+      },
+      {
+        "id": "1:3542",
+        "text": "Ajmer, Rajasthan",
+        "visible": true
+      },
+      {
+        "id": "1:3580",
+        "text": "Hindu",
+        "visible": true
+      },
+      {
+        "id": "1:3592",
+        "text": "NAGENDRA",
+        "visible": true
+      },
+      {
+        "id": "1:3594",
+        "text": "Begusarai, Bihar",
+        "visible": true
+      },
+      {
+        "id": "1:3632",
+        "text": "Hindu",
+        "visible": true
+      },
+      {
+        "id": "1:3644",
+        "text": "RAJIV BHAIYA",
+        "visible": true
+      },
+      {
+        "id": "1:3646",
+        "text": "Housing Board Colony, Pirda",
+        "visible": true
+      },
+      {
+        "id": "1:3684",
+        "text": "Hindu",
+        "visible": true
+      },
+      {
+        "id": "1:3696",
+        "text": "SANTOSH PRAJAPATI",
+        "visible": true
+      },
+      {
+        "id": "1:3698",
+        "text": "Bihar",
+        "visible": true
+      },
+      {
+        "id": "1:3736",
+        "text": "Hindu",
+        "visible": true
+      },
+      {
+        "id": "1:3748",
+        "text": "PRATAP SINGH",
+        "visible": true
+      },
+      {
+        "id": "1:3750",
+        "text": "Rajasthan",
+        "visible": true
+      },
+      {
+        "id": "1:3788",
+        "text": "Hindu",
+        "visible": true
+      },
+      {
+        "id": "1:3800",
+        "text": "SURYA BHAIYA",
+        "visible": true
+      },
+      {
+        "id": "1:3802",
+        "text": "Housing Board Colony, Pirda",
+        "visible": true
+      },
+      {
+        "id": "1:3840",
+        "text": "Hindu",
+        "visible": true
+      },
+      {
+        "id": "1:3852",
+        "text": "GOVIND BHAI",
+        "visible": true
+      },
+      {
+        "id": "1:3854",
+        "text": "Mova, Raipur",
+        "visible": true
+      },
+      {
+        "id": "1:3892",
+        "text": "Hindu",
+        "visible": true
+      },
+      {
+        "id": "1:3904",
+        "text": "JEET KUMAR",
+        "visible": true
+      },
+      {
+        "id": "1:3906",
+        "text": "Housing Board Colony, Pirda",
+        "visible": true
+      },
+      {
+        "id": "1:3944",
+        "text": "Hindu",
+        "visible": true
+      },
+      {
+        "id": "1:3956",
+        "text": "RAVI BHAIYA",
+        "visible": true
+      },
+      {
+        "id": "1:3958",
+        "text": "Housing Board Colony, Pirda",
+        "visible": true
+      },
+      {
+        "id": "1:3996",
+        "text": "Hindu",
+        "visible": true
+      },
+      {
+        "id": "1:4007",
+        "text": "Send to",
+        "visible": true
+      },
+      {
+        "id": "1:4009",
+        "text": "Select all",
+        "visible": true
+      },
+      {
+        "id": "1:4012",
+        "text": "All",
+        "visible": true
+      },
+      {
+        "id": "1:4014",
+        "text": "Hindu",
+        "visible": true
+      },
+      {
+        "id": "1:4016",
+        "text": "Muslim",
+        "visible": true
+      },
+      {
+        "id": "1:4018",
+        "text": "Jain",
+        "visible": true
+      },
+      {
+        "id": "1:4020",
+        "text": "Christian",
+        "visible": true
+      },
+      {
+        "id": "1:4023",
+        "text": "Search Recipients...",
+        "visible": true
+      },
+      {
+        "id": "1:4035",
+        "text": "+10",
+        "visible": true
+      },
+      {
+        "id": "1:4036",
+        "text": "NILLU BHAIYA, NAGENDRA",
+        "visible": true
+      }
+    ],
+    "images": [
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:3539",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "60c0da4453526f7a74dad1900fc8f409dda8c3cd",
+        "id": "1:3539",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:3591",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "60c0da4453526f7a74dad1900fc8f409dda8c3cd",
+        "id": "1:3591",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "e65cfab08cb2567ec2dfbbceeccd77992971e0d8",
+        "id": "1:3591",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:3643",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "60c0da4453526f7a74dad1900fc8f409dda8c3cd",
+        "id": "1:3643",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "00e8c2ca18efff55f0c906b8f98ae90b00b2408c",
+        "id": "1:3643",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:3695",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "60c0da4453526f7a74dad1900fc8f409dda8c3cd",
+        "id": "1:3695",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "00e8c2ca18efff55f0c906b8f98ae90b00b2408c",
+        "id": "1:3695",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "9137026b1c7a66a6a69118eb2959bf4df407b307",
+        "id": "1:3695",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "9a32ad52e51c6f404f199ac08d3135cfa6db9ffe",
+        "id": "1:3747",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "38a9b00382992205fb8f7bef9741ac15d25d89f9",
+        "id": "1:3799",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "5b9aa98d453b120866e4ff84643ab909bd7bd62a",
+        "id": "1:3851",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "8582182ce8dc83bb2b4e39bda14da46813f98c84",
+        "id": "1:3903",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "3a306cbdb2516dc9ad95080eb35d889d313bdaff",
+        "id": "1:3955",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:4030",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "60c0da4453526f7a74dad1900fc8f409dda8c3cd",
+        "id": "1:4030",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:4031",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "60c0da4453526f7a74dad1900fc8f409dda8c3cd",
+        "id": "1:4031",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "e65cfab08cb2567ec2dfbbceeccd77992971e0d8",
+        "id": "1:4031",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:4032",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "60c0da4453526f7a74dad1900fc8f409dda8c3cd",
+        "id": "1:4032",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "e65cfab08cb2567ec2dfbbceeccd77992971e0d8",
+        "id": "1:4032",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "00e8c2ca18efff55f0c906b8f98ae90b00b2408c",
+        "id": "1:4032",
+        "name": "IMG-47"
+      }
+    ]
+  },
+  {
+    "id": "1:4044",
+    "index": 8,
+    "name": "Recipients - larger selection",
+    "originalName": "Dashboard",
+    "size": {
+      "x": 402,
+      "y": 874
+    },
+    "texts": [
+      {
+        "id": "1:4057",
+        "text": "ContractorBhai",
+        "visible": true
+      },
+      {
+        "id": "1:4066",
+        "text": "Recipients",
+        "visible": true
+      },
+      {
+        "id": "1:4071",
+        "text": "NILLU BHAIYA",
+        "visible": true
+      },
+      {
+        "id": "1:4073",
+        "text": "Ajmer, Rajasthan",
+        "visible": true
+      },
+      {
+        "id": "1:4111",
+        "text": "Hindu",
+        "visible": true
+      },
+      {
+        "id": "1:4123",
+        "text": "NAGENDRA",
+        "visible": true
+      },
+      {
+        "id": "1:4125",
+        "text": "Begusarai, Bihar",
+        "visible": true
+      },
+      {
+        "id": "1:4163",
+        "text": "Hindu",
+        "visible": true
+      },
+      {
+        "id": "1:4175",
+        "text": "RAJIV BHAIYA",
+        "visible": true
+      },
+      {
+        "id": "1:4177",
+        "text": "Housing Board Colony, Pirda",
+        "visible": true
+      },
+      {
+        "id": "1:4215",
+        "text": "Hindu",
+        "visible": true
+      },
+      {
+        "id": "1:4227",
+        "text": "SANTOSH PRAJAPATI",
+        "visible": true
+      },
+      {
+        "id": "1:4229",
+        "text": "Bihar",
+        "visible": true
+      },
+      {
+        "id": "1:4267",
+        "text": "Hindu",
+        "visible": true
+      },
+      {
+        "id": "1:4279",
+        "text": "PRATAP SINGH",
+        "visible": true
+      },
+      {
+        "id": "1:4281",
+        "text": "Rajasthan",
+        "visible": true
+      },
+      {
+        "id": "1:4319",
+        "text": "Hindu",
+        "visible": true
+      },
+      {
+        "id": "1:4331",
+        "text": "SURYA BHAIYA",
+        "visible": true
+      },
+      {
+        "id": "1:4333",
+        "text": "Housing Board Colony, Pirda",
+        "visible": true
+      },
+      {
+        "id": "1:4371",
+        "text": "Hindu",
+        "visible": true
+      },
+      {
+        "id": "1:4383",
+        "text": "GOVIND BHAI",
+        "visible": true
+      },
+      {
+        "id": "1:4385",
+        "text": "Mova, Raipur",
+        "visible": true
+      },
+      {
+        "id": "1:4423",
+        "text": "Hindu",
+        "visible": true
+      },
+      {
+        "id": "1:4435",
+        "text": "JEET KUMAR",
+        "visible": true
+      },
+      {
+        "id": "1:4437",
+        "text": "Housing Board Colony, Pirda",
+        "visible": true
+      },
+      {
+        "id": "1:4475",
+        "text": "Hindu",
+        "visible": true
+      },
+      {
+        "id": "1:4487",
+        "text": "RAVI BHAIYA",
+        "visible": true
+      },
+      {
+        "id": "1:4489",
+        "text": "Housing Board Colony, Pirda",
+        "visible": true
+      },
+      {
+        "id": "1:4527",
+        "text": "Hindu",
+        "visible": true
+      },
+      {
+        "id": "1:4538",
+        "text": "Send to",
+        "visible": true
+      },
+      {
+        "id": "1:4540",
+        "text": "Select all",
+        "visible": true
+      },
+      {
+        "id": "1:4543",
+        "text": "All",
+        "visible": true
+      },
+      {
+        "id": "1:4545",
+        "text": "Hindu",
+        "visible": true
+      },
+      {
+        "id": "1:4547",
+        "text": "Muslim",
+        "visible": true
+      },
+      {
+        "id": "1:4549",
+        "text": "Jain",
+        "visible": true
+      },
+      {
+        "id": "1:4551",
+        "text": "Christian",
+        "visible": true
+      },
+      {
+        "id": "1:4554",
+        "text": "Search Recipients...",
+        "visible": true
+      },
+      {
+        "id": "1:4566",
+        "text": "+54",
+        "visible": true
+      },
+      {
+        "id": "1:4567",
+        "text": "NILLU BHAIYA, NAGENDRA",
+        "visible": true
+      }
+    ],
+    "images": [
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:4070",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "60c0da4453526f7a74dad1900fc8f409dda8c3cd",
+        "id": "1:4070",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:4122",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "60c0da4453526f7a74dad1900fc8f409dda8c3cd",
+        "id": "1:4122",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "e65cfab08cb2567ec2dfbbceeccd77992971e0d8",
+        "id": "1:4122",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:4174",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "60c0da4453526f7a74dad1900fc8f409dda8c3cd",
+        "id": "1:4174",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "00e8c2ca18efff55f0c906b8f98ae90b00b2408c",
+        "id": "1:4174",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:4226",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "60c0da4453526f7a74dad1900fc8f409dda8c3cd",
+        "id": "1:4226",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "00e8c2ca18efff55f0c906b8f98ae90b00b2408c",
+        "id": "1:4226",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "9137026b1c7a66a6a69118eb2959bf4df407b307",
+        "id": "1:4226",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "9a32ad52e51c6f404f199ac08d3135cfa6db9ffe",
+        "id": "1:4278",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "38a9b00382992205fb8f7bef9741ac15d25d89f9",
+        "id": "1:4330",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "5b9aa98d453b120866e4ff84643ab909bd7bd62a",
+        "id": "1:4382",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "8582182ce8dc83bb2b4e39bda14da46813f98c84",
+        "id": "1:4434",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "3a306cbdb2516dc9ad95080eb35d889d313bdaff",
+        "id": "1:4486",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:4561",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "60c0da4453526f7a74dad1900fc8f409dda8c3cd",
+        "id": "1:4561",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:4562",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "60c0da4453526f7a74dad1900fc8f409dda8c3cd",
+        "id": "1:4562",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "e65cfab08cb2567ec2dfbbceeccd77992971e0d8",
+        "id": "1:4562",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:4563",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "60c0da4453526f7a74dad1900fc8f409dda8c3cd",
+        "id": "1:4563",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "e65cfab08cb2567ec2dfbbceeccd77992971e0d8",
+        "id": "1:4563",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "00e8c2ca18efff55f0c906b8f98ae90b00b2408c",
+        "id": "1:4563",
+        "name": "IMG-47"
+      }
+    ]
+  },
+  {
+    "id": "1:4575",
+    "index": 9,
+    "name": "Personalised recipients",
+    "originalName": "Dashboard",
+    "size": {
+      "x": 402,
+      "y": 1312
+    },
+    "texts": [
+      {
+        "id": "1:4588",
+        "text": "ContractorBhai",
+        "visible": true
+      },
+      {
+        "id": "1:4597",
+        "text": "Recipients",
+        "visible": true
+      },
+      {
+        "id": "1:4602",
+        "text": "NAZIR",
+        "visible": true
+      },
+      {
+        "id": "1:4604",
+        "text": "Begusarai - Bihar",
+        "visible": true
+      },
+      {
+        "id": "1:4613",
+        "text": "Muslim",
+        "visible": true
+      },
+      {
+        "id": "1:4626",
+        "text": "Assalem Walekum, ISAREL BHAI, \nWishing you and your family a very Happy Diwali! May this festival bring prosperity to your home and our projects. Looking forward to more great work together.  Khud Hafiz!",
+        "visible": true
+      },
+      {
+        "id": "1:4634",
+        "text": "Choose Tone",
+        "visible": true
+      },
+      {
+        "id": "1:4638",
+        "text": "Formal 💼",
+        "visible": true
+      },
+      {
+        "id": "1:4640",
+        "text": "Friendly 👋",
+        "visible": true
+      },
+      {
+        "id": "1:4642",
+        "text": "Quirky😉",
+        "visible": true
+      },
+      {
+        "id": "1:4644",
+        "text": "Size",
+        "visible": true
+      },
+      {
+        "id": "1:4648",
+        "text": "Short",
+        "visible": true
+      },
+      {
+        "id": "1:4650",
+        "text": "Mid",
+        "visible": true
+      },
+      {
+        "id": "1:4652",
+        "text": "Long",
+        "visible": true
+      },
+      {
+        "id": "1:4654",
+        "text": "MESSAGE TYPE",
+        "visible": true
+      },
+      {
+        "id": "1:4658",
+        "text": "General",
+        "visible": true
+      },
+      {
+        "id": "1:4660",
+        "text": "Personalised - 1",
+        "visible": true
+      },
+      {
+        "id": "1:4662",
+        "text": "Personalised - 2",
+        "visible": true
+      },
+      {
+        "id": "1:4664",
+        "text": "Personalised - 2",
+        "visible": true
+      },
+      {
+        "id": "1:4666",
+        "text": "Select Language",
+        "visible": true
+      },
+      {
+        "id": "1:4670",
+        "text": "English",
+        "visible": true
+      },
+      {
+        "id": "1:4672",
+        "text": "हिंदी",
+        "visible": true
+      },
+      {
+        "id": "1:4674",
+        "text": "Hinglish",
+        "visible": true
+      },
+      {
+        "id": "1:4676",
+        "text": "मराठी",
+        "visible": true
+      },
+      {
+        "id": "1:4678",
+        "text": "मराठी",
+        "visible": true
+      },
+      {
+        "id": "1:4682",
+        "text": "Choose Template",
+        "visible": true
+      },
+      {
+        "id": "1:4698",
+        "text": "ISRAEL BHAI",
+        "visible": true
+      },
+      {
+        "id": "1:4702",
+        "text": "Begusarai, Bihar",
+        "visible": true
+      },
+      {
+        "id": "1:4711",
+        "text": "Muslim",
+        "visible": true
+      },
+      {
+        "id": "1:4723",
+        "text": "FAHEEM BHATT",
+        "visible": true
+      },
+      {
+        "id": "1:4725",
+        "text": "Housing Board Colony, Pirda",
+        "visible": true
+      },
+      {
+        "id": "1:4734",
+        "text": "Muslim",
+        "visible": true
+      },
+      {
+        "id": "1:4746",
+        "text": "DANISH PATEL",
+        "visible": true
+      },
+      {
+        "id": "1:4748",
+        "text": "Bihar",
+        "visible": true
+      },
+      {
+        "id": "1:4757",
+        "text": "Muslim",
+        "visible": true
+      },
+      {
+        "id": "1:4768",
+        "text": "Send to",
+        "visible": true
+      },
+      {
+        "id": "1:4770",
+        "text": "Select all",
+        "visible": true
+      },
+      {
+        "id": "1:4773",
+        "text": "All",
+        "visible": true
+      },
+      {
+        "id": "1:4775",
+        "text": "Hindu",
+        "visible": true
+      },
+      {
+        "id": "1:4777",
+        "text": "Muslim",
+        "visible": true
+      },
+      {
+        "id": "1:4779",
+        "text": "Jain",
+        "visible": true
+      },
+      {
+        "id": "1:4781",
+        "text": "Christian",
+        "visible": true
+      },
+      {
+        "id": "1:4784",
+        "text": "Search Recipients...",
+        "visible": true
+      },
+      {
+        "id": "1:4798",
+        "text": "+54",
+        "visible": true
+      },
+      {
+        "id": "1:4799",
+        "text": "NILLU BHAIYA, NAGENDRA",
+        "visible": true
+      }
+    ],
+    "images": [
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:4601",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "60c0da4453526f7a74dad1900fc8f409dda8c3cd",
+        "id": "1:4601",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "5ed3b72b032b9e45d5d6140d84fe9ded0b34ea14",
+        "id": "1:4601",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "73500882e13b64ce3aa05ee770a1fcf924d63fc1",
+        "id": "1:4685",
+        "name": "image 37"
+      },
+      {
+        "hash": "7a436f4357153fe20f2660c52ce9d5b13e329c51",
+        "id": "1:4685",
+        "name": "image 37"
+      },
+      {
+        "hash": "a4fb8620e0d8c69deb9146d4a114913fc2e25cb0",
+        "id": "1:4688",
+        "name": "image 37"
+      },
+      {
+        "hash": "93e174fe0b0fe8e14b911f043b0b55777194ce06",
+        "id": "1:4691",
+        "name": "image 37"
+      },
+      {
+        "hash": "24eb9835b67d166ec2dba7fdad4d6325745fa53c",
+        "id": "1:4694",
+        "name": "image 37"
+      },
+      {
+        "hash": "748b4a6afd98523866835cf2cb5864f8eca3261a",
+        "id": "1:4700",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "691fb29a7cb4c689aed288ee1e206b7e7bb53505",
+        "id": "1:4722",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "011626f062c9ba52e0c0e1dba6b88368988e1dbf",
+        "id": "1:4745",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:4793",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "60c0da4453526f7a74dad1900fc8f409dda8c3cd",
+        "id": "1:4793",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:4794",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "60c0da4453526f7a74dad1900fc8f409dda8c3cd",
+        "id": "1:4794",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "e65cfab08cb2567ec2dfbbceeccd77992971e0d8",
+        "id": "1:4794",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:4795",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "60c0da4453526f7a74dad1900fc8f409dda8c3cd",
+        "id": "1:4795",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "e65cfab08cb2567ec2dfbbceeccd77992971e0d8",
+        "id": "1:4795",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "00e8c2ca18efff55f0c906b8f98ae90b00b2408c",
+        "id": "1:4795",
+        "name": "IMG-47"
+      }
+    ]
+  },
+  {
+    "id": "1:4807",
+    "index": 10,
+    "name": "Bulk message confirmation",
+    "originalName": "Dashboard",
+    "size": {
+      "x": 402,
+      "y": 1604
+    },
+    "texts": [
+      {
+        "id": "1:4820",
+        "text": "ContractorBhai",
+        "visible": true
+      },
+      {
+        "id": "1:4836",
+        "text": "+54",
+        "visible": true
+      },
+      {
+        "id": "1:4837",
+        "text": "Message Sent",
+        "visible": true
+      },
+      {
+        "id": "1:4838",
+        "text": "Message has been sent successfully to 57 Contractors.",
+        "visible": true
+      },
+      {
+        "id": "1:4839",
+        "text": "Preview Message",
+        "visible": true
+      },
+      {
+        "id": "1:4840",
+        "text": "Customized Message",
+        "visible": true
+      },
+      {
+        "id": "1:4851",
+        "text": "Namaste Rajesh ji, Wishing you and your family a very Happy Diwali! May this festival bring prosperity to your home and our projects. Looking forward to more great work together.",
+        "visible": true
+      },
+      {
+        "id": "1:4854",
+        "text": "10:42 AM",
+        "visible": true
+      },
+      {
+        "id": "1:4865",
+        "text": "Assalem Walekum, ISAREL BHAI, \nWishing you and your family a very Happy Diwali! May this festival bring prosperity to your home and our projects. Looking forward to more great work together. Khud Hafiz!",
+        "visible": true
+      },
+      {
+        "id": "1:4868",
+        "text": "10:42 AM",
+        "visible": true
+      },
+      {
+        "id": "1:4871",
+        "text": "NAZIR",
+        "visible": true
+      },
+      {
+        "id": "1:4873",
+        "text": "Begusarai - Bihar",
+        "visible": true
+      },
+      {
+        "id": "1:4882",
+        "text": "Muslim",
+        "visible": true
+      },
+      {
+        "id": "1:4888",
+        "text": "ISRAEL BHAI",
+        "visible": true
+      },
+      {
+        "id": "1:4892",
+        "text": "Begusarai, Bihar",
+        "visible": true
+      },
+      {
+        "id": "1:4901",
+        "text": "Muslim",
+        "visible": true
+      },
+      {
+        "id": "1:4908",
+        "text": "Back to Home",
+        "visible": true
+      }
+    ],
+    "images": [
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:4831",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "60c0da4453526f7a74dad1900fc8f409dda8c3cd",
+        "id": "1:4831",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:4832",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "60c0da4453526f7a74dad1900fc8f409dda8c3cd",
+        "id": "1:4832",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "e65cfab08cb2567ec2dfbbceeccd77992971e0d8",
+        "id": "1:4832",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:4833",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "60c0da4453526f7a74dad1900fc8f409dda8c3cd",
+        "id": "1:4833",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "e65cfab08cb2567ec2dfbbceeccd77992971e0d8",
+        "id": "1:4833",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "00e8c2ca18efff55f0c906b8f98ae90b00b2408c",
+        "id": "1:4833",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "10655a55ec79232904a9e80359c3adde980f24fb",
+        "id": "1:4842",
+        "name": "Background Pattern Mockup"
+      },
+      {
+        "hash": "66e6c251da593157d92596cd087cbecc3bb24186",
+        "id": "1:4845",
+        "name": "AB6AXuDpFcBQM-TD-KGYNNBjJk214D-usakxki8riLeR8ikTPpgqmAdjbwRsjZ0rx_6XKMYe593aqONU-lkUuBTQQ1y64BmoDaqP8cDBr4aE0MshGgl0lRuZ_okcLc2nyF2-peCnAK0GZiCs6j69K5H4XOzFppg3mYFWhoGsJbG_HC6dFwPxWp8Jz870YBZpKGP98BE77lqPGtUjI8JeelNgRiH3brpQvoieZMGn3vKBRDhTPJn0NpWlbp6tUjX0I15Ga7m5dcPHWOjCfgVM"
+      },
+      {
+        "hash": "7a436f4357153fe20f2660c52ce9d5b13e329c51",
+        "id": "1:4847",
+        "name": "image 35"
+      },
+      {
+        "hash": "10655a55ec79232904a9e80359c3adde980f24fb",
+        "id": "1:4856",
+        "name": "Background Pattern Mockup"
+      },
+      {
+        "hash": "66e6c251da593157d92596cd087cbecc3bb24186",
+        "id": "1:4859",
+        "name": "AB6AXuDpFcBQM-TD-KGYNNBjJk214D-usakxki8riLeR8ikTPpgqmAdjbwRsjZ0rx_6XKMYe593aqONU-lkUuBTQQ1y64BmoDaqP8cDBr4aE0MshGgl0lRuZ_okcLc2nyF2-peCnAK0GZiCs6j69K5H4XOzFppg3mYFWhoGsJbG_HC6dFwPxWp8Jz870YBZpKGP98BE77lqPGtUjI8JeelNgRiH3brpQvoieZMGn3vKBRDhTPJn0NpWlbp6tUjX0I15Ga7m5dcPHWOjCfgVM"
+      },
+      {
+        "hash": "7a436f4357153fe20f2660c52ce9d5b13e329c51",
+        "id": "1:4861",
+        "name": "image 35"
+      },
+      {
+        "hash": "a4fb8620e0d8c69deb9146d4a114913fc2e25cb0",
+        "id": "1:4861",
+        "name": "image 35"
+      },
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:4870",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "60c0da4453526f7a74dad1900fc8f409dda8c3cd",
+        "id": "1:4870",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "5ed3b72b032b9e45d5d6140d84fe9ded0b34ea14",
+        "id": "1:4870",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "748b4a6afd98523866835cf2cb5864f8eca3261a",
+        "id": "1:4890",
+        "name": "IMG-47"
+      }
+    ]
+  },
+  {
+    "id": "1:4910",
+    "index": 11,
+    "name": "Recipients - select all",
+    "originalName": "Dashboard",
+    "size": {
+      "x": 402,
+      "y": 874
+    },
+    "texts": [
+      {
+        "id": "1:4923",
+        "text": "ContractorBhai",
+        "visible": true
+      },
+      {
+        "id": "1:4932",
+        "text": "Recipients",
+        "visible": true
+      },
+      {
+        "id": "1:4937",
+        "text": "NILLU BHAIYA",
+        "visible": true
+      },
+      {
+        "id": "1:4939",
+        "text": "Ajmer, Rajasthan",
+        "visible": true
+      },
+      {
+        "id": "1:4977",
+        "text": "Hindu",
+        "visible": true
+      },
+      {
+        "id": "1:4989",
+        "text": "NAGENDRA",
+        "visible": true
+      },
+      {
+        "id": "1:4991",
+        "text": "Begusarai, Bihar",
+        "visible": true
+      },
+      {
+        "id": "1:5029",
+        "text": "Hindu",
+        "visible": true
+      },
+      {
+        "id": "1:5041",
+        "text": "RAJIV BHAIYA",
+        "visible": true
+      },
+      {
+        "id": "1:5043",
+        "text": "Housing Board Colony, Pirda",
+        "visible": true
+      },
+      {
+        "id": "1:5081",
+        "text": "Hindu",
+        "visible": true
+      },
+      {
+        "id": "1:5096",
+        "text": "SANTOSH PRAJAPATI",
+        "visible": true
+      },
+      {
+        "id": "1:5098",
+        "text": "Bihar",
+        "visible": true
+      },
+      {
+        "id": "1:5136",
+        "text": "Hindu",
+        "visible": true
+      },
+      {
+        "id": "1:5151",
+        "text": "PRATAP SINGH",
+        "visible": true
+      },
+      {
+        "id": "1:5153",
+        "text": "Rajasthan",
+        "visible": true
+      },
+      {
+        "id": "1:5191",
+        "text": "Hindu",
+        "visible": true
+      },
+      {
+        "id": "1:5206",
+        "text": "SURYA BHAIYA",
+        "visible": true
+      },
+      {
+        "id": "1:5208",
+        "text": "Housing Board Colony, Pirda",
+        "visible": true
+      },
+      {
+        "id": "1:5246",
+        "text": "Hindu",
+        "visible": true
+      },
+      {
+        "id": "1:5261",
+        "text": "GOVIND BHAI",
+        "visible": true
+      },
+      {
+        "id": "1:5263",
+        "text": "Mova, Raipur",
+        "visible": true
+      },
+      {
+        "id": "1:5301",
+        "text": "Hindu",
+        "visible": true
+      },
+      {
+        "id": "1:5316",
+        "text": "JEET KUMAR",
+        "visible": true
+      },
+      {
+        "id": "1:5318",
+        "text": "Housing Board Colony, Pirda",
+        "visible": true
+      },
+      {
+        "id": "1:5356",
+        "text": "Hindu",
+        "visible": true
+      },
+      {
+        "id": "1:5371",
+        "text": "RAVI BHAIYA",
+        "visible": true
+      },
+      {
+        "id": "1:5373",
+        "text": "Housing Board Colony, Pirda",
+        "visible": true
+      },
+      {
+        "id": "1:5411",
+        "text": "Hindu",
+        "visible": true
+      },
+      {
+        "id": "1:5422",
+        "text": "Send to",
+        "visible": true
+      },
+      {
+        "id": "1:5424",
+        "text": "Deselect all",
+        "visible": true
+      },
+      {
+        "id": "1:5427",
+        "text": "All",
+        "visible": true
+      },
+      {
+        "id": "1:5429",
+        "text": "Hindu",
+        "visible": true
+      },
+      {
+        "id": "1:5431",
+        "text": "Muslim",
+        "visible": true
+      },
+      {
+        "id": "1:5433",
+        "text": "Jain",
+        "visible": true
+      },
+      {
+        "id": "1:5435",
+        "text": "Christian",
+        "visible": true
+      },
+      {
+        "id": "1:5438",
+        "text": "Search Recipients...",
+        "visible": true
+      },
+      {
+        "id": "1:5450",
+        "text": "+10",
+        "visible": true
+      },
+      {
+        "id": "1:5451",
+        "text": "NILLU BHAIYA, NAGENDRA",
+        "visible": true
+      }
+    ],
+    "images": [
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:4936",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "60c0da4453526f7a74dad1900fc8f409dda8c3cd",
+        "id": "1:4936",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:4988",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "60c0da4453526f7a74dad1900fc8f409dda8c3cd",
+        "id": "1:4988",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "e65cfab08cb2567ec2dfbbceeccd77992971e0d8",
+        "id": "1:4988",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:5040",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "60c0da4453526f7a74dad1900fc8f409dda8c3cd",
+        "id": "1:5040",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "00e8c2ca18efff55f0c906b8f98ae90b00b2408c",
+        "id": "1:5040",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:5095",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "60c0da4453526f7a74dad1900fc8f409dda8c3cd",
+        "id": "1:5095",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "00e8c2ca18efff55f0c906b8f98ae90b00b2408c",
+        "id": "1:5095",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "9137026b1c7a66a6a69118eb2959bf4df407b307",
+        "id": "1:5095",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "9a32ad52e51c6f404f199ac08d3135cfa6db9ffe",
+        "id": "1:5150",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "38a9b00382992205fb8f7bef9741ac15d25d89f9",
+        "id": "1:5205",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "5b9aa98d453b120866e4ff84643ab909bd7bd62a",
+        "id": "1:5260",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "8582182ce8dc83bb2b4e39bda14da46813f98c84",
+        "id": "1:5315",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "3a306cbdb2516dc9ad95080eb35d889d313bdaff",
+        "id": "1:5370",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:5445",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "60c0da4453526f7a74dad1900fc8f409dda8c3cd",
+        "id": "1:5445",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:5446",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "60c0da4453526f7a74dad1900fc8f409dda8c3cd",
+        "id": "1:5446",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "e65cfab08cb2567ec2dfbbceeccd77992971e0d8",
+        "id": "1:5446",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "5922040b355476ff963e94076f203196610e537e",
+        "id": "1:5447",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "60c0da4453526f7a74dad1900fc8f409dda8c3cd",
+        "id": "1:5447",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "e65cfab08cb2567ec2dfbbceeccd77992971e0d8",
+        "id": "1:5447",
+        "name": "IMG-47"
+      },
+      {
+        "hash": "00e8c2ca18efff55f0c906b8f98ae90b00b2408c",
+        "id": "1:5447",
+        "name": "IMG-47"
+      }
+    ]
+  },
+  {
+    "id": "1:5459",
+    "index": 12,
+    "name": "Birthday confirmation",
+    "originalName": "Dashboard",
+    "size": {
+      "x": 402,
+      "y": 966
+    },
+    "texts": [
+      {
+        "id": "1:5472",
+        "text": "ContractorBhai",
+        "visible": true
+      },
+      {
+        "id": "1:5486",
+        "text": "RAJIV BHAIYA",
+        "visible": true
+      },
+      {
+        "id": "1:5488",
+        "text": "Birthday · 2 Jun",
+        "visible": true
+      },
+      {
+        "id": "1:5495",
+        "text": "Message sent!",
+        "visible": true
+      },
+      {
+        "id": "1:5496",
+        "text": "Recipient",
+        "visible": true
+      },
+      {
+        "id": "1:5497",
+        "text": "Preview Message",
+        "visible": true
+      },
+      {
+        "id": "1:5506",
+        "text": "RAJIV\nBHAIYA",
+        "visible": true
+      },
+      {
+        "id": "1:5507",
+        "text": "HAPPY BIRTHDAY",
+        "visible": true
+      },
+      {
+        "id": "1:5511",
+        "text": "AdhesivE",
+        "visible": true
+      },
+      {
+        "id": "1:5513",
+        "text": "WISHES YOU",
+        "visible": true
+      },
+      {
+        "id": "1:5514",
+        "text": "RAJIV BHAIYA",
+        "visible": true
+      },
+      {
+        "id": "1:5519",
+        "text": "Namaste Rajiv ji, \nWishing you a very happy birthday! Have a healthy year ahead and i wish that this year will bring more achievements to you.  I wish that our bond as family will grow and blossom.",
+        "visible": true
+      },
+      {
+        "id": "1:5522",
+        "text": "10:42 AM",
+        "visible": true
+      },
+      {
+        "id": "1:5524",
+        "text": "Message Sent",
+        "visible": true
+      },
+      {
+        "id": "1:5525",
+        "text": "Message has been sent successfully to Rajiv Bhaiya!",
+        "visible": true
+      },
+      {
+        "id": "1:5529",
+        "text": "Back to Home",
+        "visible": true
+      }
+    ],
+    "images": [
+      {
+        "hash": "10655a55ec79232904a9e80359c3adde980f24fb",
+        "id": "1:5499",
+        "name": "Background Pattern Mockup"
+      },
+      {
+        "hash": "66e6c251da593157d92596cd087cbecc3bb24186",
+        "id": "1:5502",
+        "name": "AB6AXuDpFcBQM-TD-KGYNNBjJk214D-usakxki8riLeR8ikTPpgqmAdjbwRsjZ0rx_6XKMYe593aqONU-lkUuBTQQ1y64BmoDaqP8cDBr4aE0MshGgl0lRuZ_okcLc2nyF2-peCnAK0GZiCs6j69K5H4XOzFppg3mYFWhoGsJbG_HC6dFwPxWp8Jz870YBZpKGP98BE77lqPGtUjI8JeelNgRiH3brpQvoieZMGn3vKBRDhTPJn0NpWlbp6tUjX0I15Ga7m5dcPHWOjCfgVM"
+      },
+      {
+        "hash": "b438f4979eee9f1c2e8cb517443b124f59d94c4a",
+        "id": "1:5505",
+        "name": "PHOTO-2025-05-26-12-04-22 2"
+      },
+      {
+        "hash": "42a7704ab9e3c255eed9a9bbba7a8fb0207657d8",
+        "id": "1:5515",
+        "name": "image 36"
+      },
+      {
+        "hash": "cbaae277498e30fb9074fc81768d0042b01916f2",
+        "id": "1:5515",
+        "name": "image 36"
+      },
+      {
+        "hash": "00e8c2ca18efff55f0c906b8f98ae90b00b2408c",
+        "id": "1:5532",
+        "name": "IMG-172"
+      }
+    ]
+  }
+]

@@ -1,0 +1,41 @@
+{
+  "brand": {
+    "name": "ContractorBhai",
+    "primary": "#176747",
+    "primaryHover": "#105739",
+    "primarySubtle": "#EDF5EF"
+  },
+  "color": {
+    "canvas": "#FAFBF9",
+    "surface": "#FFFFFF",
+    "sidebar": "#F4F6F1",
+    "border": "#E4E9E3",
+    "text": "#202D28",
+    "secondary": "#5D695F",
+    "muted": "#697367"
+  },
+  "font": {
+    "family": "DM Sans",
+    "fallback": "sans-serif",
+    "weights": [400, 500, 600],
+    "touchInputMinimum": 16,
+    "numericVariant": "tabular-nums"
+  },
+  "spacing": [4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 48, 64],
+  "radius": { "tag": 5, "control": 8, "card": 12, "dialog": 16 },
+  "layout": {
+    "sidebar": 228,
+    "header": 74,
+    "maximumContent": 1600,
+    "desktopPadding": 36,
+    "mobilePadding": 20,
+    "mobileNavigationBreakpoint": 700
+  },
+  "motion": {
+    "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+    "feedbackMs": 140,
+    "pressScale": 0.98,
+    "reducedMotion": "remove all transitions and animations"
+  },
+  "icons": { "family": "Lucide", "strokeWidth": 1.65, "interfaceSize": 18 }
+}

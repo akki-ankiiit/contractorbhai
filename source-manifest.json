@@ -1,0 +1,10 @@
+{
+  "originalFile": "CB.fig",
+  "sha256": "a1840341013c7ea99b1c2a02c88ab9e345dc452c76858f12b648eb7001c4813e",
+  "nodeCount": 5539,
+  "sourceFrameCount": 12,
+  "textLayerCount": 853,
+  "embeddedImageCount": 173,
+  "usedAndHiddenImageReferences": 97,
+  "note": "Original strings, duplicates and inconsistent source values are retained verbatim in source-frames.json. Original file is unchanged."
+}

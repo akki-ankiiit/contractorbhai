@@ -5,12 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
+    "dev:mobile": "vite --host 127.0.0.1 --open /mobile.html",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "node --test tests/*.test.mjs",
     "format": "prettier --write src index.html vite.config.ts docs README.md"
   },
   "dependencies": {
+    "liquid-glass-react": "^1.1.1",
     "lucide-react": "^0.468.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"

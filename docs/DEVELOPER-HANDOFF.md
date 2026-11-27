@@ -2,9 +2,11 @@
 
 ## Product and visual direction
 
-ContractorBhai is a relationship workspace for regional managers working with contractors. The redesign keeps the green brand, uses calm surfaces, and gives identity, business performance, personal context, and messaging their own places.
+ContractorBhai is a relationship workspace for regional managers working with contractors. The current local redesign follows the user's supplied mobile-app reference, with Anthropic Serif headings, Inter labels, warm white surfaces, peach/cream/ice-blue gradients, black actions, and blurred white and gray shadows. Identity, business performance, personal context, and messaging each have their own places.
 
-The green relationship timeline is the shared signature. The core grid uses 4px spacing steps; business figures use tabular numbers. Photographs are from the original file. No generated image or invented contractor identity was added.
+The orange four-marker relationship arc and editorial figures are the shared signature. The core grid uses 4px spacing steps; business figures use tabular numbers. Photographs are from the original file. No generated image or invented contractor identity was added. The supplied Anthropic Serif font files now define the serif typography, paired with Inter for body copy and controls. See `REFERENCE-THEME.md` and `design-tokens.json`.
+
+`src/reference-theme.css` is imported last. The legacy `--green` token names remain as compatibility aliases to the new neutral action palette; use `--accent` for the new peach-orange accent. This local edition is not published to the existing private Site.
 
 ## Route contract
 

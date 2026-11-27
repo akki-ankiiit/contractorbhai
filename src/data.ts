@@ -1,3 +1,4 @@
+import { composeMessage } from "./messages";
 export type Contractor = {
   id: string;
   name: string;
@@ -7,8 +8,14 @@ export type Contractor = {
   regional?: string;
   output?: string;
   meeting?: string;
-  image: number;
+  purpose?: string;
+  image: number | string;
   religion?: string;
+  tier?: string;
+  utilization?: number;
+  consumed?: string;
+  target?: string;
+  loyalty?: string;
 };
 export const assetHashes = [
   "60b87ffb53eb20cf28c00f50b14bcf9265a82de2",
@@ -109,11 +116,13 @@ export const assetHashes = [
   "691fb29a7cb4c689aed288ee1e206b7e7bb53505",
   "011626f062c9ba52e0c0e1dba6b88368988e1dbf",
 ] as const;
-export const asset = (index: number) => `/assets/${assetHashes[index]}.webp`;
+export const asset = (index: number | string) =>
+  typeof index === "string" ? index : `/assets/${assetHashes[index]}.webp`;
 export const contractors: Contractor[] = [
   {
     id: "nillu",
     name: "NILLU BHAIYA",
+    loyalty: "5 · Deep Love",
     place: "Ajmer, Rajasthan",
     grade: "A+",
     score: 75,
@@ -169,6 +178,176 @@ export const contractors: Contractor[] = [
     output: "20L (8m)",
     meeting: "26 May 2026",
     image: 1,
+  },
+  {
+    id: "bhanwar",
+    name: "BHANWAR LAL JAT",
+    place: "Nagaur, Rajasthan",
+    grade: "A+",
+    score: 86,
+    regional: "Rajasthani",
+    output: "45L(6m)",
+    meeting: "02 Jun 2026",
+    image: "https://randomuser.me/api/portraits/men/32.jpg",
+    religion: "Hindu",
+    tier: "Elite",
+    utilization: 91,
+    consumed: "₹31.4L",
+    target: "₹34.5L",
+    loyalty: "Love",
+  },
+  {
+    id: "imran",
+    name: "IMRAN ANSARI",
+    place: "Gaya, Bihar",
+    grade: "A",
+    score: 78,
+    regional: "Magahi",
+    output: "25L(5m)",
+    meeting: "29 May 2026",
+    image: "https://randomuser.me/api/portraits/men/45.jpg",
+    religion: "Muslim",
+    tier: "Premium",
+    utilization: 76,
+    consumed: "₹17.1L",
+    target: "₹22.5L",
+    loyalty: "Love",
+  },
+  {
+    id: "deepak",
+    name: "DEEPAK SAHU",
+    place: "Durg, Chhattisgarh",
+    grade: "A+",
+    score: 82,
+    regional: "Chhattisagarhi",
+    output: "38L(7m)",
+    meeting: "01 Jun 2026",
+    image: "https://randomuser.me/api/portraits/men/52.jpg",
+    religion: "Hindu",
+    tier: "Elite",
+    utilization: 88,
+    consumed: "₹26.9L",
+    target: "₹30.6L",
+    loyalty: "Love",
+  },
+  {
+    id: "sunil",
+    name: "SUNIL YADAV",
+    place: "Patna, Bihar",
+    grade: "B+",
+    score: 64,
+    regional: "Bhojpuri",
+    output: "18L(3m)",
+    meeting: "14 May 2026",
+    image: "https://randomuser.me/api/portraits/men/61.jpg",
+    religion: "Hindu",
+    tier: "Standard",
+    utilization: 58,
+    consumed: "₹9.8L",
+    target: "₹16.9L",
+    loyalty: "Love",
+  },
+  {
+    id: "kailash",
+    name: "KAILASH MEENA",
+    place: "Jaipur, Rajasthan",
+    grade: "A",
+    score: 88,
+    regional: "Rajasthani",
+    output: "52L(9m)",
+    meeting: "03 Jun 2026",
+    image: "https://randomuser.me/api/portraits/men/67.jpg",
+    religion: "Hindu",
+    tier: "Elite",
+    utilization: 93,
+    consumed: "₹42.2L",
+    target: "₹45.4L",
+    loyalty: "Love",
+  },
+  {
+    id: "manoj",
+    name: "MANOJ TIWARI",
+    place: "Bilaspur, Chhattisgarh",
+    grade: "A",
+    score: 73,
+    regional: "Chhattisagarhi",
+    output: "28L(4m)",
+    meeting: "20 May 2026",
+    image: "https://randomuser.me/api/portraits/men/71.jpg",
+    religion: "Hindu",
+    tier: "Premium",
+    utilization: 81,
+    consumed: "₹19.6L",
+    target: "₹24.2L",
+    loyalty: "Love",
+  },
+  {
+    id: "arif",
+    name: "ARIF KHAN",
+    place: "Kota, Rajasthan",
+    grade: "B+",
+    score: 69,
+    regional: "Hadoti",
+    output: "22L(6m)",
+    meeting: "11 May 2026",
+    image: "https://randomuser.me/api/portraits/men/75.jpg",
+    religion: "Muslim",
+    tier: "Standard",
+    utilization: 62,
+    consumed: "₹12.4L",
+    target: "₹20.0L",
+    loyalty: "Love",
+  },
+  {
+    id: "ramesh",
+    name: "RAMESH PATEL",
+    place: "Raipur, Chhattisgarh",
+    grade: "A+",
+    score: 84,
+    regional: "Chhattisagarhi",
+    output: "60L(10m)",
+    meeting: "04 Jun 2026",
+    image: "https://randomuser.me/api/portraits/men/83.jpg",
+    religion: "Hindu",
+    tier: "Elite",
+    utilization: 89,
+    consumed: "₹49.7L",
+    target: "₹55.8L",
+    loyalty: "Love",
+  },
+  {
+    id: "vikram",
+    name: "VIKRAM RATHORE",
+    place: "Udaipur, Rajasthan",
+    grade: "A",
+    score: 80,
+    regional: "Mewari",
+    output: "34L(5m)",
+    meeting: "27 May 2026",
+    image: "https://randomuser.me/api/portraits/men/85.jpg",
+    religion: "Hindu",
+    tier: "Premium",
+    utilization: 84,
+    consumed: "₹24.3L",
+    target: "₹29.0L",
+    loyalty: "Love",
+  },
+  {
+    id: "prakash",
+    name: "PRAKASH VERMA",
+    place: "Bhilai, Chhattisgarh",
+    grade: "B+",
+    score: 67,
+    regional: "Chhattisagarhi",
+    output: "16L(4m)",
+    meeting: "08 May 2026",
+    image: "https://randomuser.me/api/portraits/men/91.jpg",
+    religion: "Hindu",
+    tier: "Standard",
+    utilization: 55,
+    consumed: "₹8.6L",
+    target: "₹15.6L",
+    loyalty: "Love",
   },
 ];
 export const recipients: Contractor[] = [
@@ -240,14 +419,28 @@ export const recipients: Contractor[] = [
     image: 96,
   },
 ];
-export const birthdayText =
-  "Namaste Rajiv ji,\nWishing you a very happy birthday!\nHave a healthy year ahead and i wish that this year will bring more achievements to you.\nI wish that our bond as family will grow and blossom.";
-export const festivalText =
-  "Namaste, Wishing you and your family a very Happy Diwali! May this festival bring prosperity to your home and our projects. Looking forward to more great work together.";
-export const festivalPreviewText =
-  "Namaste Rajesh ji, Wishing you and your family a very Happy Diwali! May this festival bring prosperity to your home and our projects. Looking forward to more great work together.";
+export const birthdayText = composeMessage(
+  "birthday",
+  { language: "English", tone: "Formal", length: "Medium", type: "With name" },
+  "RAJIV BHAIYA",
+);
+export const festivalText = composeMessage(
+  "festival",
+  {
+    language: "English",
+    tone: "Formal",
+    length: "Medium",
+    type: "Without name",
+  },
+  "",
+);
+export const festivalPreviewText = composeMessage(
+  "festival",
+  { language: "English", tone: "Formal", length: "Medium", type: "With name" },
+  "RAJESH",
+);
 export const personalText =
-  "Assalem Walekum, ISAREL BHAI,\nWishing you and your family a very Happy Diwali! May this festival bring prosperity to your home and our projects. Looking forward to more great work together.\n\nKhud Hafiz!";
+  "Assalamu Alaikum Israel bhai,\n\nWishing you and your family joy, peace and prosperity this festive season. Thank you for your trust and partnership through the year. We look forward to many more successful projects together.\n\nKhuda Hafiz,\nNatwar Jha · Kamdhenu";
 export const events = [
   {
     name: "ASHOK & ANJALI DEVI",
@@ -284,6 +477,9 @@ export type Field = {
   note?: string;
   image?: number;
   images?: number[];
+  serif?: boolean;
+  options?: string[];
+  progress?: number;
 };
 export type Section = {
   id: string;
@@ -299,9 +495,13 @@ export const profileSections: Section[] = [
     fields: [
       { label: "Growth Potential", value: "4/5" },
       { label: "Market Influence", value: "3/5" },
-      { label: "Market Influence", value: "3/5", note: "Bootlicking" },
-      { label: "Relationship Type", value: "Dealmaking" },
       { label: "Follow-up Frequency required", value: "3/5" },
+      {
+        label: "Relationship Type",
+        value: "Dealmaking",
+        options: ["Bootlicking", "Dealmaking"],
+        progress: 80,
+      },
     ],
   },
   {
@@ -391,7 +591,11 @@ export const profileSections: Section[] = [
         value: "4/4",
         note: "from management of sites, payroll to team & policies around his work",
       },
-      { label: "Tech Friendly", value: "4/4" },
+      {
+        label: "Tech Friendly",
+        value: "4/4",
+        note: "Uses phone apps and online tools for site updates and payments.",
+      },
       {
         label: "Landmark Sites",
         value:
@@ -423,7 +627,7 @@ export const profileSections: Section[] = [
       { label: "Fav Local Politician", value: "Vikash Upadhyay", image: 35 },
       { label: "Fav National Politician", value: "Narendra Modi", image: 36 },
       { label: "Fav Party", value: "BJP", image: 37 },
-      { label: "Favourite Ideological Type", value: "Right Wing" },
+      { label: "Favourite Ideological Type", value: "Right Wing", image: 38 },
       { label: "Fav Baba/Cult Figure", value: "Dhirendra Shastri", image: 40 },
       { label: "RSS Member", value: "Last 30 Years", images: [38, 39, 41] },
       {
@@ -444,7 +648,6 @@ export const profileSections: Section[] = [
         label: "Tharak Level",
         value: "3/4",
         note: "Extremely interested and motivated for upcoming Thailand tour 😉",
-        images: [53, 54],
       },
       { label: "Online E-Satta", value: "3/4" },
       {
@@ -489,24 +692,59 @@ export const gifts = [
   ["Dinner Voucher", "12,000 pts", "7%", 66],
   ['LED TV 55"', "68,000 pts", "38%", 67],
 ] as const;
+// `photo` is the handover moment. These reuse Kamdhenu event photos as placeholders
+// until the real handover pictures are supplied.
 export const redeemed = [
+  {
+    name: "Smart Watch Ultra",
+    reason: "Modern tech adoption bonus",
+    date: "7 Dec 2024",
+    image: 62,
+    photo: 69,
+    occasion: "Handed over at the Raipur branch celebration",
+  },
   {
     name: "Tablet Pad",
     reason: "Tech-savvy contractor bonus",
     date: "21 Nov 2024",
     image: 64,
+    photo: 68,
+    occasion: "Handed over at the Kamyabi Ke Safar felicitation",
   },
   {
     name: 'MacBook Pro 14"',
     reason: "Top performing contractor of the year",
     date: "28 Apr 2023",
     image: 57,
+    photo: 71,
+    occasion: "Handed over on stage at the Lakshya channel partner meet",
+  },
+];
+// Placeholder ledger until the loyalty system supplies real entries.
+// Earned 3,40,400 − redeemed 2,60,000 = 80,400 in hand. Newest first.
+export const pointsHistory = [
+  { label: "Diwali festive bonus", date: "2 Nov 2025", points: 5000 },
+  { label: "Order bonus · Mayfair site", date: "18 Sep 2025", points: 40400 },
+  { label: "Annual meet attendance", date: "28 Aug 2025", points: 15000 },
+  { label: "Smart Watch Ultra", date: "7 Dec 2024", points: -42000 },
+  { label: "Tablet Pad", date: "21 Nov 2024", points: -38000 },
+  { label: "First order bonus", date: "15 Oct 2024", points: 90000 },
+  { label: 'MacBook Pro 14"', date: "28 Apr 2023", points: -180000 },
+  { label: "Order bonuses, 2022", date: "31 Dec 2022", points: 190000 },
+];
+export const pointsBalance = pointsHistory.reduce((sum, e) => sum + e.points, 0);
+export const awards = [
+  {
+    name: "Kamdhenu Dhurandhar",
+    date: "Mar 2026",
+    event: "Top Performer Awards, Kamdhenu partner meet",
+    photo: 75,
   },
   {
-    name: "Smart Watch Ultra",
-    reason: "Modern tech adoption bonus",
-    date: "7 Dec 2024",
-    image: 62,
+    name: "Contractor of the Year",
+    date: "Jan 2025",
+    event: "Interior Contractor Awards",
+    photo: 74,
   },
 ];
 export const attended = [
@@ -537,8 +775,20 @@ export const attended = [
   },
 ];
 export const journey = [
-  { stage: "Databased", date: "Aug ‘24", days: "224", detail: "" },
-  { stage: "1st contacted", date: "Sep ‘24", days: "202", detail: "" },
+  {
+    stage: "Databased",
+    date: "Aug ‘24",
+    days: "224",
+    detail: "",
+    by: { role: "BDO", name: "Amit Verma" },
+  },
+  {
+    stage: "1st contacted",
+    date: "Sep ‘24",
+    days: "202",
+    detail: "",
+    by: { role: "RM", name: "Natwar Jha", image: 0 },
+  },
   {
     stage: "Onboarded",
     date: "Oct ‘24",

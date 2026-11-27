@@ -1,17 +1,29 @@
-export type MessageDraft = {
-  kind: "birthday" | "festival";
+export type MessageContent = {
   text: string;
   template: number;
   tone: string;
   length: string;
   language: string;
   type: string;
-  personal: Record<string, string>;
 };
+export type MessageDraft = MessageContent & {
+  kind: "birthday" | "festival";
+  personal: Record<string, string | MessageContent>;
+};
+
+export function recipientMessage(draft: MessageDraft, id: string): MessageContent {
+  const { text, template, tone, length, language, type } = draft;
+  const saved = draft.personal[id];
+  return typeof saved === "object" && saved !== null
+    ? { ...saved }
+    : { text: saved ?? text, template, tone, length, language, type };
+}
 export type DemoDelivery = {
   kind: "birthday" | "festival";
   recipientIds: string[];
   text: string;
+  template?: number;
+  customMessages?: Record<string, MessageContent>;
   createdAt: string;
   simulated: true;
 };

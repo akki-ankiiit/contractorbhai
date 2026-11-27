@@ -1,28 +1,56 @@
 {
   "brand": {
     "name": "ContractorBhai",
-    "primary": "#176747",
-    "primaryHover": "#105739",
-    "primarySubtle": "#EDF5EF"
+    "primary": "#131312",
+    "primaryHover": "#353534",
+    "primarySubtle": "#F1F1EE",
+    "theme": "User-supplied editorial mobile reference",
+    "accent": "#EE8843"
   },
   "color": {
-    "canvas": "#FAFBF9",
+    "canvas": "#F2F1ED",
     "surface": "#FFFFFF",
-    "sidebar": "#F4F6F1",
-    "border": "#E4E9E3",
-    "text": "#202D28",
-    "secondary": "#5D695F",
-    "muted": "#697367"
+    "sidebar": "#F6F6F4",
+    "border": "#ECECE9",
+    "text": "#20201F",
+    "secondary": "#72726E",
+    "muted": "#858581",
+    "pastelCream": "#FFF0CB",
+    "pastelPeach": "#F8D4C9",
+    "pastelBlue": "#E4F2F8"
   },
   "font": {
-    "family": "DM Sans",
-    "fallback": "sans-serif",
+    "family": "Inter",
+    "fallback": "Arial, sans-serif",
     "weights": [400, 500, 600],
     "touchInputMinimum": 16,
-    "numericVariant": "tabular-nums"
+    "numericVariant": "tabular-nums",
+    "displayFamily": "Anthropic Serif Display",
+    "displayFallback": "Georgia, serif",
+    "displayWeight": 400,
+    "mobileTitle": 28,
+    "mobileSectionTitle": 20,
+    "mobileProfileName": 26,
+    "referenceFontIdentity": "Exact user-supplied Anthropic Serif OpenType files",
+    "textSerifFamily": "Anthropic Serif Text",
+    "textSerifWeights": [400, 500],
+    "mobileCompactTitle": 27,
+    "mobileMetric": 30,
+    "mobileBody": 14,
+    "mobileSupporting": 12,
+    "mobileSearch": 16,
+    "searchFamily": "Anthropic Serif Text"
   },
   "spacing": [4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 48, 64],
-  "radius": { "tag": 5, "control": 8, "card": 12, "dialog": 16 },
+  "radius": {
+    "tag": 7,
+    "control": 999,
+    "card": 24,
+    "dialog": 28,
+    "search": 999,
+    "profileTrack": 17,
+    "profileSegment": 12
+  },
   "layout": {
     "sidebar": 228,
     "header": 74,
@@ -35,7 +63,17 @@
     "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
     "feedbackMs": 140,
     "pressScale": 0.98,
-    "reducedMotion": "remove all transitions and animations"
+    "reducedMotion": "remove all transitions and animations",
+    "profileSections": "Immediate selection and native horizontal scrolling; no keyboard animation"
   },
-  "icons": { "family": "Lucide", "strokeWidth": 1.65, "interfaceSize": 18 }
+  "icons": {
+    "family": "Lucide",
+    "strokeWidth": 1.5,
+    "interfaceSize": 20
+  },
+  "shadow": {
+    "card": "0 -4px 16px #FFFFFF80, 0 10px 28px #40382C0A",
+    "whiteSurface": "0 0 24px #FFFFFFED, 0 8px 24px #33332A09",
+    "blackAction": "inset 0 2px 5px #FFFFFF57, inset 0 -2px 5px #FFFFFF21, 0 5px 16px #17171414"
+  }
 }

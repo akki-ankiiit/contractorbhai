@@ -2,6 +2,7 @@ import React, {
   createContext,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -9,9 +10,6 @@ import {
   ArrowDownLeft,
   ArrowRight,
   ArrowUpRight,
-  Bell,
-  BookOpen,
-  Building2,
   CalendarDays,
   Check,
   CheckCheck,
@@ -34,6 +32,10 @@ import {
   Search,
   Send,
   Settings2,
+  Shirt,
+  Ruler,
+  Footprints,
+  PersonStanding,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
@@ -51,7 +53,36 @@ import {
   Clock,
   Mail,
   Copy,
+  ContactRound,
+  CalendarHeart,
+  NotebookPen,
+  House,
+  HardHat,
+  BellRing,
+  Ellipsis,
+  CalendarClock,
+  PenLine,
+  Mic,
+  Upload,
+  Square,
+  RotateCcw,
+  Trash2,
+  History,
+  Play,
+  Pause,
+  Trophy,
+  Camera,
+  Plus,
+  Images,
+  Image as ImageIcon,
+  Paperclip,
+  Smartphone,
+  Briefcase,
+  Building2,
+  ArrowUp,
+  MicOff,
 } from "lucide-react";
+import { createPortal } from "react-dom";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import {
@@ -66,6 +97,9 @@ import {
   profileSections,
   gifts,
   redeemed,
+  pointsBalance,
+  pointsHistory,
+  awards,
   attended,
   journey,
   frameRoutes,
@@ -79,11 +113,47 @@ import {
   calendarDays,
   titleCase,
   createDelivery,
+  recipientMessage,
 } from "./domain";
-import type { MessageDraft, DemoDelivery } from "./domain";
+import type { MessageContent, MessageDraft, DemoDelivery } from "./domain";
 import frames from "./source-frames.json";
+import {
+  composeMessage,
+  GREETINGS,
+  LANGUAGES,
+  LENGTHS,
+  NAME_TOKEN,
+  normalizeOptions,
+  TONES,
+} from "./messages";
+import ProfileDetails, {
+  LifestyleDetails,
+  OthersDetails,
+  Rating,
+} from "./ProfileDetails";
 import "./styles.css";
+import "./mobile.css";
+import "./reference-theme.css";
+import "./profile-details.css";
+import "./mobile-navigation.css";
+import "./reminders.css";
+import "./composer.css";
+import "./top-chrome.css";
+import "./system.css";
+import "./recipients.css";
+import "./success.css";
+import "./occasion-cards.css";
+import "./score-pie.css";
+import "./directory-toolbar.css";
+import "./profile-completion.css";
+import "./search-modal.css";
+import "./gifts.css";
+import "./profile-edit.css";
+import "./account.css";
+import "./tejas-chat.css";
 
+// The prototype has one complete profile; directory entries open that demo.
+const completeProfilePath = "/contractor/mukesh";
 const go = (path: string) => {
   window.location.hash = path;
 };
@@ -107,12 +177,58 @@ const initialDraft: MessageDraft = {
   text: birthdayText,
   template: 0,
   tone: "Formal",
-  length: "Mid",
+  length: "Medium",
   language: "English",
-  type: "General",
+  type: "With name",
   personal: {},
 };
+type RmProfile = {
+  name: string;
+  role: string;
+  zone: string;
+  base: string;
+  employeeId: string;
+  phone: string;
+  email: string;
+  office: string;
+  reportsTo: string;
+  territory: string;
+  languages: string;
+  joined: string;
+  photo: string | null;
+};
+const defaultRm: RmProfile = {
+  name: "Natwar Jha",
+  role: "Relationship Manager",
+  zone: "North Zone",
+  base: "Raipur, Chhattisgarh",
+  employeeId: "KMD-RM-0417",
+  phone: "+91 98271 40417",
+  email: "natwar.jha@kamdhenu.in",
+  office: "Kamdhenu Regional Office, Shankar Nagar, Raipur 492007",
+  reportsTo: "Sanjay Mishra · Zonal Head",
+  territory: "Raipur, Durg, Bilaspur, Korba",
+  languages: "Hindi, Chhattisgarhi, English",
+  joined: "2016-06-01",
+  photo: null,
+};
+const formatJoined = (iso: string) => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime())
+    ? iso
+    : d.toLocaleDateString("en-IN", { month: "short", year: "numeric" });
+};
+const yearsSince = (iso: string) => {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  return Math.max(
+    0,
+    Math.floor((Date.now() - d.getTime()) / (365.25 * 24 * 3600 * 1000)),
+  );
+};
 type Workspace = {
+  rm: RmProfile;
+  setRm: React.Dispatch<React.SetStateAction<RmProfile>>;
   draft: MessageDraft;
   setDraft: React.Dispatch<React.SetStateAction<MessageDraft>>;
   selected: string[];
@@ -127,6 +243,20 @@ type Workspace = {
 };
 const Ctx = createContext<Workspace>(null!);
 const useWorkspace = () => useContext(Ctx);
+function WhatsAppIcon({ size = 24 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35M12.05 21.79h0a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.89 9.88m8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.31-1.65a11.88 11.88 0 0 0 5.68 1.45h0c6.55 0 11.89-5.34 11.89-11.89a11.8 11.8 0 0 0-3.48-8.41" />
+    </svg>
+  );
+}
 function Button({
   children,
   onClick,
@@ -141,7 +271,7 @@ function Button({
   onClick?: () => void;
   secondary?: boolean;
   quiet?: boolean;
-  icon?: LucideIcon;
+  icon?: LucideIcon | typeof WhatsAppIcon;
   disabled?: boolean;
   className?: string;
   type?: "button" | "submit";
@@ -186,7 +316,7 @@ function Avatar({
   name,
   size = "medium",
 }: {
-  index?: number;
+  index?: number | string;
   name: string;
   size?: string;
 }) {
@@ -207,6 +337,40 @@ function Avatar({
         .map((s) => s[0])
         .join("")}
     </span>
+  );
+}
+function RmAvatar({ size = "small" }: { size?: string }) {
+  const { rm } = useWorkspace();
+  return rm.photo ? (
+    <img className={`avatar ${size}`} src={rm.photo} alt={rm.name} />
+  ) : (
+    <Avatar index={0} name={rm.name} size={size} />
+  );
+}
+function ScoreRing({ value }: { value?: number }) {
+  const percent = Math.max(0, Math.min(100, value ?? 0));
+  const radius = 24;
+  const circumference = 2 * Math.PI * radius;
+  return (
+    <div className="score-ring">
+      <svg viewBox="0 0 60 60" aria-hidden="true">
+        <circle className="score-ring-track" cx="30" cy="30" r={radius} />
+        <circle
+          className="score-ring-fill"
+          cx="30"
+          cy="30"
+          r={radius}
+          strokeDasharray={circumference}
+          style={
+            {
+              "--ring-length": circumference,
+              "--ring-offset": circumference * (1 - percent / 100),
+            } as React.CSSProperties
+          }
+        />
+      </svg>
+      <strong>{value ?? "–"}%</strong>
+    </div>
   );
 }
 function Tag({
@@ -263,25 +427,84 @@ function Panel({
     </section>
   );
 }
+function SearchResults({
+  query,
+  onPick,
+}: {
+  query: string;
+  onPick: (id: string) => void;
+}) {
+  const people = [
+    ...contractors,
+    ...recipients.filter((r) => !contractors.some((c) => c.id === r.id)),
+  ];
+  const term = query.trim();
+  const matches = people.filter((c) =>
+    `${c.name} ${c.place}`.toLowerCase().includes(term.toLowerCase()),
+  );
+  return (
+    <>
+      <div className="sm-meta">
+        <span>
+          {matches.length} {matches.length === 1 ? "contractor" : "contractors"}
+        </span>
+        <span>{term ? `Matching “${term}”` : "Everyone"}</span>
+      </div>
+      {matches.length ? (
+        <ul className="sm-results">
+          {matches.map((c) => (
+            <li key={c.id}>
+              <button type="button" className="sm-row" onClick={() => onPick(c.id)}>
+                <Avatar index={c.image} name={c.name} />
+                <span className="sm-text">
+                  <strong>{titleCase(c.name)}</strong>
+                  <small>
+                    <MapPin size={12} aria-hidden="true" />
+                    {c.place}
+                  </small>
+                </span>
+                <ChevronRight className="sm-chevron" size={18} aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="sm-empty">No one matches “{term}”. Try a name or a town.</p>
+      )}
+    </>
+  );
+}
 function Modal({
   title,
   children,
   onClose,
   wide = false,
+  className = "",
+  actions,
 }: {
   title: string;
   children: ReactNode;
   onClose: () => void;
   wide?: boolean;
+  className?: string;
+  actions?: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    ref.current?.showModal();
+    const element = ref.current;
+    const trigger = document.activeElement;
+    element?.showModal();
+    return () => {
+      element?.close();
+      if (trigger instanceof HTMLElement && trigger.isConnected)
+        trigger.focus({ preventScroll: true });
+    };
   }, []);
   return (
     <dialog
       ref={ref}
-      className={`modal ${wide ? "wide" : ""}`}
+      className={`modal ${wide ? "wide" : ""} ${className}`}
+      aria-label={title}
       onCancel={onClose}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -289,7 +512,14 @@ function Modal({
     >
       <div className="modal-head">
         <h2>{title}</h2>
-        <IconButton icon={X} label="Close dialog" onClick={onClose} />
+        {actions ? (
+          <div className="modal-head-actions">
+            {actions}
+            <IconButton icon={X} label="Close dialog" onClick={onClose} />
+          </div>
+        ) : (
+          <IconButton icon={X} label="Close dialog" onClick={onClose} />
+        )}
       </div>
       {children}
     </dialog>
@@ -320,7 +550,7 @@ function Empty({
 function SearchInput({
   value,
   setValue,
-  placeholder = "Search contractors",
+  placeholder = "Search by name or city",
   label = "Search contractors",
 }: {
   value: string;
@@ -328,23 +558,36 @@ function SearchInput({
   placeholder?: string;
   label?: string;
 }) {
+  const input = useRef<HTMLInputElement>(null);
   return (
-    <label className="search-field">
-      <Search size={18} />
+    <div className="search-field" role="search" aria-label={label}>
+      <Search className="search-field-icon" size={21} aria-hidden="true" />
       <input
+        ref={input}
         aria-label={label}
         value={value}
         onChange={(e) => setValue(e.target.value)}
         placeholder={placeholder}
         type="search"
         enterKeyHint="search"
+        autoComplete="off"
+        spellCheck={false}
       />
-      {value && (
-        <button aria-label="Clear search" onClick={() => setValue("")}>
-          <X size={16} />
-        </button>
-      )}
-    </label>
+      <button
+        type="button"
+        className="search-clear"
+        aria-label="Clear search"
+        hidden={!value}
+        onClick={() => {
+          setValue("");
+          input.current?.focus({ preventScroll: true });
+        }}
+      >
+        <span>
+          <X size={13} strokeWidth={2} aria-hidden="true" />
+        </span>
+      </button>
+    </div>
   );
 }
 function FavoriteButton({ id }: { id: string }) {
@@ -361,7 +604,7 @@ function FavoriteButton({ id }: { id: string }) {
         setFavorites(toggleSelection(favorites, id));
       }}
     >
-      <Heart
+      <Star
         size={18}
         fill={favorites.includes(id) ? "currentColor" : "none"}
       />
@@ -369,15 +612,16 @@ function FavoriteButton({ id }: { id: string }) {
   );
 }
 const navigation = [
-  { path: "/overview", label: "Overview", icon: Home },
+  { path: "/overview", label: "Overview", icon: House },
   { path: "/contractors", label: "Contractors", icon: Users },
-  { path: "/reminders", label: "Reminders", icon: CalendarDays },
-  { path: "/assistant", label: "AI", icon: Sparkles },
-  { path: "/favorites", label: "Favorites", icon: Heart },
+  { path: "/reminders", label: "Reminders", icon: CalendarClock },
+  { path: "/favorites", label: "Favorites", icon: Star },
 ];
 
 function App() {
   const route = useRoute();
+  const previousPath = useRef<string | null>(null);
+  const [rm, setRm] = useSaved<RmProfile>("rm-profile", defaultRm);
   const [draft, setDraft] = useSaved<MessageDraft>("draft", initialDraft);
   const [selected, setSelected] = useSaved<string[]>("selection", [
     "nillu",
@@ -394,7 +638,10 @@ function App() {
   );
   const [toastText, setToastText] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
+  const [profileEdit, setProfileEdit] = useState(false);
+  useEffect(() => setProfileEdit(false), [route.path]);
   const [mobileMore, setMobileMore] = useState(false);
+
   const [query, setQuery] = useState("");
   useEffect(() => writeStored("draft:" + draft.kind, draft), [draft]);
   const toast = (message: string) => setToastText(message);
@@ -404,10 +651,16 @@ function App() {
     return () => clearTimeout(t);
   }, [toastText]);
   useEffect(() => {
-    window.scrollTo(0, 0);
+    const profileSectionChange =
+      previousPath.current === route.path &&
+      route.path.startsWith("/contractor/");
+    previousPath.current = route.path;
+    if (!profileSectionChange) {
+      window.scrollTo(0, 0);
+      document.getElementById("main")?.focus({ preventScroll: true });
+    }
     setMobileMore(false);
     document.title = `${route.path.includes("contractor/") ? "Contractor profile" : ["/compose", "/recipients", "/success"].includes(route.path) ? "Messages" : route.path === "/account" ? "Your profile" : navigation.find((n) => route.path === n.path)?.label || "Design review"} · ContractorBhai`;
-    document.getElementById("main")?.focus({ preventScroll: true });
   }, [route.hash]);
   useEffect(() => {
     const fn = (e: KeyboardEvent) => {
@@ -425,10 +678,70 @@ function App() {
         route.path === "/recipients" ||
         route.path === "/success"
       ? "Messages"
-      : navigation.find((n) => n.path === route.path)?.label || "Design review";
+      : route.path === "/account"
+        ? "Your profile"
+        : route.path === "/tejas"
+          ? "Ask Tejas"
+          : navigation.find((n) => n.path === route.path)?.label ||
+          "Design review";
+  const messageFlow = ["/compose", "/recipients", "/success"].includes(
+    route.path,
+  );
+  const profileView = route.path.startsWith("/contractor/");
+  const secondaryView =
+    profileView ||
+    messageFlow ||
+    ["/account", "/review", "/tejas"].includes(route.path);
+  const mobileHeading = profileView
+    ? "Contractor profile"
+    : route.path === "/compose"
+      ? "Create message"
+      : route.path === "/recipients"
+        ? "Recipients & review"
+        : route.path === "/success"
+          ? "Message complete"
+          : route.path === "/account"
+            ? "More"
+            : route.path === "/tejas"
+              ? "Ask Tejas"
+              : "Design review";
+  const mobileBack = profileView
+    ? "/contractors"
+    : route.path === "/recipients"
+      ? `/compose?kind=${route.params.get("state") === "birthday" ? "birthday" : draft.kind}`
+      : route.path === "/compose"
+        ? `/reminders?tab=${route.params.get("kind") === "festival" ? "festivals" : "birthdays"}`
+        : route.path === "/success"
+          ? "/reminders"
+          : "/overview";
+  const mobileActive = profileView
+    ? "/contractors"
+    : messageFlow
+      ? "/reminders"
+      : route.path;
+  const dockRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const dock = dockRef.current;
+    if (!dock) return;
+    const place = () => {
+      const el = dock.querySelector<HTMLElement>("a.active");
+      if (!el) {
+        dock.style.setProperty("--pill-o", "0");
+        return;
+      }
+      dock.style.setProperty("--pill-x", `${el.offsetLeft}px`);
+      dock.style.setProperty("--pill-w", `${el.offsetWidth}px`);
+      dock.style.setProperty("--pill-o", "1");
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [mobileActive]);
   return (
     <Ctx.Provider
       value={{
+        rm,
+        setRm,
         draft,
         setDraft,
         selected,
@@ -452,12 +765,9 @@ function App() {
       >
         Skip to content
       </a>
-      <div className="app-shell">
+      <div className={`app-shell ${messageFlow ? "in-flow" : ""}`}>
         <aside className="sidebar">
           <a className="brand" href="#/overview">
-            <span className="brand-mark">
-              <Building2 size={22} />
-            </span>
             <span>
               Contractor<span className="brand-light">Bhai</span>
               <small>Relationship workspace</small>
@@ -492,70 +802,85 @@ function App() {
             ))}
           </nav>
           <div className="sidebar-bottom">
-            <div className="field-note">
-              <span className="field-line" />
-              <p>
-                Better relationships.
-                <br />
-                <strong>Stronger foundations.</strong>
-              </p>
-            </div>
-            <a
-              className={`nav-item ${route.path === "/review" ? "active" : ""}`}
-              href="#/review"
-            >
-              <Layers size={18} />
-              <span>Design review</span>
-              <span className="review-count">12</span>
-            </a>
             <a
               className={`account ${route.path === "/account" ? "active" : ""}`}
               href="#/account"
             >
-              <Avatar index={0} name="Natwar" size="small" />
+              <RmAvatar />
               <div>
-                <strong>Natwar</strong>
-                <small>Regional Manager</small>
+                <strong>{rm.name.split(" ")[0]}</strong>
+                <small>{rm.role}</small>
               </div>
               <ChevronDown size={16} />
             </a>
           </div>
         </aside>
         <div className="main-shell">
-          <header className="topbar">
+          <header className={`topbar ${secondaryView ? "detail-topbar" : ""}`}>
             <div className="breadcrumb">
               <span>Workspace</span>
               <ChevronRight size={14} />
               <strong>{current}</strong>
             </div>
-            <a className="mobile-brand" href="#/overview">
-              <Building2 size={20} />
-              ContractorBhai
-            </a>
+            {secondaryView ? (
+              <div className="mobile-context">
+                <a
+                  className="mobile-back"
+                  href={`#${mobileBack}`}
+                  aria-label={`Back to ${profileView ? "contractors" : route.path === "/recipients" ? "message editor" : messageFlow ? "reminders" : "home"}`}
+                >
+                  <ArrowLeft size={22} />
+                </a>
+                <strong>{mobileHeading}</strong>
+              </div>
+            ) : (
+              <a className="mobile-brand" href="#/overview">
+                <span>
+                  ContractorBhai<small>Raipur, Chhattisgarh</small>
+                </span>
+              </a>
+            )}
             <div className="topbar-actions">
               <button
                 className="global-search"
                 aria-label="Search workspace"
                 onClick={() => setSearchOpen(true)}
               >
-                <Search size={17} />
+                <Search size={20} aria-hidden="true" />
                 <span>Search workspace</span>
                 <kbd>⌘ K</kbd>
               </button>
-              <span className="prototype-tag">Interactive prototype</span>
-              <IconButton
-                icon={Bell}
-                label="Open reminders"
-                onClick={() => go("/reminders")}
-              />
+              {profileView ? (
+                <IconButton
+                  icon={PenLine}
+                  label="Edit profile"
+                  onClick={() => setProfileEdit(true)}
+                />
+              ) : (
+                <IconButton
+                  icon={BellRing}
+                  label="Open reminders"
+                  onClick={() => go("/reminders")}
+                />
+              )}
+              {window.self === window.top && (
+                <a
+                  className="icon-button mobile-view-link"
+                  href="/mobile.html"
+                  aria-label="Open mobile view"
+                  title="Mobile view"
+                >
+                  <Smartphone size={18} aria-hidden="true" />
+                </a>
+              )}
               <a className="top-avatar" href="#/account">
-                <Avatar index={0} name="Natwar" size="small" />
+                <RmAvatar />
               </a>
             </div>
           </header>
           <main
             id="main"
-            className={`main-content ${route.path === "/review" ? "review-content" : ""}`}
+            className={`main-content ${route.path === "/review" ? "review-content" : ""} ${route.path === "/overview" ? "mobile-overview" : ""} ${secondaryView ? "detail-content" : ""}`}
             tabIndex={-1}
           >
             {route.path === "/overview" ? (
@@ -568,6 +893,8 @@ function App() {
               <ContractorProfile
                 id={route.path.split("/")[2]}
                 tab={route.params.get("tab") || "overview"}
+                editOpen={profileEdit}
+                onEditClose={() => setProfileEdit(false)}
               />
             ) : route.path === "/reminders" ? (
               <Reminders
@@ -594,8 +921,8 @@ function App() {
                 }
                 sourceCount={route.params.get("reference")}
               />
-            ) : route.path === "/assistant" ? (
-              <Assistant />
+            ) : route.path === "/tejas" ? (
+              <TejasChat />
             ) : route.path === "/account" ? (
               <Account />
             ) : route.path === "/review" ? (
@@ -615,25 +942,38 @@ function App() {
           </footer>
         </div>
         <nav className="bottom-nav" aria-label="Mobile navigation">
-          {navigation.slice(0, 3).map((n) => (
-            <a
-              key={n.path}
-              href={`#${n.path}`}
-              className={route.path === n.path ? "active" : ""}
-            >
-              <n.icon size={21} />
-              <span>{n.label === "Overview" ? "Home" : n.label}</span>
-            </a>
-          ))}
-          <a
-            href="#/favorites"
-            className={route.path === "/favorites" ? "active" : ""}
+          <div className="bottom-nav-primary" ref={dockRef}>
+            <span className="bottom-nav-pill" aria-hidden="true" />
+            {[...navigation.slice(0, 3), navigation[3]].map((n) => (
+              <a
+                key={n.path}
+                href={`#${n.path}`}
+                className={mobileActive === n.path ? "active" : ""}
+                aria-current={mobileActive === n.path ? "page" : undefined}
+              >
+                <span className="nav-symbol" aria-hidden="true">
+                  <n.icon size={17} />
+                </span>
+                <span>{n.label === "Overview" ? "Home" : n.label}</span>
+              </a>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => setMobileMore(true)}
+            className={
+              "bottom-nav-more " +
+              (["/account", "/review"].includes(route.path) ||
+              mobileMore
+                ? "active"
+                : "")
+            }
+            aria-expanded={mobileMore}
+            aria-haspopup="dialog"
           >
-            <Heart size={21} />
-            <span>Favorites</span>
-          </a>
-          <button onClick={() => setMobileMore(true)}>
-            <MoreHorizontal size={22} />
+            <span className="nav-symbol" aria-hidden="true">
+              <Ellipsis size={17} />
+            </span>
             <span>More</span>
           </button>
         </nav>
@@ -652,68 +992,98 @@ function App() {
         {searchOpen && (
           <Modal
             title="Search workspace"
+            className="search-modal"
             onClose={() => {
               setSearchOpen(false);
               setQuery("");
             }}
           >
-            <div className="modal-body">
+            <div className="modal-body sm-body">
               <SearchInput value={query} setValue={setQuery} />
-              <div className="search-results">
-                {[
-                  ...contractors,
-                  ...recipients.filter(
-                    (r) => !contractors.some((c) => c.id === r.id),
-                  ),
-                ]
-                  .filter((c) =>
-                    `${c.name} ${c.place}`
-                      .toLowerCase()
-                      .includes(query.toLowerCase()),
-                  )
-                  .map((c) => (
-                    <button
-                      className="person-result"
-                      key={c.id}
-                      onClick={() => {
-                        go(`/contractor/${c.id}`);
-                        setSearchOpen(false);
-                        setQuery("");
-                      }}
-                    >
-                      <Avatar index={c.image} name={c.name} />
-                      <span>
-                        <strong>{titleCase(c.name)}</strong>
-                        <small>{c.place}</small>
-                      </span>
-                      <ArrowUpRight size={17} />
-                    </button>
-                  ))}
-              </div>
+              <SearchResults
+                query={query}
+                onPick={(id) => {
+                  go(`/contractor/${id}`);
+                  setSearchOpen(false);
+                  setQuery("");
+                }}
+              />
             </div>
           </Modal>
         )}
         {mobileMore && (
           <Modal title="Your workspace" onClose={() => setMobileMore(false)}>
-            <div className="modal-body mobile-menu">
-              <a href="#/assistant">
-                <Sparkles />
-                AI · Message assistant
-                <ChevronRight />
-              </a>
-              <a href="#/account">
-                <UserRound />
-                Profile
-                <ChevronRight />
-              </a>
-              <a href="#/review">
-                <Layers />
-                Design review · 12 frames
-                <ChevronRight />
-              </a>
-              <p className="hint">
-                Interactive prototype. Message delivery is simulated.
-              </p>
+            <div className="modal-body workspace">
+              <div className="workspace-profile">
+                <Avatar index={0} name="Natwar Jha" size="large" />
+                <div>
+                  <strong>Natwar Jha</strong>
+                  <span>Regional Manager · North Zone</span>
+                </div>
+              </div>
+              <dl className="workspace-stats">
+                <div>
+                  <dt>Contractors</dt>
+                  <dd>{contractors.length}</dd>
+                </div>
+                <div>
+                  <dt>Req. Target</dt>
+                  <dd>15L+</dd>
+                </div>
+                <div>
+                  <dt>Pending</dt>
+                  <dd>2</dd>
+                </div>
+              </dl>
+              <nav className="workspace-nav" aria-label="Workspace">
+                {(
+                  [
+                    {
+                      label: "Contractors",
+                      note: "Browse your network",
+                      icon: Users,
+                      path: "/contractors",
+                    },
+                    {
+                      label: "Reminders",
+                      note: "Birthdays and festivals",
+                      icon: CalendarClock,
+                      path: "/reminders",
+                    },
+                    {
+                      label: "Ask Tejas",
+                      note: "Quick answers about your accounts",
+                      icon: MessageCircle,
+                      path: "/tejas",
+                    },
+                    {
+                      label: "Profile",
+                      note: "Your details and sign-in",
+                      icon: UserRound,
+                      path: "/account",
+                    },
+                  ] as const
+                ).map((item) => (
+                  <button
+                    key={item.path}
+                    type="button"
+                    className={item.path === "/tejas" ? "is-accent" : ""}
+                    onClick={() => {
+                      setMobileMore(false);
+                      go(item.path);
+                    }}
+                  >
+                    <span className="workspace-nav-icon">
+                      <item.icon size={18} />
+                    </span>
+                    <span className="workspace-nav-text">
+                      <strong>{item.label}</strong>
+                      <small>{item.note}</small>
+                    </span>
+                    <ChevronRight size={18} />
+                  </button>
+                ))}
+              </nav>
             </div>
           </Modal>
         )}
@@ -722,6 +1092,19 @@ function App() {
   );
 }
 
+const meetingPurposes = [
+  "Payment follow-up",
+  "Site visit",
+  "Product review",
+  "Order planning",
+  "Festival greetings",
+  "Price discussion",
+];
+function meetingPurpose(c: Contractor) {
+  if (c.purpose) return c.purpose;
+  const seed = [...c.id].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
+  return meetingPurposes[seed % meetingPurposes.length];
+}
 function ContractorCard({ person: c }: { person: Contractor }) {
   return (
     <article className="contractor-card">
@@ -739,34 +1122,61 @@ function ContractorCard({ person: c }: { person: Contractor }) {
             </small>
           </span>
         </button>
-        <FavoriteButton id={c.id} />
+        <div className="contractor-top-end">
+          <ScoreRing value={c.score} />
+        </div>
       </div>
       <div className="contractor-tags">
         <Tag green>{c.grade}</Tag>
-        <Tag>Elite</Tag>
+        <Tag>{c.tier ?? "Elite"}</Tag>
         <span>{c.regional}</span>
-        <span className="score">{c.score}%</span>
       </div>
-      <div className="consumption">
-        <div>
+      <div className="profile-utilization card-utilization">
+        <div className="profile-utilization-label" aria-hidden="true">
           <span>Utilization</span>
-          <strong>84%</strong>
+          <strong className="profile-utilization-value">
+            {c.utilization ?? 84}%
+          </strong>
         </div>
-        <div className="progress">
-          <span style={{ width: "84%" }} />
+        <div className="profile-utilization-meter">
+          <div
+            className="profile-utilization-track"
+            role="progressbar"
+            aria-label="Utilization"
+            aria-valuenow={c.utilization ?? 84}
+            aria-valuetext={`${c.utilization ?? 84}%, ${c.consumed ?? "₹23.7L"} used of ${c.target ?? "₹27.8L"} target`}
+          >
+            <span style={{ width: `${c.utilization ?? 84}%` }}>
+              <img
+                src="/bags/image.png"
+                alt=""
+                className="profile-utilization-bag"
+              />
+            </span>
+          </div>
         </div>
-        <div className="consumption-values">
+        <div className="profile-utilization-amounts" aria-hidden="true">
           <span>
-            <strong>₹23.7L</strong> of ₹27.8L
+            <strong>{c.consumed ?? "₹23.7L"}</strong> used
           </span>
-          <span>GREY consumption</span>
+          <span>
+            <strong>{c.target ?? "₹27.8L"}</strong> target
+          </span>
         </div>
       </div>
       <div className="contractor-meta">
         <div>
           <span>Loyalty intent</span>
           <strong>
-            <span className="mini-dot" />5 · Deep Love
+            {(c.loyalty ?? "").includes("Deep Love") ? (
+              <span className="loyalty-highlight">
+                <Heart size={13} fill="currentColor" aria-hidden="true" />
+                {c.loyalty}
+              </span>
+            ) : (
+              <>{c.loyalty ?? "Love"}
+              </>
+            )}
           </strong>
         </div>
         <div>
@@ -775,22 +1185,21 @@ function ContractorCard({ person: c }: { person: Contractor }) {
         </div>
       </div>
       <div className="contractor-footer">
-        <span>
-          <Clock size={13} />
-          Last meeting · {c.meeting}
-        </span>
-        <button
-          onClick={() => go(`/contractor/${c.id}`)}
-          aria-label={`Open ${titleCase(c.name)} profile`}
-        >
-          <ArrowUpRight size={18} />
-        </button>
+        <div className="contractor-footer-info">
+          <span>
+            <Clock size={13} />
+            Last meeting · {c.meeting}
+          </span>
+          <p>{meetingPurpose(c)}</p>
+        </div>
+        <FavoriteButton id={c.id} />
       </div>
       <span className="sr-only">Premium Regional</span>
     </article>
   );
 }
 function Overview() {
+  const { rm } = useWorkspace();
   const [query, setQuery] = useState("");
   const list = contractors
     .slice(0, 4)
@@ -799,32 +1208,88 @@ function Overview() {
     );
   return (
     <>
+      <div className="manager-intro">
+        <RmAvatar size="large" />
+        <div>
+          <strong>{rm.name}</strong>
+          <span>
+            {rm.role} · {rm.zone}
+          </span>
+        </div>
+      </div>
       <PageTitle
-        eyebrow="Regional Manager · North Zone"
-        title="Every relationship matters"
-        description="Track contractor growth, loyalty, and utilization."
-      >
-        <Button icon={CalendarDays} secondary onClick={() => go("/reminders")}>
-          View reminders
-        </Button>
-      </PageTitle>
+        title="Today in North Zone"
+        description="Contractor growth, loyalty, and utilization"
+      />
+      <section className="mobile-moments" aria-label="Relationship moments">
+        <svg
+          className="moments-arc"
+          viewBox="0 0 360 92"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M-12 84 Q180 -36 372 84"
+            stroke="#dfdfdc"
+            strokeWidth="7"
+            strokeDasharray="1 5"
+          />
+          <path d="M-12 84 Q180 -36 372 84" stroke="#e07a35" strokeWidth="2" />
+          <circle
+            cx="33"
+            cy="59"
+            r="4"
+            fill="#e07a35"
+            stroke="white"
+            strokeWidth="2"
+          />
+          <circle
+            cx="125"
+            cy="28"
+            r="4"
+            fill="#e07a35"
+            stroke="white"
+            strokeWidth="2"
+          />
+          <circle
+            cx="235"
+            cy="28"
+            r="4"
+            fill="#e07a35"
+            stroke="white"
+            strokeWidth="2"
+          />
+          <circle
+            cx="327"
+            cy="59"
+            r="4"
+            fill="#e07a35"
+            stroke="white"
+            strokeWidth="2"
+          />
+        </svg>
+        <strong className="moments-number">
+          4<span>relationship moments</span>
+        </strong>
+        <p>2 birthdays, an anniversary, and a child’s birthday today</p>
+        <a className="button moments-action" href="#/reminders">
+          <span>View reminders</span>
+          <ArrowRight size={16} />
+        </a>
+      </section>
       <div className="overview-grid">
         <div className="overview-main">
           <div className="stats-row">
-            <div className="stat">
-              <span>
-                Total contractors <Users size={17} />
-              </span>
+            <div className="stat stat--total">
+              <span>Total contractors</span>
               <strong>50</strong>
               <small>
                 <TrendingUp size={14} />
                 +4.2% <span>this month</span>
               </small>
             </div>
-            <div className="stat">
-              <span>
-                Active contractors <ShieldCheck size={17} />
-              </span>
+            <div className="stat stat--active">
+              <span>Active contractors</span>
               <strong>279</strong>
               <small>
                 <TrendingUp size={14} />
@@ -834,22 +1299,12 @@ function Overview() {
           </div>
           <div className="section-heading">
             <div>
-              <h2>
-                Your contractors <span className="inline-count">04</span>
-              </h2>
+              <h2 className="home-section-title">Your Contractors</h2>
               <p>A closer look at the people you work with</p>
             </div>
-            <button className="text-button" onClick={() => go("/contractors")}>
-              See all
-              <ArrowRight size={16} />
-            </button>
           </div>
           <div className="list-tools">
             <SearchInput value={query} setValue={setQuery} />
-            <span className="filter-label">
-              <SlidersHorizontal size={16} />
-              All relationships
-            </span>
           </div>
           {list.length ? (
             <div className="contractor-grid">
@@ -863,18 +1318,6 @@ function Overview() {
               description="Try a different name or location."
             />
           )}
-          <a className="profile-shortcut" href="#/contractor/mukesh">
-            <span className="shortcut-icon">
-              <BookOpen size={20} />
-            </span>
-            <span>
-              <strong>Know the person behind the work</strong>
-              <small>
-                Explore Mukesh Kumawat’s complete contractor profile
-              </small>
-            </span>
-            <ArrowUpRight size={20} />
-          </a>
         </div>
         <aside className="overview-rail">
           <section className="calendar-feature">
@@ -939,8 +1382,8 @@ function Overview() {
               Create a thoughtful birthday or festival message, in their
               language.
             </p>
-            <button className="text-button" onClick={() => go("/assistant")}>
-              Open message assistant
+            <button className="text-button" onClick={() => go("/tejas")}>
+              Ask Tejas
               <ArrowRight size={15} />
             </button>
           </div>
@@ -961,7 +1404,6 @@ function Directory({ favoritesOnly = false }: { favoritesOnly?: boolean }) {
   return (
     <>
       <PageTitle
-        eyebrow="Your network"
         title={favoritesOnly ? "Favorites" : "Contractors"}
         description={
           favoritesOnly
@@ -971,7 +1413,6 @@ function Directory({ favoritesOnly = false }: { favoritesOnly?: boolean }) {
       />
       <div className="directory-toolbar">
         <SearchInput value={query} setValue={setQuery} />
-        <span>{list.length} profiles</span>
         <div className="segmented icon-segment">
           <button
             aria-label="Card view"
@@ -1028,15 +1469,15 @@ function Directory({ favoritesOnly = false }: { favoritesOnly?: boolean }) {
         )
       ) : (
         <Empty
-          icon={favoritesOnly ? Heart : Search}
+          icon={favoritesOnly ? Star : Search}
           title={
             favoritesOnly
-              ? "Your favorite relationships, here"
+              ? "No favorites yet"
               : "No matching contractors"
           }
           description={
             favoritesOnly
-              ? "Tap the heart on a contractor card to keep their profile here."
+              ? "Tap the star on any contractor to save them here."
               : "Try another name or location."
           }
         >
@@ -1051,6 +1492,1345 @@ function Directory({ favoritesOnly = false }: { favoritesOnly?: boolean }) {
   );
 }
 
+type FoundField = {
+  key: string;
+  label: string;
+  value: string;
+  previous?: string;
+  icon: LucideIcon;
+};
+type EditPhase =
+  | "idle"
+  | "recording"
+  | "working"
+  | "review"
+  | "uploading"
+  | "sent";
+type EditAttachment = {
+  id: string;
+  url: string;
+  name: string;
+  size: number;
+  kind: "image" | "file";
+};
+type EditSource = {
+  kind: "voice" | "text";
+  text: string;
+  seconds: number;
+  attachments: EditAttachment[];
+};
+
+const MONTH =
+  "(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)";
+const DATE = `(\\d{1,2}(?:st|nd|rd|th)?\\s+${MONTH})`;
+const sentenceCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+const fieldRules: {
+  key: string;
+  label: string;
+  icon: LucideIcon;
+  pattern: RegExp;
+  value: (m: RegExpMatchArray) => string;
+}[] = [
+  {
+    key: "phone",
+    label: "Phone",
+    icon: Phone,
+    pattern: /(?:\+?91[\s-]?)?\b[6-9]\d{4}[\s-]?\d{5}\b/,
+    value: (m) => m[0].trim(),
+  },
+  {
+    key: "email",
+    label: "Email",
+    icon: Mail,
+    pattern: /[\w.+-]+@[\w-]+\.[\w.]+/,
+    value: (m) => m[0],
+  },
+  {
+    key: "birthday",
+    label: "Birthday",
+    icon: Cake,
+    pattern: new RegExp(`birthday[^.\\n]*?${DATE}`, "i"),
+    value: (m) => titleCase(m[1]),
+  },
+  {
+    key: "anniversary",
+    label: "Anniversary",
+    icon: Heart,
+    pattern: new RegExp(`anniversary[^.\\n]*?${DATE}`, "i"),
+    value: (m) => titleCase(m[1]),
+  },
+  {
+    key: "event",
+    label: "Family event",
+    icon: CalendarHeart,
+    pattern: new RegExp(
+      `((?:\\w+'s\\s+)?(?:wedding|engagement|housewarming|griha pravesh))[^.\\n]*?${DATE}`,
+      "i",
+    ),
+    value: (m) => `${sentenceCase(m[1])} · ${titleCase(m[2])}`,
+  },
+  {
+    key: "site",
+    label: "New site",
+    icon: MapPin,
+    pattern:
+      /new site (?:in|at|near) ([a-z][\w ]*?)(?=\s+(?:with|and|for)\b|[,.\n]|$)/i,
+    value: (m) => titleCase(m[1].trim()),
+  },
+  {
+    key: "output",
+    label: "Output",
+    icon: TrendingUp,
+    pattern: /(\d+(?:\.\d+)?)\s*(?:lakh|lac|l)\b/i,
+    value: (m) => `${m[1]}L`,
+  },
+  {
+    key: "preference",
+    label: "Contact preference",
+    icon: MessageCircle,
+    pattern: /prefers? ([^.\n]+)/i,
+    value: (m) => sentenceCase(m[1].trim()),
+  },
+  {
+    key: "hobbies",
+    label: "Hobbies",
+    icon: Sparkles,
+    pattern: /(?:hobbies|enjoys|likes)\s*(?:are|is|:)?\s*([^.\n]+)/i,
+    value: (m) => sentenceCase(m[1].trim()),
+  },
+];
+
+function extractFields(text: string, person: Contractor): FoundField[] {
+  const found = new Map<string, FoundField>();
+  const previous: Record<string, string | undefined> = {
+    output: person.output,
+  };
+  for (const rule of fieldRules) {
+    const match = text.match(rule.pattern);
+    if (match)
+      found.set(rule.key, {
+        key: rule.key,
+        label: rule.label,
+        icon: rule.icon,
+        value: rule.value(match),
+        previous: previous[rule.key],
+      });
+  }
+  for (const line of text.split("\n")) {
+    const match = line.match(/^\s*([a-z][\w ]{1,22}?)\s*:\s*(.+)$/i);
+    if (!match || fieldRules.some((rule) => rule.pattern.test(line))) continue;
+    const label = titleCase(match[1]);
+    found.set(`custom:${label.toLowerCase()}`, {
+      key: `custom:${label.toLowerCase()}`,
+      label,
+      value: match[2].trim(),
+      icon: NotebookPen,
+    });
+  }
+  if (!found.size && text.trim())
+    found.set("note", {
+      key: "note",
+      label: "Note",
+      value: sentenceCase(text.trim()),
+      icon: NotebookPen,
+    });
+  return [...found.values()];
+}
+
+type SharedField = {
+  key: string;
+  label: string;
+  value: string;
+  previous?: string;
+};
+type HistoryEntry = {
+  id: string;
+  submittedAt: string;
+  source: "voice" | "text";
+  status: "pending" | "approved";
+  reviewer?: string;
+  reviewedAt?: string;
+  note?: string;
+  duration?: number;
+  attachments?: number;
+  fields: SharedField[];
+};
+type HistoryFilter = "all" | "pending" | "approved";
+
+const seedHistory: HistoryEntry[] = [
+  {
+    id: "seed-pending",
+    submittedAt: "24 Nov 2026 · 6:40 pm",
+    source: "voice",
+    status: "pending",
+    note: "Their wedding anniversary is on 18 April. Best to reach him on WhatsApp after 8 pm.",
+    duration: 7,
+    fields: [
+      { key: "anniversary", label: "Anniversary", value: "18 April" },
+      {
+        key: "preference",
+        label: "Contact preference",
+        value: "WhatsApp after 8 pm",
+      },
+    ],
+  },
+  {
+    id: "seed-approved-1",
+    submittedAt: "12 Oct 2026 · 11:05 am",
+    source: "text",
+    status: "approved",
+    reviewer: "Priya S.",
+    reviewedAt: "13 Oct 2026",
+    note: "Phone: 98290 11234\nHobbies: Cricket, old Hindi songs",
+    fields: [
+      {
+        key: "phone",
+        label: "Phone",
+        value: "98290 11234",
+        previous: "98290 55120",
+      },
+      { key: "hobbies", label: "Hobbies", value: "Cricket, old Hindi songs" },
+    ],
+  },
+  {
+    id: "seed-approved-2",
+    submittedAt: "2 Sep 2026 · 4:20 pm",
+    source: "voice",
+    status: "approved",
+    reviewer: "Rahul M.",
+    reviewedAt: "3 Sep 2026",
+    note: "Output is now around 40 lakh. He has also started a new site in Beawar.",
+    duration: 6,
+    fields: [
+      { key: "output", label: "Output", value: "40L", previous: "32L" },
+      { key: "site", label: "New site", value: "Beawar" },
+    ],
+  },
+];
+
+const fieldIcon = (key: string): LucideIcon =>
+  key === "photos"
+    ? ImageIcon
+    : key === "files"
+      ? Paperclip
+      : (fieldRules.find((rule) => rule.key === key)?.icon ?? NotebookPen);
+
+const attachmentFields = (list: EditAttachment[]): FoundField[] => {
+  const images = list.filter((a) => a.kind === "image").length;
+  const files = list.filter((a) => a.kind === "file");
+  return [
+    ...(images
+      ? [
+          {
+            key: "photos",
+            label: "Photos",
+            value: `${images} ${images === 1 ? "photo" : "photos"} attached`,
+            icon: ImageIcon,
+          },
+        ]
+      : []),
+    ...(files.length
+      ? [
+          {
+            key: "files",
+            label: "Files",
+            value: files.map((a) => a.name).join(", "),
+            icon: Paperclip,
+          },
+        ]
+      : []),
+  ];
+};
+
+const fileExtension = (name: string) =>
+  name.includes(".")
+    ? name.split(".").pop()!.slice(0, 4).toUpperCase()
+    : "FILE";
+
+const fileTone = (ext: string) =>
+  ext === "PDF"
+    ? "pdf"
+    : /^(DOCX?|TXT|RTF|ODT)$/.test(ext)
+      ? "doc"
+      : /^(XLSX?|CSV|ODS)$/.test(ext)
+        ? "sheet"
+        : /^(PPTX?|KEY|ODP)$/.test(ext)
+          ? "slides"
+          : "other";
+
+const formatBytes = (bytes: number) =>
+  bytes < 1024
+    ? `${bytes} B`
+    : bytes < 1024 * 1024
+      ? `${Math.round(bytes / 1024)} KB`
+      : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+
+function ReviewTrack({
+  status,
+  submittedAt,
+  reviewer,
+  reviewedAt,
+}: {
+  status: HistoryEntry["status"];
+  submittedAt: string;
+  reviewer?: string;
+  reviewedAt?: string;
+}) {
+  const approved = status === "approved";
+  return (
+    <ol className="pe-track">
+      <li className="is-done">
+        <span>
+          <Check size={12} />
+        </span>
+        Submitted
+        <small>{submittedAt}</small>
+      </li>
+      <li className={approved ? "is-done" : "is-active"}>
+        <span>{approved && <Check size={12} />}</span>
+        {approved ? "Approved" : "Admin review"}
+        <small>
+          {approved
+            ? `By ${reviewer ?? "Admin"} · ${reviewedAt ?? ""}`
+            : "Usually within a day"}
+        </small>
+      </li>
+      <li className={approved ? "is-done" : ""}>
+        <span>{approved && <Check size={12} />}</span>
+        Live on profile
+        <small>{approved ? "Showing on profile" : "After approval"}</small>
+      </li>
+    </ol>
+  );
+}
+
+function AttachmentList({
+  items,
+  onRemove,
+  compact = false,
+}: {
+  items: EditAttachment[];
+  onRemove?: (id: string) => void;
+  compact?: boolean;
+}) {
+  return (
+    <ul
+      className={`pe-attachments ${compact ? "is-static" : ""}`}
+      aria-label="Attachments"
+    >
+      {items.map((item) => {
+        const ext = fileExtension(item.name);
+        return (
+          <li key={item.id} className={`is-${item.kind}`}>
+            {item.kind === "image" ? (
+              <img src={item.url} alt={item.name} />
+            ) : (
+              <div className="pe-file">
+                <span className={`pe-file-badge is-${fileTone(ext)}`}>
+                  <FileText size={15} />
+                  <b>{ext}</b>
+                </span>
+                <span className="pe-file-text">
+                  <strong title={item.name}>{item.name}</strong>
+                  <small>{formatBytes(item.size)}</small>
+                </span>
+              </div>
+            )}
+            {onRemove && (
+              <button
+                type="button"
+                className="pe-attachment-remove"
+                aria-label={`Remove ${item.name}`}
+                onClick={() => onRemove(item.id)}
+              >
+                <X size={12} />
+              </button>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+const stampNow = () => {
+  const now = new Date();
+  const date = now.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+  const time = now
+    .toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })
+    .toLowerCase();
+  return `${date} · ${time}`;
+};
+
+const PLAYER_BARS = 36;
+const PLAY_EVENT = "pe-voice-play";
+
+function VoicePlayer({ text, seconds }: { text: string; seconds: number }) {
+  const total = Math.max(seconds, 1) * 1000;
+  const id = useRef(Math.random().toString(36));
+  const [playing, setPlaying] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const bars = Array.from({ length: PLAYER_BARS }, (_, i) => {
+    const code = text.charCodeAt((i * 7) % Math.max(text.length, 1)) || 60;
+    return 0.22 + (((code * (i + 3)) % 97) / 97) * 0.78;
+  });
+  const progress = elapsed / total;
+
+  const stop = (reset: boolean) => {
+    setPlaying(false);
+    if (reset) setElapsed(0);
+    window.speechSynthesis?.cancel();
+  };
+
+  useEffect(() => {
+    const onOther = (e: Event) => {
+      if ((e as CustomEvent<string>).detail !== id.current) {
+        setPlaying(false);
+      }
+    };
+    window.addEventListener(PLAY_EVENT, onOther);
+    return () => {
+      window.removeEventListener(PLAY_EVENT, onOther);
+      window.speechSynthesis?.cancel();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setInterval(() => {
+      setElapsed((ms) => {
+        if (ms + 100 >= total) {
+          stop(true);
+          return 0;
+        }
+        return ms + 100;
+      });
+    }, 100);
+    return () => window.clearInterval(timer);
+  }, [playing, total]);
+
+  const toggle = () => {
+    if (playing) return stop(false);
+    window.dispatchEvent(new CustomEvent(PLAY_EVENT, { detail: id.current }));
+    const synth = window.speechSynthesis;
+    if (synth) {
+      synth.cancel();
+      const words = text.split(/\s+/);
+      const from = Math.floor(progress * words.length);
+      const utterance = new SpeechSynthesisUtterance(
+        words.slice(from).join(" "),
+      );
+      utterance.lang = "en-IN";
+      synth.speak(utterance);
+    }
+    setPlaying(true);
+  };
+
+  return (
+    <div className={`pe-player ${playing ? "is-playing" : ""}`}>
+      <button
+        type="button"
+        className="pe-play"
+        onClick={toggle}
+        aria-label={playing ? "Pause recording" : "Play recording"}
+      >
+        {playing ? (
+          <Pause size={15} fill="currentColor" />
+        ) : (
+          <Play size={15} fill="currentColor" />
+        )}
+      </button>
+      <div className="pe-player-wave" aria-hidden="true">
+        {bars.map((height, i) => (
+          <span
+            key={i}
+            className={i / PLAYER_BARS < progress ? "is-played" : ""}
+            style={{ transform: `scaleY(${height})` }}
+          />
+        ))}
+      </div>
+      <time>
+        {formatClock(
+          playing || elapsed ? Math.floor(elapsed / 1000) : Math.max(seconds, 1),
+        )}
+      </time>
+    </div>
+  );
+}
+
+const WAVE_BARS = 44;
+const formatClock = (s: number) =>
+  `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+function ProfileEditModal({
+  person,
+  onClose,
+}: {
+  person: Contractor;
+  onClose: () => void;
+}) {
+  const { toast } = useWorkspace();
+  const first = titleCase(person.name).split(" ")[0];
+  const words = `${first}'s new number is 98765 43210. His son's wedding is on 14 February. He has started a new site in Kishangarh with about 45 lakh output. He prefers calls after 7 pm.`.split(
+    " ",
+  );
+
+  const [phase, setPhase] = useState<EditPhase>("idle");
+  const [text, setText] = useState("");
+  const [spoken, setSpoken] = useState(0);
+  const [seconds, setSeconds] = useState(0);
+  const [levels, setLevels] = useState<number[]>(() =>
+    Array(WAVE_BARS).fill(0.08),
+  );
+  const [source, setSource] = useState<EditSource>({
+    kind: "text",
+    text: "",
+    seconds: 0,
+    attachments: [],
+  });
+  const [attachments, setAttachments] = useState<EditAttachment[]>([]);
+  const [attachOpen, setAttachOpen] = useState(false);
+  const attachRef = useRef<HTMLDivElement>(null);
+  const cameraInput = useRef<HTMLInputElement>(null);
+  const galleryInput = useRef<HTMLInputElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const photoUrls = useRef<string[]>([]);
+  const [fields, setFields] = useState<FoundField[]>([]);
+  const [workStep, setWorkStep] = useState(0);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [draftValue, setDraftValue] = useState("");
+  const [correction, setCorrection] = useState("");
+  const [flash, setFlash] = useState<string[]>([]);
+  const [notice, setNotice] = useState("");
+  const [view, setView] = useState<"edit" | "history">("edit");
+  const [filter, setFilter] = useState<HistoryFilter>("all");
+  const [history, setHistory] = useSaved<HistoryEntry[]>(
+    `profile-updates:${person.id}`,
+    seedHistory,
+  );
+  const pendingCount = history.filter((e) => e.status === "pending").length;
+  const approvedCount = history.length - pendingCount;
+  const shownHistory = history.filter(
+    (e) => filter === "all" || e.status === filter,
+  );
+  const speaking = useRef(true);
+  speaking.current = spoken < words.length;
+
+  useEffect(
+    () => () => photoUrls.current.forEach((url) => URL.revokeObjectURL(url)),
+    [],
+  );
+
+  useEffect(() => {
+    if (!attachOpen) return;
+    const onPointer = (e: PointerEvent) => {
+      if (!attachRef.current?.contains(e.target as Node)) setAttachOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointer);
+    return () => document.removeEventListener("pointerdown", onPointer);
+  }, [attachOpen]);
+
+  const addAttachments = (files: FileList | null, imagesOnly: boolean) => {
+    const added: EditAttachment[] = [...(files ?? [])]
+      .filter((file) => !imagesOnly || file.type.startsWith("image/"))
+      .map((file) => {
+        const url = URL.createObjectURL(file);
+        photoUrls.current.push(url);
+        return {
+          id: `${file.name}-${url}`,
+          url,
+          name: file.name,
+          size: file.size,
+          kind: file.type.startsWith("image/") ? "image" : "file",
+        };
+      });
+    if (added.length) setAttachments((list) => [...list, ...added]);
+    setAttachOpen(false);
+  };
+
+  const pickPhoto = (input: React.RefObject<HTMLInputElement | null>) => {
+    if (input.current) {
+      input.current.value = "";
+      input.current.click();
+    }
+  };
+
+  useEffect(() => {
+    if (phase !== "recording") return;
+    const wordTimer = window.setInterval(
+      () => setSpoken((n) => Math.min(n + 1, words.length)),
+      230,
+    );
+    const clock = window.setInterval(() => setSeconds((s) => s + 1), 1000);
+    const wave = window.setInterval(
+      () =>
+        setLevels((prev) => {
+          const pause = Math.random() < 0.12;
+          const next =
+            speaking.current && !pause
+              ? 0.25 + Math.random() * 0.75
+              : 0.06 + Math.random() * 0.08;
+          return [...prev.slice(1), next];
+        }),
+      90,
+    );
+    return () => {
+      window.clearInterval(wordTimer);
+      window.clearInterval(clock);
+      window.clearInterval(wave);
+    };
+  }, [phase, words.length]);
+
+  useEffect(() => {
+    if (phase !== "working") return;
+    const timers = [1, 2, 3].map((step) =>
+      window.setTimeout(() => setWorkStep(step), step * 950),
+    );
+    timers.push(window.setTimeout(() => setPhase("review"), 3 * 950 + 650));
+    return () => timers.forEach((t) => window.clearTimeout(t));
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase !== "uploading") return;
+    const timer = window.setTimeout(() => setPhase("sent"), 1900);
+    return () => window.clearTimeout(timer);
+  }, [phase]);
+
+  const startRecording = () => {
+    setSpoken(0);
+    setSeconds(0);
+    setLevels(Array(WAVE_BARS).fill(0.08));
+    setPhase("recording");
+  };
+
+  const process = (next: EditSource) => {
+    setSource(next);
+    setFields([
+      ...(next.text ? extractFields(next.text, person) : []),
+      ...attachmentFields(next.attachments),
+    ]);
+    setWorkStep(0);
+    setEditing(null);
+    setNotice("");
+    setPhase("working");
+  };
+
+  const finishRecording = () => {
+    const heard = words.slice(0, spoken).join(" ");
+    if (!heard) return setPhase("idle");
+    process({
+      kind: "voice",
+      text: heard,
+      seconds: Math.max(seconds, 1),
+      attachments,
+    });
+  };
+
+  const canSend = Boolean(text.trim() || attachments.length);
+  const sendText = () => {
+    if (canSend)
+      process({ kind: "text", text: text.trim(), seconds: 0, attachments });
+  };
+
+  const highlight = (keys: string[], message = "") => {
+    setFlash(keys);
+    setNotice(message);
+    window.setTimeout(() => {
+      setFlash([]);
+      setNotice("");
+    }, 2200);
+  };
+
+  const startEdit = (field: FoundField) => {
+    setEditing(field.key);
+    setDraftValue(field.value);
+  };
+
+  const saveEdit = () => {
+    if (!editing) return;
+    const value = draftValue.trim();
+    if (value) {
+      setFields((list) =>
+        list.map((f) => (f.key === editing ? { ...f, value } : f)),
+      );
+      highlight([editing]);
+    }
+    setEditing(null);
+  };
+
+  const applyCorrection = () => {
+    const input = correction.trim();
+    if (!input) return;
+    const found = extractFields(input, person).map((f) =>
+      f.key === "note" ? { ...f, key: `note-${Date.now()}` } : f,
+    );
+    setFields((list) => {
+      const next = [...list];
+      for (const f of found) {
+        const i = next.findIndex((item) => item.key === f.key);
+        if (i >= 0) next[i] = { ...next[i], value: f.value };
+        else next.push(f);
+      }
+      return next;
+    });
+    highlight(
+      found.map((f) => f.key),
+      `Updated ${found.map((f) => f.label).join(", ")}`,
+    );
+    setCorrection("");
+  };
+
+  const upload = () => {
+    setHistory((list) => [
+      {
+        id: `update-${Date.now()}`,
+        submittedAt: stampNow(),
+        source: source.kind,
+        status: "pending",
+        note: source.text || undefined,
+        duration: source.kind === "voice" ? source.seconds : undefined,
+        attachments: source.attachments.length || undefined,
+        fields: fields.map(({ key, label, value, previous }) => ({
+          key,
+          label,
+          value,
+          previous: previous !== value ? previous : undefined,
+        })),
+      },
+      ...list,
+    ]);
+    setPhase("uploading");
+  };
+
+  const steps = [
+    source.kind === "voice"
+      ? "Transcribing voice note"
+      : source.text
+        ? "Reading your note"
+        : "Looking at your attachments",
+    "Picking out details",
+    `Matching with ${first}’s profile`,
+  ];
+
+  return (
+    <Modal
+      title={
+        view === "history" ? "Update history" : `Update ${titleCase(person.name)}`
+      }
+      onClose={onClose}
+      className="pe-modal"
+      actions={
+        <button
+          className={`icon-button pe-history-toggle ${view === "history" ? "is-active" : ""}`}
+          aria-label={
+            view === "history"
+              ? "Back to update"
+              : `Update history, ${pendingCount} pending`
+          }
+          title="Update history"
+          aria-pressed={view === "history"}
+          onClick={() => setView(view === "history" ? "edit" : "history")}
+        >
+          <History size={18} />
+          {pendingCount > 0 && view !== "history" && (
+            <span className="pe-history-dot" />
+          )}
+        </button>
+      }
+    >
+      <div className="pe">
+        {view === "history" && (
+          <div className="pe-history" key="history">
+            <button className="pe-back" onClick={() => setView("edit")}>
+              <ChevronLeft size={16} />
+              Back to update
+            </button>
+            <dl className="pe-history-summary">
+              <div>
+                <dt>Shared</dt>
+                <dd>{history.length}</dd>
+              </div>
+              <div className="is-pending">
+                <dt>Pending</dt>
+                <dd>{pendingCount}</dd>
+              </div>
+              <div className="is-approved">
+                <dt>Approved</dt>
+                <dd>{approvedCount}</dd>
+              </div>
+            </dl>
+            <div className="pe-filter" role="group" aria-label="Filter history">
+              {(
+                [
+                  ["all", "All", history.length],
+                  ["pending", "Pending", pendingCount],
+                  ["approved", "Approved", approvedCount],
+                ] as const
+              ).map(([key, label, count]) => (
+                <button
+                  key={key}
+                  aria-pressed={filter === key}
+                  className={filter === key ? "is-selected" : ""}
+                  onClick={() => setFilter(key)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            {shownHistory.length ? (
+              <ol className="pe-history-list">
+                {shownHistory.map((entry, i) => (
+                  <li
+                    className="pe-entry"
+                    key={entry.id}
+                    style={{ "--i": i } as React.CSSProperties}
+                  >
+                    <div className="pe-entry-head">
+                      <span className="pe-entry-source">
+                        {entry.source === "voice" ? (
+                          <Mic size={15} />
+                        ) : entry.note ? (
+                          <PenLine size={15} />
+                        ) : (
+                          <Paperclip size={15} />
+                        )}
+                      </span>
+                      <div>
+                        <strong>
+                          {entry.source === "voice"
+                            ? "Voice note"
+                            : entry.note
+                              ? "Typed note"
+                              : "Attachments"}
+                          {" · "}
+                          {entry.fields.length}{" "}
+                          {entry.fields.length === 1 ? "detail" : "details"}
+                        </strong>
+                        <small>{entry.submittedAt}</small>
+                      </div>
+                      <span className={`pe-status is-${entry.status}`}>
+                        {entry.status === "pending" ? (
+                          <Clock size={12} />
+                        ) : (
+                          <Check size={12} />
+                        )}
+                        {entry.status === "pending" ? "Pending" : "Approved"}
+                      </span>
+                    </div>
+                    {entry.note &&
+                      (entry.source === "voice" ? (
+                        <VoicePlayer
+                          text={entry.note}
+                          seconds={entry.duration ?? 5}
+                        />
+                      ) : (
+                        <blockquote className="pe-entry-note">
+                          {entry.note}
+                        </blockquote>
+                      ))}
+
+                    <ul className="pe-entry-fields">
+                      {entry.fields.map((field) => {
+                        const Icon = fieldIcon(field.key);
+                        return (
+                          <li key={field.key}>
+                            <Icon size={14} aria-hidden="true" />
+                            <span>{field.label}</span>
+                            <div>
+                              <strong>{field.value}</strong>
+                              {field.previous && (
+                                <small>
+                                  Was <s>{field.previous}</s>
+                                </small>
+                              )}
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    <ReviewTrack
+                      status={entry.status}
+                      submittedAt={entry.submittedAt}
+                      reviewer={entry.reviewer}
+                      reviewedAt={entry.reviewedAt}
+                    />
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="pe-empty">Nothing here yet.</p>
+            )}
+          </div>
+        )}
+
+        {view === "edit" && phase === "idle" && (
+          <div className="pe-idle" key="idle">
+            <div className="pe-mic-zone">
+              <button
+                className="pe-mic"
+                onClick={startRecording}
+                aria-label="Start recording a voice note"
+              >
+                <Mic size={32} />
+              </button>
+              <strong>Tap to record</strong>
+              <span>
+                Say what’s new with {first}. We’ll pick out the details for
+                you.
+              </span>
+            </div>
+            <div className="pe-divider">
+              <span>or type it</span>
+            </div>
+            {attachments.length > 0 && (
+              <AttachmentList
+                items={attachments}
+                onRemove={(id) =>
+                  setAttachments((list) => list.filter((a) => a.id !== id))
+                }
+              />
+            )}
+            <form
+              className="pe-composer"
+              onSubmit={(e) => {
+                e.preventDefault();
+                sendText();
+              }}
+            >
+              <div
+                className={`pe-attach ${attachOpen ? "is-open" : ""}`}
+                ref={attachRef}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape" && attachOpen) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setAttachOpen(false);
+                  }
+                }}
+              >
+                <div
+                  className="pe-attach-menu"
+                  role="menu"
+                  aria-label="Add media"
+                  aria-hidden={!attachOpen}
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    tabIndex={attachOpen ? 0 : -1}
+                    style={{ "--i": 2 } as React.CSSProperties}
+                    onClick={() => pickPhoto(cameraInput)}
+                  >
+                    <span className="pe-attach-icon is-camera">
+                      <Camera size={18} />
+                    </span>
+                    Take photo
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    tabIndex={attachOpen ? 0 : -1}
+                    style={{ "--i": 1 } as React.CSSProperties}
+                    onClick={() => pickPhoto(galleryInput)}
+                  >
+                    <span className="pe-attach-icon is-gallery">
+                      <Images size={18} />
+                    </span>
+                    Upload image
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    tabIndex={attachOpen ? 0 : -1}
+                    style={{ "--i": 0 } as React.CSSProperties}
+                    onClick={() => pickPhoto(fileInput)}
+                  >
+                    <span className="pe-attach-icon is-file">
+                      <Paperclip size={18} />
+                    </span>
+                    Attach file
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  className="pe-attach-toggle"
+                  aria-label={attachOpen ? "Close media options" : "Add media"}
+                  aria-expanded={attachOpen}
+                  aria-haspopup="menu"
+                  onClick={() => setAttachOpen((open) => !open)}
+                >
+                  <Plus size={20} />
+                </button>
+                <input
+                  ref={cameraInput}
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  hidden
+                  onChange={(e) => addAttachments(e.target.files, true)}
+                />
+                <input
+                  ref={galleryInput}
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  hidden
+                  onChange={(e) => addAttachments(e.target.files, true)}
+                />
+                <input
+                  ref={fileInput}
+                  type="file"
+                  accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.ppt,.pptx,.txt,image/*"
+                  multiple
+                  hidden
+                  onChange={(e) => addAttachments(e.target.files, false)}
+                />
+              </div>
+              <textarea
+                rows={1}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    sendText();
+                  }
+                }}
+                placeholder={`What’s new with ${first}?`}
+                aria-label="Type an update"
+              />
+              <button
+                type="submit"
+                className="pe-send"
+                disabled={!canSend}
+                aria-label="Send"
+              >
+                <Send size={17} />
+              </button>
+            </form>
+          </div>
+        )}
+
+        {view === "edit" && phase === "recording" && (
+          <div className="pe-recording" key="recording">
+            <div className="pe-rec-status">
+              <i className="pe-rec-dot" />
+              Recording
+              <time>{formatClock(seconds)}</time>
+            </div>
+            <div className="pe-mic-zone">
+              <button
+                className="pe-mic is-recording"
+                onClick={finishRecording}
+                aria-label="Stop recording"
+              >
+                <span className="pe-ring" />
+                <span className="pe-ring" />
+                <Square size={24} fill="currentColor" />
+              </button>
+            </div>
+            <div className="pe-wave" aria-hidden="true">
+              {levels.map((level, i) => (
+                <span key={i} style={{ transform: `scaleY(${level})` }} />
+              ))}
+            </div>
+            <span className="pe-listening" role="status">
+              {speaking.current ? "Listening…" : "Tap the button when you’re done"}
+            </span>
+            <p className="pe-transcript">
+              {spoken ? (
+                words.slice(0, spoken).join(" ")
+              ) : (
+                <em>Start speaking…</em>
+              )}
+              <i className="pe-caret" />
+            </p>
+            <div className="pe-actions">
+              <Button secondary icon={X} onClick={() => setPhase("idle")}>
+                Discard
+              </Button>
+              <Button icon={Send} disabled={!spoken} onClick={finishRecording}>
+                Send
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {view === "edit" && phase === "working" && (
+          <div className="pe-working" key="working">
+            <div className="pe-orb" aria-hidden="true">
+              <Sparkles size={26} />
+            </div>
+            <strong role="status">Working on it…</strong>
+            <ol className="pe-steps">
+              {steps.map((step, i) => {
+                const state =
+                  workStep > i ? "is-done" : workStep === i ? "is-active" : "";
+                return (
+                  <li className={state} key={step}>
+                    <span className="pe-step-icon">
+                      {workStep > i ? (
+                        <Check size={13} />
+                      ) : workStep === i ? (
+                        <i className="pe-spinner" />
+                      ) : null}
+                    </span>
+                    {step}
+                  </li>
+                );
+              })}
+            </ol>
+            {workStep >= 2 && fields.length > 0 && (
+              <div className="pe-found-preview">
+                <span>Found</span>
+                <div>
+                  {fields.map((field, i) => {
+                    const Icon = field.icon;
+                    return (
+                      <span
+                        className="pe-chip"
+                        key={field.key}
+                        style={{ "--i": i } as React.CSSProperties}
+                      >
+                        <Icon size={13} />
+                        {field.label}
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {view === "edit" && phase === "review" && (
+          <div className="pe-review" key="review">
+            <div className="pe-review-head">
+              <span className="pe-found-badge">
+                <Sparkles size={14} />
+                {fields.length} {fields.length === 1 ? "detail" : "details"}{" "}
+                found
+              </span>
+              <p>Check them before sending to admin. Tap any value to edit.</p>
+            </div>
+            <figure className="pe-source">
+              <figcaption>
+                {source.kind === "voice" ? (
+                  <>
+                    <Mic size={13} /> Your voice note
+                  </>
+                ) : source.text ? (
+                  <>
+                    <PenLine size={13} /> Typed note
+                  </>
+                ) : (
+                  <>
+                    <Paperclip size={13} /> Attachments
+                  </>
+                )}
+              </figcaption>
+              {source.kind === "voice" && (
+                <VoicePlayer text={source.text} seconds={source.seconds} />
+              )}
+              {source.text && <blockquote>“{source.text}”</blockquote>}
+              {source.attachments.length > 0 && (
+                <AttachmentList items={source.attachments} compact />
+              )}
+            </figure>
+            {fields.length ? (
+              <ul className="pe-fields">
+                {fields.map((field, i) => {
+                  const Icon = field.icon;
+                  const changed =
+                    field.previous && field.previous !== field.value;
+                  return (
+                    <li
+                      key={field.key}
+                      className={flash.includes(field.key) ? "is-flash" : ""}
+                      style={{ "--i": i } as React.CSSProperties}
+                    >
+                      <span className="pe-field-icon">
+                        <Icon size={16} />
+                      </span>
+                      <div className="pe-field-body">
+                        <span className="pe-field-label">
+                          {field.label}
+                          <em className={changed ? "is-changed" : "is-new"}>
+                            {changed ? "Changed" : "New"}
+                          </em>
+                        </span>
+                        {editing === field.key ? (
+                          <input
+                            autoFocus
+                            value={draftValue}
+                            onChange={(e) => setDraftValue(e.target.value)}
+                            onBlur={saveEdit}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") saveEdit();
+                              if (e.key === "Escape") {
+                                e.stopPropagation();
+                                e.preventDefault();
+                                setEditing(null);
+                              }
+                            }}
+                            aria-label={`Edit ${field.label}`}
+                          />
+                        ) : field.key === "photos" || field.key === "files" ? (
+                          <span className="pe-field-value">{field.value}</span>
+                        ) : (
+                          <button
+                            className="pe-field-value"
+                            onClick={() => startEdit(field)}
+                          >
+                            {field.value}
+                          </button>
+                        )}
+                        {changed && (
+                          <small>
+                            Was <s>{field.previous}</s>
+                          </small>
+                        )}
+                      </div>
+                      <div className="pe-field-actions">
+                        {field.key !== "photos" && field.key !== "files" && (
+                          <button
+                            aria-label={`Edit ${field.label}`}
+                            onClick={() => startEdit(field)}
+                          >
+                            <PenLine size={15} />
+                          </button>
+                        )}
+                        <button
+                          aria-label={`Remove ${field.label}`}
+                          onClick={() =>
+                            setFields((list) =>
+                              list.filter((f) => f.key !== field.key),
+                            )
+                          }
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="pe-empty">
+                No details left. Type one below or start over.
+              </p>
+            )}
+            <div className="pe-dock">
+              {notice && (
+                <p className="pe-notice" role="status">
+                  <Check size={14} />
+                  {notice}
+                </p>
+              )}
+              <form
+                className="pe-composer is-compact"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  applyCorrection();
+                }}
+              >
+                <input
+                  value={correction}
+                  onChange={(e) => setCorrection(e.target.value)}
+                  placeholder="Type a correction, e.g. “Phone is 98765 00000”"
+                  aria-label="Type a correction"
+                />
+                <button
+                  type="submit"
+                  className="pe-send"
+                  disabled={!correction.trim()}
+                  aria-label="Apply correction"
+                >
+                  <Send size={16} />
+                </button>
+              </form>
+              <div className="pe-actions">
+                <Button
+                  secondary
+                  icon={RotateCcw}
+                  onClick={() => {
+                    setText("");
+                    setPhase("idle");
+                  }}
+                >
+                  Start over
+                </Button>
+                <Button
+                  icon={Upload}
+                  disabled={!fields.length}
+                  onClick={upload}
+                >
+                  Upload for review
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {view === "edit" && phase === "uploading" && (
+          <div className="pe-center" key="uploading">
+            <div className="pe-upload-icon" aria-hidden="true">
+              <Upload size={26} />
+            </div>
+            <strong role="status">Sending to admin…</strong>
+            <div className="pe-progress">
+              <span />
+            </div>
+            <p>
+              {fields.length} {fields.length === 1 ? "detail" : "details"} ·{" "}
+              {first}’s profile
+            </p>
+          </div>
+        )}
+
+        {view === "edit" && phase === "sent" && (
+          <div className="pe-center" key="sent">
+            <div className="pe-success" aria-hidden="true">
+              <Check size={30} />
+            </div>
+            <strong role="status">Sent for admin review</strong>
+            <p>
+              An admin will check {fields.length}{" "}
+              {fields.length === 1 ? "detail" : "details"} before they appear on{" "}
+              {first}’s profile.
+            </p>
+            <ReviewTrack status="pending" submittedAt="Just now" />
+            <div className="pe-sent-actions">
+              <Button
+                secondary
+                icon={History}
+                onClick={() => {
+                  setFilter("all");
+                  setView("history");
+                }}
+              >
+                View history
+              </Button>
+              <Button
+                onClick={() => {
+                  toast("Update sent to admin for review");
+                  onClose();
+                }}
+              >
+                Done
+              </Button>
+            </div>
+          </div>
+        )}
+      </div>
+    </Modal>
+  );
+}
 function ContactModal({
   person,
   onClose,
@@ -1079,48 +2859,302 @@ function ContactModal({
     </Modal>
   );
 }
-function FieldSection({ section: s }: { section: Section }) {
+function BodyDimensions({ section }: { section: Section }) {
+  const icons: LucideIcon[] = [Shirt, Ruler, PersonStanding, Footprints];
+  return (
+    <Panel title={section.title} className="field-section">
+      <div className="body-dimensions-layout">
+        <dl className="body-grid">
+          {section.fields.slice(0, icons.length).map((f, i) => {
+            const Icon = icons[i];
+            return (
+              <div className="body-tile" key={f.label}>
+                <Icon size={22} aria-hidden="true" />
+                <dt>{f.label}</dt>
+                <dd>{f.value || "Not specified"}</dd>
+              </div>
+            );
+          })}
+        </dl>
+        <figure className="body-dimensions-illustration">
+          <img
+            src="/assets/body-dimensions.webp"
+            alt="Front-view illustration of human musculature"
+            width={551}
+            height={960}
+            loading="lazy"
+          />
+        </figure>
+      </div>
+    </Panel>
+  );
+}
+function FieldSection({
+  section: s,
+  onViewHealth,
+}: {
+  section: Section;
+  onViewHealth?: () => void;
+}) {
+  if (s.id === "body") return <BodyDimensions section={s} />;
+  if (s.id === "travel")
+    return <LifestyleDetails section={s} onViewHealth={onViewHealth} />;
+  if (s.id === "others") return <OthersDetails section={s} />;
+  if (s.id === "media" || s.id === "quality" || s.id === "others")
+    return <ProfileDetails section={s} />;
   return (
     <Panel
       title={s.title}
       meta={s.subtitle && <span className="hint">{s.subtitle}</span>}
-      className="field-section"
+      className={
+        s.id === "credit" ? "field-section credit-score-card" : "field-section"
+      }
     >
       <dl className="field-grid">
-        {s.fields.map((f, i) => (
-          <div
-            key={i}
-            className={`field ${f.note || f.images ? "full-field" : ""}`}
-          >
-            <dt>{f.label}</dt>
-            <dd>
-              {f.value || <span className="not-specified">Not specified</span>}
-            </dd>
-            {f.note && <p>{f.note}</p>}
-            {(f.images || f.image !== undefined) && (
-              <div className="field-images">
-                {(f.images || [f.image!]).map((im, i) => (
-                  <img
-                    key={i}
-                    src={asset(im)}
-                    alt={`${f.label}${f.value ? " · " + f.value : ""}`}
-                    loading="lazy"
-                  />
+        {s.fields.map((f, i) =>
+          f.progress !== undefined ? (
+            <div key={i} className="field full-field relationship-field">
+              <dt>{f.label}</dt>
+              <div
+                className="relationship-track"
+                role="progressbar"
+                aria-label={f.label}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={f.progress}
+              >
+                <span style={{ width: `${f.progress}%` }} />
+              </div>
+              <div className="relationship-options">
+                {f.options?.map((o) => (
+                  <span
+                    key={o}
+                    className={o === f.value ? "is-active" : undefined}
+                  >
+                    {o}
+                  </span>
                 ))}
               </div>
-            )}
-          </div>
-        ))}
+            </div>
+          ) : (
+            <div
+              key={i}
+              className={`field ${f.note || f.images ? "full-field" : ""}`}
+            >
+              <dt>{f.label}</dt>
+              <dd
+                className={
+                  f.serif || s.id === "family" ? "is-serif" : undefined
+                }
+              >
+                {s.id === "assessment" && /^\d+\/\d+$/.test(f.value) ? (
+                  <Rating value={f.value} />
+                ) : (
+                  f.value || (
+                    <span className="not-specified">Not specified</span>
+                  )
+                )}
+              </dd>
+              {f.note && <p>{f.note}</p>}
+              {(f.images || f.image !== undefined) && (
+                <div className="field-images">
+                  {(f.images || [f.image!]).map((im, i) => (
+                    <img
+                      key={i}
+                      src={asset(im)}
+                      alt={`${f.label}${f.value ? " · " + f.value : ""}`}
+                      loading="lazy"
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          ),
+        )}
       </dl>
     </Panel>
   );
 }
-function ContractorProfile({ id, tab }: { id: string; tab: string }) {
+type ProfileTab = { key: string; label: string };
+const profileTabs: ProfileTab[] = [
+  { key: "overview", label: "Overview" },
+  { key: "personal", label: "Personal" },
+  { key: "gifts", label: "Gifts" },
+];
+const profileTabGroup: Record<string, string> = {
+  overview: "overview",
+  business: "overview",
+  personal: "personal",
+  family: "personal",
+  gifts: "gifts",
+  events: "gifts",
+};
+function ProfileSectionTabs({
+  id,
+  tab,
+  tabs,
+}: {
+  id: string;
+  tab: string;
+  tabs: ProfileTab[];
+}) {
+  const track = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ start: false, end: false });
+
+  useLayoutEffect(() => {
+    const element = track.current;
+    if (!element) return;
+    const updateEdges = () =>
+      setEdges({
+        start: element.scrollLeft > 2,
+        end: element.scrollLeft + element.clientWidth < element.scrollWidth - 2,
+      });
+    const revealSelection = () => {
+      const selected = element.querySelector<HTMLElement>(
+        '[aria-selected="true"]',
+      );
+      if (selected) {
+        const left = selected.offsetLeft - 8;
+        const right = selected.offsetLeft + selected.offsetWidth + 8;
+        if (left < element.scrollLeft) element.scrollLeft = Math.max(0, left);
+        else if (right > element.scrollLeft + element.clientWidth)
+          element.scrollLeft = right - element.clientWidth;
+      }
+      updateEdges();
+    };
+    revealSelection();
+    const observer = new ResizeObserver(revealSelection);
+    observer.observe(element);
+    element.addEventListener("scroll", updateEdges, { passive: true });
+    return () => {
+      observer.disconnect();
+      element.removeEventListener("scroll", updateEdges);
+    };
+  }, [tab, id]);
+
+  return (
+    <div
+      className="profile-section-nav"
+      data-overflow-start={edges.start}
+      data-overflow-end={edges.end}
+    >
+      <div
+        ref={track}
+        className="profile-tabs"
+        role="tablist"
+        aria-label="Profile sections"
+        onKeyDown={(e) => {
+          if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key))
+            return;
+          e.preventDefault();
+          const buttons = Array.from(
+            e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
+          );
+          const current = buttons.indexOf(
+            document.activeElement as HTMLButtonElement,
+          );
+          const next =
+            e.key === "Home"
+              ? 0
+              : e.key === "End"
+                ? tabs.length - 1
+                : (current + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) %
+                  tabs.length;
+          buttons[next].focus({ preventScroll: true });
+          go(`/contractor/${id}?tab=${tabs[next].key}`);
+        }}
+      >
+        {tabs.map(({ key, label }) => {
+          const selected = key === tab;
+          return (
+            <button
+              type="button"
+              role="tab"
+              id={`profile-${id}-${key}-tab`}
+              aria-controls={`profile-${id}-panel`}
+              aria-selected={selected}
+              tabIndex={selected ? 0 : -1}
+              className={selected ? "active" : ""}
+              key={key}
+              onClick={() => go(`/contractor/${id}?tab=${key}`)}
+            >
+              {label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function ContractorProfile({
+  id,
+  tab,
+  editOpen,
+  onEditClose,
+}: {
+  id: string;
+  tab: string;
+  editOpen: boolean;
+  onEditClose: () => void;
+}) {
   const { toast } = useWorkspace();
-  const person =
+  const found =
     contractors.find((c) => c.id === id) || recipients.find((c) => c.id === id);
+  const mukesh = contractors.find((c) => c.id === "mukesh");
+  const person =
+    found && mukesh && found.id !== "mukesh"
+      ? {
+          ...mukesh,
+          id: found.id,
+          name: found.name,
+          image: found.image,
+          loyalty: found.loyalty ?? mukesh.loyalty,
+          score: found.score ?? mukesh.score,
+        }
+      : found;
   const [contact, setContact] = useState(false);
+  const [showAllGifts, setShowAllGifts] = useState(false);
+  const renderGiftCard = ([name, points, progress, image]: (typeof gifts)[number]) => {
+    const percent = parseInt(progress, 10);
+    const total = pointsOf(points);
+    const left = Math.round((total * (100 - percent)) / 100);
+    const ready = percent >= 100;
+    return (
+      <article className={`gp-card ${ready ? "is-ready" : ""}`} key={name}>
+        <div className="gp-photo">
+          <img src={asset(image)} alt="" loading="lazy" />
+          {ready && <span className="gp-flag">Ready</span>}
+        </div>
+        <div className="gp-body">
+          <h3>{name}</h3>
+          <p className="gp-points">{points}</p>
+          <div
+            className="gp-meter"
+            role="progressbar"
+            aria-label={`${name} progress`}
+            aria-valuenow={percent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <span style={{ width: `${Math.min(percent, 100)}%` }} />
+          </div>
+          <p className="gp-status">
+            {ready ? (
+              <strong>Ready to redeem</strong>
+            ) : (
+              <>
+                <strong>{percent}%</strong>
+                <span>{left.toLocaleString("en-IN")} pts to go</span>
+              </>
+            )}
+          </p>
+        </div>
+      </article>
+    );
+  };
   const [pdf, setPdf] = useState(false);
+  const utilizationFill = useRef<HTMLSpanElement>(null);
   if (!person)
     return (
       <Empty
@@ -1128,10 +3162,33 @@ function ContractorProfile({ id, tab }: { id: string; tab: string }) {
         description="This record is not included in the supplied app."
       />
     );
-  const full = id === "mukesh";
-  const tabs = full
-    ? ["Overview", "Business", "Personal", "Gifts", "Family", "Events"]
-    : ["Overview"];
+  const profileFields = [
+    "grade",
+    "score",
+    "regional",
+    "output",
+    "meeting",
+    "tier",
+    "utilization",
+    "consumed",
+    "target",
+    "loyalty",
+  ] as const;
+  const profileCompletion = person?.score ?? 75;
+  const gaugeArc = "M11.89 72 A44 44 0 1 1 88.11 72";
+  const pointsOf = (label: string) => parseInt(label.replace(/\D/g, ""), 10);
+  const wishlistPoints = gifts.reduce((sum, g) => sum + pointsOf(g[1]), 0);
+  const earnedPoints = pointsHistory
+    .filter((e) => e.points > 0)
+    .reduce((sum, e) => sum + e.points, 0);
+  const redeemedPoints = redeemed.reduce((sum, r) => {
+    const match = gifts.find((g) => g[0] === r.name);
+    return sum + (match ? pointsOf(match[1]) : 0);
+  }, 0);
+  const utilization = person.utilization ?? 84;
+  const consumed = person.consumed ?? "₹23.7L";
+  const target = person.target ?? "₹27.8L";
+  const group = profileTabGroup[tab] ?? "overview";
   return (
     <>
       <button className="back-link" onClick={() => go("/contractors")}>
@@ -1139,119 +3196,171 @@ function ContractorProfile({ id, tab }: { id: string; tab: string }) {
         All contractors
       </button>
       <div className="profile-heading">
-        <Avatar index={person.image} name={person.name} size="profile" />
-        <div className="profile-heading-text">
-          <div className="profile-overline">
-            <Tag green>{person.grade || "Contractor"}</Tag>
-            {person.score && <Tag>{person.score}%</Tag>}
-            <Tag>Elite</Tag>
-            {full && <Tag>Highly Reliable</Tag>}
+        <section className="panel profile-card" aria-label="Contractor summary">
+          <div
+            className="profile-gauge"
+            role="img"
+            aria-label={`Profile ${profileCompletion}% complete`}
+          >
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <path className="profile-gauge-track" pathLength="100" d={gaugeArc} />
+              <path
+                className="profile-gauge-fill"
+                pathLength="100"
+                d={gaugeArc}
+                style={
+                  {
+                    "--gauge-offset": 100 - profileCompletion,
+                  } as React.CSSProperties
+                }
+              />
+            </svg>
+            <span className="profile-gauge-value">
+              <strong>{profileCompletion}</strong>%
+            </span>
           </div>
-          <h1>{titleCase(person.name)}</h1>
-          <p>
-            <MapPin size={15} />
-            {person.place}
-            <span className="divider-dot" />
-            {person.regional || "Contractor"}
-          </p>
-        </div>
+          <Avatar index={person.image} name={person.name} size="profile" />
+          <div className="profile-heading-text">
+            <h1>{titleCase(person.name)}</h1>
+            <p>
+              <MapPin size={15} />
+              {person.place}
+              <span className="divider-dot" />
+              {person.regional || "Contractor"}
+            </p>
+          </div>
+          <div
+            className="profile-badges"
+            role="group"
+            aria-label="Profile ratings"
+          >
+            {person.grade && (
+              <span className="tag green profile-grade">{person.grade}</span>
+            )}
+            <Tag>Elite</Tag>
+            <Tag>Highly reliable</Tag>
+          </div>
+          <div className="profile-at-a-glance">
+            <dl className="profile-facts">
+              <div className="profile-loyalty">
+                <dt>
+                  <Heart size={16} aria-hidden="true" fill="currentColor" />{" "}
+                  Loyalty intent
+                </dt>
+                <dd>{person.loyalty ?? "Love"}</dd>
+              </div>
+              <div>
+                <dt>
+                  <TrendingUp size={16} aria-hidden="true" /> Output
+                </dt>
+                <dd>{person.output}</dd>
+              </div>
+              <div>
+                <dt>
+                  <MapPin size={16} aria-hidden="true" /> Origin
+                </dt>
+                <dd>{person.place}</dd>
+              </div>
+              <div>
+                <dt>
+                  <Cake size={16} aria-hidden="true" /> Age
+                </dt>
+                <dd className="profile-age">
+                  <b className="profile-age-years">48 yrs</b>{" "}
+                  <span aria-hidden="true">·</span>{" "}
+                  <time dateTime="1978-01-12">12 Jan 1978</time>
+                </dd>
+              </div>
+            </dl>
+            <div className="profile-utilization">
+              <div className="profile-utilization-label" aria-hidden="true">
+                <span>Utilization</span>
+                <strong className="profile-utilization-value">
+                  {utilization}%
+                </strong>
+              </div>
+              <div className="profile-utilization-meter">
+                <div
+                  className="profile-utilization-track"
+                  role="progressbar"
+                  aria-label="Utilization"
+                  aria-valuenow={utilization}
+                  aria-valuetext={`${utilization}%, ${consumed} used of ${target} target`}
+                >
+                  <span
+                    ref={utilizationFill}
+                    style={{ width: `${utilization}%` }}
+                  >
+                    <img
+                      src="/bags/image.png"
+                      alt=""
+                      className="profile-utilization-bag"
+                    />
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="profile-utilization-replay"
+                  aria-label="Replay utilization animation"
+                  onClick={() => {
+                    const fill = utilizationFill.current;
+                    if (!fill || fill.getAnimations().length) return;
+                    const easing = getComputedStyle(fill)
+                      .getPropertyValue("--ease-out")
+                      .trim();
+                    fill.animate(
+                      [
+                        { transform: "scaleX(1)", easing },
+                        { transform: "scaleX(0.9)", offset: 0.3, easing },
+                        { transform: "scaleX(1)" },
+                      ],
+                      { duration: 300 },
+                    );
+                  }}
+                />
+              </div>
+              <div className="profile-utilization-amounts" aria-hidden="true">
+                <span>
+                  <strong>{consumed}</strong> used
+                </span>
+                <span>
+                  <strong>{target}</strong> target
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
         <div className="profile-actions">
           <FavoriteButton id={id} />
           <Button secondary icon={Phone} onClick={() => setContact(true)}>
-            Call contractor
+            Call
           </Button>
-          <Button icon={MessageCircle} onClick={() => setContact(true)}>
+          <Button icon={WhatsAppIcon} onClick={() => setContact(true)}>
             WhatsApp
           </Button>
         </div>
       </div>
-      {full && (
-        <div className="profile-updated">
-          <ShieldCheck size={14} />
-          Last Updated : 20 May 2026<span>Profile · Premium Regional</span>
-        </div>
-      )}
+      <ProfileSectionTabs id={id} tab={group} tabs={profileTabs} />
       <div
-        className="profile-tabs"
-        role="tablist"
-        aria-label="Profile sections"
-        onKeyDown={(e) => {
-          if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) {
-            e.preventDefault();
-            const i = tabs.findIndex((t) => t.toLowerCase() === tab);
-            const n =
-              e.key === "Home"
-                ? 0
-                : e.key === "End"
-                  ? tabs.length - 1
-                  : (i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) %
-                    tabs.length;
-            go(`/contractor/${id}?tab=${tabs[n].toLowerCase()}`);
-            (e.currentTarget.children[n] as HTMLElement).focus();
-          }
-        }}
+        id={`profile-${id}-panel`}
+        className="profile-section-panel"
+        role="tabpanel"
+        aria-labelledby={`profile-${id}-${group}-tab`}
+        tabIndex={0}
       >
-        {tabs.map((t) => (
-          <button
-            role="tab"
-            aria-selected={tab === t.toLowerCase()}
-            className={tab === t.toLowerCase() ? "active" : ""}
-            key={t}
-            onClick={() => go(`/contractor/${id}?tab=${t.toLowerCase()}`)}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
-      {!full ? (
         <>
-          <div className="profile-summary-grid">
-            <Panel title="Business snapshot">
-              <MiniStats
-                items={[
-                  ["Utilization", "84%"],
-                  ["GREY consumption", "₹27.8L"],
-                  ["Sales with us", "₹23.7L"],
-                  ["Output", person.output || "Not specified"],
-                ]}
-              />
-              <div className="profile-progress">
-                <div className="progress">
-                  <span style={{ width: "84%" }} />
-                </div>
-              </div>
-            </Panel>
-            <Panel title="Relationship">
-              <MiniStats
-                items={[
-                  ["Loyalty Intent", "5 · Deep Love"],
-                  ["Last meeting", person.meeting || "Not specified"],
-                  ["Profile score", `${person.score || "—"}%`],
-                  ["Segment", "Premium Regional"],
-                ]}
-              />
-            </Panel>
-          </div>
-          <div className="inline-notice">
-            <FileText size={18} />
-            <p>
-              The supplied screens include summary details for this contractor.
-              Mukesh Kumawat’s profile contains the complete set of profile
-              sections.
-            </p>
-            <Button quiet onClick={() => go("/contractor/mukesh")}>
-              Open full profile
-            </Button>
-          </div>
-        </>
-      ) : (
-        <>
-          {tab === "overview" && (
+          {group === "overview" && (
             <>
               <div className="profile-summary-grid">
                 <Panel
                   title="A relationship worth building"
-                  meta={<Tag green>Deep Love</Tag>}
+                  className="relationship-card"
+                  meta={
+                    <span className="tag relationship-stage">
+                      <Heart size={13} aria-hidden="true" />
+                      Deep Love
+                    </span>
+                  }
                 >
                   <div className="relationship-hero">
                     <strong>
@@ -1265,16 +3374,45 @@ function ContractorProfile({ id, tab }: { id: string; tab: string }) {
                   </div>
                   <div className="journey">
                     {journey.map((j, i) => (
-                      <div className="journey-stop" key={j.stage}>
+                      <div
+                        className={`journey-stop${j.stage === "Deep Love" ? " is-highlight" : ""}`}
+                        key={j.stage}
+                      >
                         <span
-                          className={`journey-dot ${i === journey.length - 1 ? "current" : ""}`}
+                          className={`journey-dot ${i === journey.length - 1 ? "current" : ""} ${j.stage === "Deep Love" ? "heart-red" : ""}`}
                         >
-                          <Check size={11} />
+                          {j.stage === "Love" || j.stage === "Deep Love" ? (
+                            <Heart size={j.stage === "Deep Love" ? 15 : 11} />
+                          ) : (
+                            <Check size={11} />
+                          )}
                         </span>
                         <strong>{j.stage}</strong>
                         <span>{j.date}</span>
                         <small>{j.days} days</small>
                         {j.detail && <p>{j.detail}</p>}
+                        {j.by && (
+                          <div className="journey-by">
+                            {j.by.image === undefined ? (
+                              <span
+                                className="avatar tiny stock-avatar"
+                                aria-hidden="true"
+                              >
+                                <UserRound size={14} />
+                              </span>
+                            ) : (
+                              <Avatar
+                                index={j.by.image}
+                                name={j.by.name}
+                                size="tiny"
+                              />
+                            )}
+                            <div>
+                              <small>{j.by.role}</small>
+                              <strong>{j.by.name}</strong>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -1301,7 +3439,7 @@ function ContractorProfile({ id, tab }: { id: string; tab: string }) {
                 </Panel>
               </div>
               <div className="profile-summary-grid">
-                <Panel title="Business at a glance">
+                <Panel title="Business at a glance" className="glance-card">
                   <MiniStats
                     items={[
                       ["Utilization", "84%"],
@@ -1310,38 +3448,14 @@ function ContractorProfile({ id, tab }: { id: string; tab: string }) {
                       ["Output", "20L (8m)"],
                     ]}
                   />
-                  <button
-                    className="text-button panel-bottom-link"
-                    onClick={() => go("/contractor/mukesh?tab=business")}
-                  >
-                    Explore sales and investment
-                    <ArrowRight size={16} />
-                  </button>
-                </Panel>
-                <Panel title="The person behind the profile">
-                  <MiniStats
-                    items={[
-                      ["Origin", "Ajmer (Rajasthan)"],
-                      ["Age", "48 Yrs"],
-                      ["Date of birth", "12 Jan 1978"],
-                      ["Relationship Type", "Dealmaking"],
-                    ]}
-                  />
-                  <button
-                    className="text-button panel-bottom-link"
-                    onClick={() => go("/contractor/mukesh?tab=personal")}
-                  >
-                    Explore personal details
-                    <ArrowRight size={16} />
-                  </button>
                 </Panel>
               </div>
               <FieldSection section={profileSections[0]} />
               <FieldSection section={profileSections[1]} />
             </>
           )}
-          {tab === "business" && <Business />}
-          {tab === "personal" && (
+          {group === "overview" && <Business />}
+          {group === "personal" && (
             <>
               <div className="section-intro">
                 <h2>Personal details</h2>
@@ -1350,113 +3464,234 @@ function ContractorProfile({ id, tab }: { id: string; tab: string }) {
                   profile
                 </p>
               </div>
-              <div className="inline-notice compact">
-                <ShieldCheck size={17} />
-                <p>Personal information · visible in this private workspace</p>
-              </div>
               {profileSections
                 .filter((s) =>
                   ["media", "body", "travel", "others"].includes(s.id),
                 )
                 .map((s) => (
-                  <FieldSection key={s.id} section={s} />
+                  <FieldSection
+                    key={s.id}
+                    section={s}
+                    onViewHealth={() => setPdf(true)}
+                  />
                 ))}
-              <Panel title="Health document">
-                <p className="description">
-                  Original document image supplied with the profile
-                </p>
-                <Button secondary icon={FileText} onClick={() => setPdf(true)}>
-                  View PDF
-                </Button>
-              </Panel>
             </>
           )}
-          {tab === "gifts" && (
+          {group === "gifts" && (
             <>
-              <div className="section-intro">
+              <section className="pt-summary" aria-label="Reward points">
+                <dl className="pt-top">
+                  <div className="pt-top-main">
+                    <dt>Total points</dt>
+                    <dd>{pointsBalance.toLocaleString("en-IN")}</dd>
+                  </div>
+                  <div>
+                    <dt>Redeemed</dt>
+                    <dd>{redeemed.length}</dd>
+                  </div>
+                  <div>
+                    <dt>Wishlist</dt>
+                    <dd>{gifts.length}</dd>
+                  </div>
+                </dl>
+                <details className="pt-history">
+                  <summary>
+                    <span>Points history</span>
+                    <span className="pt-toggle" aria-hidden="true">
+                      <ChevronDown size={16} />
+                    </span>
+                  </summary>
+                  <div className="pt-cards">
+                    <div className="pt-card">
+                      <span>Wishlist points</span>
+                      <strong>{wishlistPoints.toLocaleString("en-IN")}</strong>
+                      <small>{gifts.length} gifts wanted</small>
+                    </div>
+                    <div className="pt-card">
+                      <span>Redeemed points</span>
+                      <strong>{redeemedPoints.toLocaleString("en-IN")}</strong>
+                      <small>{redeemed.length} gifts received</small>
+                    </div>
+                  </div>
+                  <div className="pt-totals">
+                    <span>
+                      Earned <strong>+{earnedPoints.toLocaleString("en-IN")}</strong>
+                    </span>
+                    <span>
+                      Spent <strong>−{redeemedPoints.toLocaleString("en-IN")}</strong>
+                    </span>
+                  </div>
+                  <ul className="pt-list">
+                    {pointsHistory.map((e) => {
+                      const earned = e.points > 0;
+                      return (
+                        <li key={e.label + e.date}>
+                          <span
+                            className={`pt-icon ${earned ? "is-earned" : ""}`}
+                            aria-hidden="true"
+                          >
+                            {earned ? (
+                              <ArrowDownLeft size={14} />
+                            ) : (
+                              <Gift size={14} />
+                            )}
+                          </span>
+                          <span className="pt-entry">
+                            <strong>
+                              {earned ? e.label : `Redeemed · ${e.label}`}
+                            </strong>
+                            <time>{e.date}</time>
+                          </span>
+                          <span
+                            className={`pt-amount ${earned ? "is-earned" : ""}`}
+                          >
+                            {earned ? "+" : "−"}
+                            {Math.abs(e.points).toLocaleString("en-IN")}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </details>
+              </section>
+              <header className="gx-head">
                 <h2>Gift preferences</h2>
-                <p>All 12 preferences, with the original points and progress</p>
+                <p>How close he is to each gift he wants</p>
+              </header>
+              <div className="gp-grid">
+                {gifts.slice(0, 4).map(renderGiftCard)}
               </div>
-              <div className="gift-grid">
-                {gifts.map((g) => (
-                  <article className="gift-card" key={g[0]}>
-                    <div className="gift-image">
-                      <img src={asset(g[3])} alt={g[0]} loading="lazy" />
+              {showAllGifts ? (
+                <>
+                  <div className="gp-grid gp-rest">
+                    {gifts.slice(4).map(renderGiftCard)}
+                  </div>
+                  <div className="gp-less">
+                    <button
+                      type="button"
+                      className="gp-action"
+                      aria-expanded="true"
+                      onClick={() => setShowAllGifts(false)}
+                    >
+                      Show fewer
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <div className="gp-tail">
+                  <div className="gp-peek" aria-hidden="true">
+                    <div className="gp-grid">
+                      {gifts.slice(4, 6).map(renderGiftCard)}
                     </div>
-                    <h3>{g[0]}</h3>
-                    <div className="gift-details">
-                      <span>{g[1]}</span>
-                      <strong>{g[2]}</strong>
-                    </div>
-                    <div className="progress">
-                      <span style={{ width: g[2] }} />
-                    </div>
-                  </article>
+                  </div>
+                  <div className="gp-dock">
+                    <button
+                      type="button"
+                      className="gp-action"
+                      aria-expanded="false"
+                      onClick={() => setShowAllGifts(true)}
+                    >
+                      View all {gifts.length} gifts
+                      <ChevronDown size={16} aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              )}
+              <header className="gx-head">
+                <h2>Redeemed gifts</h2>
+                <p>Tap a gift to see the handover photo</p>
+              </header>
+              <div className="rd-list">
+                {redeemed.map((g) => (
+                  <details className="rd-item" key={g.name}>
+                    <summary>
+                      <img
+                        className="rd-thumb"
+                        src={asset(g.image)}
+                        alt=""
+                        loading="lazy"
+                      />
+                      <span className="rd-text">
+                        <strong>{g.name}</strong>
+                        <time>{g.date}</time>
+                      </span>
+                      <span className="rd-toggle" aria-hidden="true">
+                        <ChevronDown size={18} />
+                      </span>
+                    </summary>
+                    <figure className="rd-photo">
+                      <img
+                        src={asset(g.photo)}
+                        alt={`${g.name} handover`}
+                        loading="lazy"
+                      />
+                      <figcaption>
+                        <Camera size={14} aria-hidden="true" />
+                        {g.occasion}
+                      </figcaption>
+                    </figure>
+                  </details>
                 ))}
               </div>
-              <Panel title="Redeemed Gifts (4)">
-                <div className="redeemed-list">
-                  {redeemed.map((g) => (
-                    <div key={g.name} className="redeemed">
-                      <img src={asset(g.image)} alt="" />
-                      <div>
-                        <strong>{g.name}</strong>
-                        <p>{g.reason}</p>
-                      </div>
-                      <time>{g.date}</time>
-                    </div>
-                  ))}
-                </div>
-              </Panel>
             </>
           )}
-          {tab === "family" && (
+          {group === "personal" && (
             <FieldSection
               section={profileSections.find((s) => s.id === "family")!}
             />
           )}
-          {tab === "events" && (
+          {group === "gifts" && (
             <>
-              <div className="section-intro">
-                <h2>Events attended</h2>
-                <p>Shared moments across the relationship</p>
-              </div>
-              <div className="event-grid">
-                {attended.map((e) => (
-                  <article className="attended-card" key={e.name}>
-                    <img src={asset(e.image)} alt={e.name} loading="lazy" />
-                    <div>
-                      <time>{e.date}</time>
-                      <h3>{e.name}</h3>
-                      <p>
-                        <MapPin size={14} />
-                        {e.location}
-                      </p>
-                      {e.note && <p className="event-note">{e.note}</p>}
+              <header className="gx-head">
+                <h2>Awards &amp; achievements</h2>
+                <p>Recognition he has received on stage</p>
+              </header>
+              <div className="aw-list">
+                {awards.map((a) => (
+                  <article className="aw-card" key={a.name}>
+                    <div className="aw-photo">
+                      <img
+                        src={asset(a.photo)}
+                        alt={`Receiving the ${a.name} award`}
+                        loading="lazy"
+                      />
+                    </div>
+                    <div className="aw-body">
+                      <span className="aw-icon" aria-hidden="true">
+                        <Trophy size={18} />
+                      </span>
+                      <div>
+                        <h3>{a.name}</h3>
+                        <p>
+                          {a.date} · {a.event}
+                        </p>
+                      </div>
                     </div>
                   </article>
                 ))}
               </div>
-              <Panel title="Awards & achievements">
-                <div className="award-row">
-                  <Star />
-                  <div>
-                    <strong>Contractor of the Year</strong>
-                    <span>Jan 2025</span>
-                  </div>
-                </div>
-                <div className="award-row">
-                  <Star />
-                  <div>
-                    <strong>Kamdhenu Dhurandhar</strong>
-                    <span>Mar 2026</span>
-                  </div>
-                </div>
-                <div className="field-images award-images">
-                  <img src={asset(74)} alt="Contractor of the Year award" />
-                  <img src={asset(75)} alt="Kamdhenu Dhurandhar award" />
-                </div>
-              </Panel>
+              <header className="gx-head">
+                <h2>Events attended</h2>
+                <p>{attended.length} events with Kamdhenu</p>
+              </header>
+              <div className="ev-row">
+                {attended.map((e) => (
+                  <article className="ev-card" key={e.name}>
+                    <div className="ev-photo">
+                      <img src={asset(e.image)} alt="" loading="lazy" />
+                      <time className="ev-date">{e.date}</time>
+                    </div>
+                    <div className="ev-body">
+                      <h3>{e.name}</h3>
+                      <p className="ev-place">
+                        <MapPin size={14} aria-hidden="true" />
+                        {e.location}
+                      </p>
+                      {e.note && <p className="ev-note">{e.note}</p>}
+                    </div>
+                  </article>
+                ))}
+              </div>
             </>
           )}
           {![
@@ -1473,10 +3708,11 @@ function ContractorProfile({ id, tab }: { id: string; tab: string }) {
             />
           )}
         </>
-      )}
+      </div>
       {contact && (
         <ContactModal person={person} onClose={() => setContact(false)} />
       )}{" "}
+      {editOpen && <ProfileEditModal person={person} onClose={onEditClose} />}{" "}
       {pdf && (
         <Modal title="Health document" onClose={() => setPdf(false)} wide>
           <div className="modal-body">
@@ -1509,12 +3745,200 @@ function MiniStats({ items }: { items: string[][] }) {
       {items.map(([l, v], i) => (
         <div key={i}>
           <dt>{l}</dt>
-          <dd>{v}</dd>
+          <dd
+            className={
+              /^₹?[\d.,]+\s?[LK%]?(\s?\(\d+m\))?$/.test(v)
+                ? "is-figure"
+                : v === "Steady Growth"
+                  ? "is-serif"
+                  : undefined
+            }
+          >
+            {v}
+          </dd>
         </div>
       ))}
     </dl>
   );
 }
+type SalesPoint = { label: string; value: number; target: number };
+const salesPeriods: { key: string; points: SalesPoint[]; sample: boolean }[] = [
+  {
+    key: "Monthly (Quarter)",
+    sample: false,
+    points: [
+      { label: "Feb", value: 2, target: 5 },
+      { label: "March", value: 3, target: 4 },
+      { label: "April", value: 5, target: 5 },
+      { label: "May", value: 2, target: 2 },
+    ],
+  },
+  {
+    key: "Monthly (Year)",
+    sample: true,
+    points: [
+      { label: "Jun", value: 1, target: 5 },
+      { label: "Jul", value: 2, target: 5 },
+      { label: "Aug", value: 2, target: 5 },
+      { label: "Sep", value: 3, target: 5 },
+      { label: "Oct", value: 3, target: 5 },
+      { label: "Nov", value: 4, target: 5 },
+      { label: "Dec", value: 4, target: 5 },
+      { label: "Jan", value: 3, target: 5 },
+      { label: "Feb", value: 2, target: 5 },
+      { label: "Mar", value: 3, target: 5 },
+      { label: "Apr", value: 5, target: 5 },
+      { label: "May", value: 2, target: 5 },
+    ],
+  },
+  {
+    key: "Monthly (till date)",
+    sample: true,
+    points: [
+      { label: "Dec", value: 4, target: 5 },
+      { label: "Jan", value: 3, target: 5 },
+      { label: "Feb", value: 2, target: 5 },
+      { label: "Mar", value: 3, target: 5 },
+      { label: "Apr", value: 5, target: 5 },
+      { label: "May", value: 2, target: 5 },
+    ],
+  },
+  {
+    key: "Quarterly (till date)",
+    sample: true,
+    points: [
+      { label: "Q1", value: 6, target: 12 },
+      { label: "Q2", value: 9, target: 12 },
+      { label: "Q3", value: 10, target: 12 },
+    ],
+  },
+  {
+    key: "Quarterly (Year)",
+    sample: true,
+    points: [
+      { label: "Q1", value: 6, target: 12 },
+      { label: "Q2", value: 9, target: 12 },
+      { label: "Q3", value: 10, target: 12 },
+      { label: "Q4", value: 12, target: 12 },
+    ],
+  },
+];
+function SalesChart({
+  period,
+}: {
+  period: { key: string; points: SalesPoint[]; sample: boolean };
+}) {
+  const max = Math.max(...period.points.map((p) => p.target));
+  return (
+    <>
+      <div
+        className="sales-bar-chart"
+        role="img"
+        aria-label={`${period.key} sales in lakhs: ${period.points
+          .map((p) => `${p.label} ${p.value} of ${p.target}`)
+          .join(", ")}`}
+      >
+        <div className="sales-bar-axis" aria-hidden="true">
+          <span>{max}L</span>
+          <span>{max / 2}L</span>
+          <span>0</span>
+        </div>
+        <div className="sales-bar-plot">
+          {period.points.map((p, i) => (
+            <div className="sales-bar-col" key={p.label + i}>
+              <span className="sales-bar-value">{p.value}L</span>
+              <div className="sales-bar-track">
+                <span
+                  className="sales-bar-target"
+                  style={{ height: `${(p.target / max) * 100}%` }}
+                />
+                <span
+                  className="sales-bar-fill"
+                  style={{
+                    height: `${(p.value / max) * 100}%`,
+                    animationDelay: `${i * 90}ms`,
+                  }}
+                />
+              </div>
+              <span className="sales-bar-label">{p.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="chart-legend">
+        <span>
+          <i className="legend-fill" />
+          Sales with us
+        </span>
+        <span>
+          <i className="legend-target" />
+          Target
+        </span>
+      </div>
+      {period.sample && (
+        <p className="sales-sample-note">
+          Sample values for this period. The source gives chart data only for
+          Monthly (Quarter).
+        </p>
+      )}
+    </>
+  );
+}
+
+function InvestmentChart() {
+  const stages: [string, number][] = [
+    ["sampling", 0.1],
+    ["1st order", 0.4],
+    ["love stage", 0.7],
+    ["deep love", 1.2],
+  ];
+  const max = 1.2;
+  return (
+    <div
+      className="sales-bar-chart investment-chart"
+      role="img"
+      aria-label={`Relationship investment in lakhs: ${stages
+        .map(([l, v]) => `${l} ${v}`)
+        .join(", ")}`}
+    >
+      <div className="sales-bar-axis" aria-hidden="true">
+        <span>{max}L</span>
+        <span>{max / 2}L</span>
+        <span>0</span>
+      </div>
+      <div className="sales-bar-plot">
+        {stages.map(([label, value], i) => {
+          const deep = label === "deep love";
+          return (
+            <div
+              className={`sales-bar-col${deep ? " is-deep" : ""}`}
+              key={label}
+            >
+              <span className="sales-bar-value">
+                {deep && (
+                  <Heart size={13} fill="currentColor" aria-hidden="true" />
+                )}
+                {value}L
+              </span>
+              <div className="sales-bar-track">
+                <span
+                  className="sales-bar-fill"
+                  style={{
+                    height: `${(value / max) * 100}%`,
+                    background: deep ? undefined : `var(--investment-${i + 1})`,
+                    animationDelay: `${i * 90}ms`,
+                  }}
+                />
+              </div>
+              <span className="sales-bar-label">{label}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function Business() {
   const [period, setPeriod] = useState("Monthly (Quarter)");
   return (
@@ -1524,26 +3948,7 @@ function Business() {
           title="Relationship investment"
           meta={<Tag>CAC expenditure · ₹</Tag>}
         >
-          <div className="investment-bars">
-            {[
-              ["sampling/trial", "0.1L", 8],
-              ["1st order", "0.4L", 33],
-              ["love stage", "0.7L", 58],
-              ["deep love", "1.2L", 100],
-            ].map(([l, v, h], i) => (
-              <div key={String(l)}>
-                <strong>{v}</strong>
-                <span
-                  style={{
-                    height: `${Number(h) + 12}px`,
-                    background:
-                      i === 3 ? "var(--green)" : "var(--green-" + (i + 1) + ")",
-                  }}
-                />
-                <small>{l}</small>
-              </div>
-            ))}
-          </div>
+          <InvestmentChart />
         </Panel>
         <Panel
           title="ROI - CAC : LTV"
@@ -1558,94 +3963,40 @@ function Business() {
           <p className="hint panel-note">Relationship journey · 8 months</p>
         </Panel>
       </div>
-      <Panel title="Sales with us" meta={<Tag green>Steady Growth</Tag>}>
+      <Panel
+        title="Sales with us"
+        className="sales-card"
+        meta={
+          <Tag green>
+            <span className="serif-text-label">Steady Growth</span>
+          </Tag>
+        }
+      >
         <MiniStats
           items={[
             ["Total Sites Worked", "11"],
-            ["Average Quarterly (Last 4)", "₹12L"],
-            ["Average Monthly (Last 6)", "₹4L"],
+            ["Avg. Quarterly (Last 4)", "₹12L"],
+            ["Avg. Monthly (Last 6)", "₹4L"],
             ["Active Type", "Steady Growth"],
           ]}
         />
-        <div className="sales-periods">
-          {[
-            "Monthly (Quarter)",
-            "Monthly (Year)",
-            "Monthly (till date)",
-            "Quarterly (till date)",
-            "Quarterly (Year)",
-          ].map((p) => (
+        <div className="period-chips" role="group" aria-label="Sales period">
+          {salesPeriods.map((p) => (
             <button
-              className={period === p ? "selected" : ""}
-              onClick={() => setPeriod(p)}
-              key={p}
+              type="button"
+              key={p.key}
+              aria-pressed={period === p.key}
+              className={period === p.key ? "selected" : ""}
+              onClick={() => setPeriod(p.key)}
             >
-              {p}
+              {p.key}
             </button>
           ))}
         </div>
-        {period === "Monthly (Quarter)" ? (
-          <>
-            <div
-              className="sales-chart"
-              role="img"
-              aria-label="Sales chart: February 2L of 5L, 40 percent; March 3L of 4L, 75 percent; April 5L, 100 percent; May 2L, 100 percent, 12 days"
-            >
-              <div className="chart-axis">
-                <span>5L</span>
-                <span>3L</span>
-                <span>0</span>
-              </div>
-              {[
-                ["Feb", "2L", "5L", "40%", 40],
-                ["March", "3L", "4L", "75%", 60],
-                ["April", "5L", "5L", "100%", 100],
-                ["May", "2L", "2L", "100%", 40],
-              ].map(([m, v, t, p, h]) => (
-                <div className="sales-column" key={String(m)}>
-                  <div className="bar-space">
-                    <span
-                      className="target-bar"
-                      style={{ height: `${parseInt(String(t)) * 20}%` }}
-                    >
-                      <small>{t}</small>
-                    </span>
-                    <span className="actual-bar" style={{ height: `${h}%` }}>
-                      <strong>{v}</strong>
-                    </span>
-                  </div>
-                  <span>{m}</span>
-                  <small>
-                    {p}
-                    {m === "May" ? " · 12 days" : ""}
-                  </small>
-                </div>
-              ))}
-            </div>
-            <div className="chart-legend">
-              <span>
-                <i />
-                Sales with us
-              </span>
-              <span>
-                <i />
-                Source comparison
-              </span>
-            </div>
-          </>
-        ) : (
-          <div className="unavailable-chart">
-            <ClipboardList size={24} />
-            <h3>{period}</h3>
-            <p>
-              This view is present in the source controls, but its chart data is
-              not included. The supplied monthly chart remains available.
-            </p>
-            <Button secondary onClick={() => setPeriod("Monthly (Quarter)")}>
-              Show available data
-            </Button>
-          </div>
-        )}
+        <SalesChart
+          key={period}
+          period={salesPeriods.find((p) => p.key === period)!}
+        />
       </Panel>
       <FieldSection
         section={profileSections.find((s) => s.id === "quality")!}
@@ -1654,6 +4005,30 @@ function Business() {
   );
 }
 
+type OccasionKind = "birthday" | "anniversary" | "child" | "festival";
+const kindLabel: Record<OccasionKind, string> = {
+  birthday: "Birthday",
+  anniversary: "Anniversary",
+  child: "Child’s birthday",
+  festival: "Festival",
+};
+const kindIcon: Record<OccasionKind, LucideIcon> = {
+  birthday: Cake,
+  anniversary: Heart,
+  child: Gift,
+  festival: Sparkles,
+};
+function eventKind(e: (typeof events)[number]): OccasionKind {
+  if (e.type === "Anniversary") return "anniversary";
+  return e.icon === "gift" ? "child" : "birthday";
+}
+function dayKinds(d: { day: number; month: number; inMonth: boolean }) {
+  if (!d.inMonth || d.day !== 2) return [] as OccasionKind[];
+  if (d.month === 5)
+    return ["anniversary", "birthday", "child"] as OccasionKind[];
+  if (d.month === 10) return ["festival"] as OccasionKind[];
+  return [] as OccasionKind[];
+}
 function Calendar({
   month,
   setMonth,
@@ -1671,63 +4046,68 @@ function Calendar({
     setMonth({ year: d.getFullYear(), month: d.getMonth() });
   };
   return (
-    <div className="calendar">
-      <div className="calendar-title">
-        <strong>
+    <div className="rm-cal">
+      <div className="rm-cal-head">
+        <h3 aria-live="polite">
           {new Date(month.year, month.month).toLocaleDateString("en-IN", {
             month: "long",
             year: "numeric",
           })}
-        </strong>
+        </h3>
         <span>
           <IconButton
             icon={ChevronLeft}
             label="Previous month"
+            className="rm-cal-nav"
             onClick={() => step(-1)}
           />
           <IconButton
             icon={ChevronRight}
             label="Next month"
+            className="rm-cal-nav"
             onClick={() => step(1)}
           />
         </span>
       </div>
-      <div className="calendar-grid">
+      <div className="rm-cal-grid">
         {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
-          <span className="weekday" key={d}>
+          <span className="rm-weekday" key={d}>
             {d}
           </span>
         ))}
-        {days.map((d, i) => (
-          <button
-            key={i}
-            aria-label={`${d.day} ${new Date(d.year, d.month).toLocaleDateString("en-IN", { month: "long", year: "numeric" })}`}
-            aria-pressed={d.inMonth && selected === d.day}
-            className={`${!d.inMonth ? "outside" : ""} ${selected === d.day && d.inMonth ? "selected" : ""}`}
-            onClick={() => {
-              setMonth({ year: d.year, month: d.month });
-              setSelected(d.day);
-            }}
-          >
-            {d.day}
-            {d.inMonth && d.day === 2 && [5, 10].includes(d.month) && <i />}
-          </button>
+        {days.map((d, i) => {
+          const kinds = dayKinds(d);
+          const isSelected = d.inMonth && selected === d.day;
+          return (
+            <button
+              key={i}
+              type="button"
+              aria-label={`${d.day} ${new Date(d.year, d.month).toLocaleDateString("en-IN", { month: "long", year: "numeric" })}${kinds.length ? `, ${kinds.length} ${kinds.length === 1 ? "occasion" : "occasions"}` : ""}`}
+              aria-pressed={isSelected}
+              className={`rm-day${d.inMonth ? "" : " outside"}${isSelected ? " selected" : ""}`}
+              onClick={() => {
+                setMonth({ year: d.year, month: d.month });
+                setSelected(d.day);
+              }}
+            >
+              <span className="rm-day-num">{d.day}</span>
+              <span className="rm-dots" aria-hidden="true">
+                {kinds.map((k) => (
+                  <i key={k} className={`kind-${k}`} />
+                ))}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <ul className="rm-legend" aria-label="Occasion colours">
+        {(Object.keys(kindLabel) as OccasionKind[]).map((k) => (
+          <li key={k}>
+            <i className={`rm-dot kind-${k}`} />
+            {kindLabel[k]}
+          </li>
         ))}
-      </div>
-      <div className="calendar-legend">
-        <span>
-          <i className="birthday-dot" />
-          Birthday
-        </span>
-        <span>
-          <i className="anniversary-dot" />
-          Anniversary
-        </span>
-        <span>
-          <i className="child-dot" />
-          Child’s Birthday
-        </span>
-      </div>
+      </ul>
     </div>
   );
 }
@@ -1745,40 +4125,59 @@ function Reminders({ initialTab }: { initialTab: string }) {
     month.year === 2026 &&
     month.month === (festival ? 10 : 5) &&
     selected === 2;
+  const counts = events.reduce(
+    (acc, e) => {
+      const k = eventKind(e);
+      acc[k] = (acc[k] || 0) + 1;
+      return acc;
+    },
+    {} as Partial<Record<OccasionKind, number>>,
+  );
   return (
     <>
       <PageTitle
-        eyebrow="A reason to reconnect"
         title="Reminders"
         description="Be there for the moments that matter."
       />
-      <div className="reminder-tabs">
-        <div className="segmented">
+      <div className="rm-bar">
+        <div
+          className="rm-toggle"
+          role="group"
+          aria-label="Reminder type"
+          data-active={festival ? "festivals" : "birthdays"}
+        >
+          <span className="rm-toggle-thumb" aria-hidden="true" />
           <button
-            className={!festival ? "selected" : ""}
+            type="button"
+            aria-pressed={!festival}
             onClick={() => go("/reminders?tab=birthdays")}
           >
-            Birthdays & anniversaries
+            <span className="rm-long">Birthdays & anniversaries</span>
+            <span className="rm-short" aria-hidden="true">
+              Birthdays
+            </span>
           </button>
           <button
-            className={festival ? "selected" : ""}
+            type="button"
+            aria-pressed={festival}
             onClick={() => go("/reminders?tab=festivals")}
           >
             Festivals
           </button>
         </div>
-        <Button
-          secondary
-          icon={CalendarDays}
-          className="calendar-toggle"
+        <button
+          type="button"
+          className="rm-calendar-btn"
+          aria-expanded={showCalendar}
           onClick={() => setShowCalendar(!showCalendar)}
         >
-          Calendar
-        </Button>
+          <CalendarDays size={18} aria-hidden="true" />
+          <span>Calendar</span>
+        </button>
       </div>
-      <div className="reminders-layout">
-        <section>
-          <div className="section-heading">
+      <div className="rm-layout">
+        <section className="rm-main">
+          <div className="rm-heading">
             <div>
               <h2>
                 {new Date(month.year, month.month, selected).toLocaleDateString(
@@ -1790,21 +4189,28 @@ function Reminders({ initialTab }: { initialTab: string }) {
                 {hasEvents
                   ? festival
                     ? "Festival reminder"
-                    : "Today · 04 events"
+                    : "Today · 4 occasions"
                   : "No occasions recorded for this day"}
               </p>
             </div>
-            <Tag>{festival ? "Festivals" : "Birthdays"}</Tag>
           </div>
+          {hasEvents && !festival && (
+            <ul className="rm-summary" aria-label="Occasions today">
+              {(Object.keys(counts) as OccasionKind[]).map((k) => (
+                <li key={k}>
+                  {counts[k]} {kindLabel[k]}
+                  {(counts[k] ?? 0) > 1 ? "s" : ""}
+                </li>
+              ))}
+            </ul>
+          )}
           {hasEvents ? (
             festival ? (
-              <div className="festival-reminder">
-                <div className="festival-art">
-                  <img src={asset(77)} alt="Diwali festival greeting" />
-                </div>
+              <article className="rm-festival">
+                <img src={asset(77)} alt="Diwali festival greeting" />
                 <div>
-                  <Tag green>Festival</Tag>
-                  <h2>Diwali</h2>
+                  <span className="rm-chip">Festival</span>
+                  <h3>Diwali</h3>
                   <p>Biggest Hindu Festival · 2 Nov</p>
                   <Button
                     icon={MessageCircle}
@@ -1814,62 +4220,78 @@ function Reminders({ initialTab }: { initialTab: string }) {
                   </Button>
                   <span className="sr-only">Send Bulk Message</span>
                 </div>
-              </div>
+              </article>
             ) : (
-              <div className="reminder-list">
-                {events.map((e, i) => (
-                  <article className="reminder-card" key={e.name}>
-                    <span
-                      className={`event-type-icon ${i === 0 ? "rose" : ""}`}
+              <div className="rm-list">
+                {events.map((e, i) => {
+                  const kind = eventKind(e);
+                  const KindIcon = kindIcon[kind];
+                  return (
+                    <article
+                      className="rm-card"
+                      data-occasion={kind}
+                      key={e.name}
                     >
-                      {i === 0 ? (
-                        <Heart size={22} />
-                      ) : i === 3 ? (
-                        <Gift size={22} />
-                      ) : (
-                        <Cake size={22} />
-                      )}
-                    </span>
-                    <div className="reminder-person">
-                      <h3>{titleCase(e.name)}</h3>
-                      <p>
-                        {e.type} · {e.date}
-                      </p>
-                      <span>
-                        {i === 0
-                          ? "A shared milestone"
-                          : i === 3
-                            ? "A little birthday thought"
-                            : "A good day to reach out"}
-                      </span>
-                    </div>
-                    <Button
-                      secondary
-                      icon={MessageCircle}
-                      onClick={() => {
-                        setBirthdayName(e.name);
-                        setDraft((d) => ({
-                          ...initialDraft,
-                          personal: d.personal,
-                          text:
-                            e.name === "RAJIV BHAIYA"
-                              ? birthdayText
-                              : e.name.includes("&")
-                                ? `Namaste ${titleCase(e.name)},\nWishing you both a very happy anniversary. May the year ahead bring good health and many shared achievements.`
-                                : birthdayText.replace(
-                                    "Rajiv",
-                                    titleCase(e.name)
-                                      .split(" ")[0]
-                                      .replace(/[“”]/g, ""),
-                                  ),
-                        }));
-                        go("/compose?kind=birthday");
-                      }}
-                    >
-                      Send message
-                    </Button>
-                  </article>
-                ))}
+                      <div className="rm-lead">
+                        {e.image !== undefined ? (
+                          <img
+                            className="rm-photo"
+                            src={asset(e.image)}
+                            alt=""
+                            loading="lazy"
+                          />
+                        ) : (
+                          <span className="rm-tile" aria-hidden="true">
+                            <KindIcon size={24} />
+                          </span>
+                        )}
+                        {e.image !== undefined && (
+                          <span className="rm-badge" aria-hidden="true">
+                            <KindIcon size={12} />
+                          </span>
+                        )}
+                      </div>
+                      <div className="rm-body">
+                        <h3>{titleCase(e.name)}</h3>
+                        <p className="rm-meta">
+                          <span className="rm-chip">
+                            {e.type === "Birthday" && kind === "child"
+                              ? kindLabel.child
+                              : e.type}
+                          </span>
+                          <span>{e.date}</span>
+                        </p>
+                        <p className="rm-note">
+                          {i === 0
+                            ? "A shared milestone"
+                            : i === 3
+                              ? "A little birthday thought"
+                              : "A good day to reach out"}
+                        </p>
+                      </div>
+                      <Button
+                        secondary
+                        icon={WhatsAppIcon}
+                        className="rm-send"
+                        onClick={() => {
+                          setBirthdayName(e.name);
+                          setDraft((d) => ({
+                            ...initialDraft,
+                            personal: d.personal,
+                            text: composeMessage(
+                              "birthday",
+                              initialDraft,
+                              e.name,
+                            ),
+                          }));
+                          go("/compose?kind=birthday");
+                        }}
+                      >
+                        Send message
+                      </Button>
+                    </article>
+                  );
+                })}
               </div>
             )
           ) : (
@@ -1891,22 +4313,22 @@ function Reminders({ initialTab }: { initialTab: string }) {
               </Empty>
             </Panel>
           )}
-          <div className="reminder-footnote">
-            <Heart size={16} />
+          <p className="rm-footnote">
+            <Heart size={16} aria-hidden="true" />
             Small moments make lasting relationships
-          </div>
+          </p>
         </section>
-        <aside className={showCalendar ? "show-calendar" : ""}>
-          <Panel>
+        <aside className={`rm-aside${showCalendar ? " show-calendar" : ""}`}>
+          <div className="rm-panel">
             <Calendar
               month={month}
               setMonth={setMonth}
               selected={selected}
               setSelected={setSelected}
             />
-          </Panel>
-          <div className="quiet-note">
-            <Clock size={20} />
+          </div>
+          <div className="rm-aside-note">
+            <Clock size={20} aria-hidden="true" />
             <h3>One place for every occasion</h3>
             <p>
               Birthdays, anniversaries, children’s birthdays, and festivals stay
@@ -1919,17 +4341,31 @@ function Reminders({ initialTab }: { initialTab: string }) {
   );
 }
 
+const flowSteps = ["Compose", "Recipients", "Review"];
 function Steps({ active }: { active: number }) {
   return (
-    <div className="message-steps" aria-label="Message progress">
-      {["Compose", "Recipients", "Review"].map((s, i) => (
-        <span key={s} className={i <= active ? "active" : ""}>
-          <i>{i < active ? <Check size={13} /> : i + 1}</i>
-          {s}
-          {i < 2 && <ChevronRight size={16} />}
-        </span>
+    <ol
+      className="flow-progress"
+      aria-label={`Step ${active + 1} of ${flowSteps.length}: ${flowSteps[active]}`}
+    >
+      {flowSteps.map((step, i) => (
+        <li
+          key={step}
+          className={
+            i < active ? "is-done" : i === active ? "is-current" : undefined
+          }
+          aria-current={i === active ? "step" : undefined}
+        >
+          <span className="flow-track">
+            <span className="flow-fill" />
+          </span>
+          <span className="flow-label">
+            {i < active && <Check size={12} aria-hidden="true" />}
+            {step}
+          </span>
+        </li>
       ))}
-    </div>
+    </ol>
   );
 }
 function Choice({
@@ -1944,25 +4380,84 @@ function Choice({
   onChange: (v: string) => void;
 }) {
   return (
-    <fieldset className="choice">
+    <fieldset className="opt-row">
       <legend>{label}</legend>
-      <div>
+      <div className="opt-pills">
         {options.map((o) => (
           <button
             key={o}
             type="button"
             aria-pressed={value === o}
-            className={value === o ? "selected" : ""}
+            className={value === o ? "is-selected" : undefined}
             onClick={() => onChange(o)}
           >
             {o}
-            {value === o && <Check size={13} />}
           </button>
         ))}
       </div>
     </fieldset>
   );
 }
+type TemplateDesign = {
+  src: string;
+  label: string;
+  theme: "dark" | "light";
+  place: "top" | "bottom";
+};
+const templateDesigns: Record<MessageDraft["kind"], TemplateDesign[]> = {
+  birthday: [
+    {
+      src: "/assets/templates/birthday-candles.jpg",
+      label: "Candles",
+      theme: "dark",
+      place: "bottom",
+    },
+    {
+      src: "/assets/templates/birthday-marigold.jpg",
+      label: "Marigold",
+      theme: "dark",
+      place: "bottom",
+    },
+    {
+      src: "/assets/templates/birthday-balloons.jpg",
+      label: "Balloons",
+      theme: "dark",
+      place: "top",
+    },
+    {
+      src: "/assets/templates/birthday-sparkler.jpg",
+      label: "Sparkler",
+      theme: "light",
+      place: "top",
+    },
+  ],
+  festival: [
+    {
+      src: "/assets/templates/diwali-diya.jpg",
+      label: "Diya",
+      theme: "dark",
+      place: "bottom",
+    },
+    {
+      src: "/assets/templates/diwali-rangoli.jpg",
+      label: "Rangoli",
+      theme: "dark",
+      place: "bottom",
+    },
+    {
+      src: "/assets/templates/diwali-bokeh.jpg",
+      label: "Glow",
+      theme: "dark",
+      place: "bottom",
+    },
+    {
+      src: "/assets/templates/diwali-brass.jpg",
+      label: "Brass",
+      theme: "dark",
+      place: "bottom",
+    },
+  ],
+};
 function TemplateImage({
   kind,
   index,
@@ -1972,46 +4467,35 @@ function TemplateImage({
   index: number;
   name: string;
 }) {
-  const templateIndex =
-    kind === "festival" ? [84, 85, 86, 87][index] : [78, 81, 82, 83][index];
-  const photo = recipients.find((p) => p.name === name)?.image;
-  if (kind === "birthday" && index === 0)
-    return (
-      <div className="birthday-art">
-        <span>KAMDHENU</span>
-        <small>AdhesivE · WISHES YOU</small>
-        <p>
+  const designs = templateDesigns[kind];
+  const design = designs[index] ?? designs[0];
+  const birthday = kind === "birthday";
+  const couple = birthday && name.includes("&");
+  const photo = birthday
+    ? recipients.find((p) => p.name === name)?.image
+    : undefined;
+  const occasion = birthday ? (couple ? "Anniversary" : "Birthday") : "Diwali";
+  return (
+    <div
+      className={`tpl tpl-${design.theme} tpl-${design.place}`}
+      role="img"
+      aria-label={`${design.label} ${occasion.toLowerCase()} card`}
+    >
+      <img className="tpl-photo" src={design.src} alt="" loading="lazy" />
+      <span className="tpl-shade" aria-hidden="true" />
+      <div className="tpl-copy" aria-hidden="true">
+        <span className="tpl-eyebrow">Kamdhenu wishes you</span>
+        <strong className="tpl-title">
           Happy
           <br />
-          {name.includes("&") ? "anniversary" : "birthday"}
-        </p>
-        {photo !== undefined ? (
-          <img src={asset(photo)} alt="" />
-        ) : (
-          <span className="art-initials">
-            {name
-              .replace(/[“”]/g, "")
-              .split(/\s|&/)
-              .filter(Boolean)
-              .slice(0, 2)
-              .map((s) => s[0])
-              .join("")}
-          </span>
-        )}
-        <strong>{titleCase(name)}</strong>
-        <small>
-          A year of good health
-          <br />
-          and shared achievements
-        </small>
+          {occasion}
+        </strong>
+        <span className="tpl-name">
+          {photo !== undefined && <img src={asset(photo)} alt="" />}
+          {birthday ? titleCase(name) : "Light, joy & prosperity"}
+        </span>
       </div>
-    );
-  return (
-    <img
-      className="template-art"
-      src={asset(templateIndex)}
-      alt={`${kind === "birthday" ? "Birthday" : "Diwali"} template ${index + 1}`}
-    />
+    </div>
   );
 }
 function MessagePreview({
@@ -2023,24 +4507,82 @@ function MessagePreview({
   name: string;
   compact?: boolean;
 }) {
+  const text = draft.text.split(NAME_TOKEN).join("Rajesh");
   return (
-    <div className={`message-preview ${compact ? "compact-preview" : ""}`}>
-      <div className="preview-label">
-        <MessageCircle size={16} />
-        WhatsApp preview<span>Preview only</span>
+    <div className={`wa-preview ${compact ? "is-compact" : ""}`}>
+      <div className="wa-head">
+        <WhatsAppIcon size={14} />
+        WhatsApp preview
       </div>
-      <div className="chat-paper">
-        <div className="chat-bubble">
-          <TemplateImage kind={draft.kind} index={draft.template} name={name} />
-          <p>{draft.text}</p>
-          <small>
-            10:42 AM <CheckCheck size={14} />
-          </small>
-        </div>
+      <div className="wa-bubble">
+        <TemplateImage kind={draft.kind} index={draft.template} name={name} />
+        <p>{text}</p>
+        <small>
+          10:42 AM <CheckCheck size={14} />
+        </small>
       </div>
     </div>
   );
 }
+type MessageOption = "language" | "tone" | "length" | "type";
+
+function MessageOptions({
+  content,
+  kind,
+  name,
+  onTemplate,
+  onChoice,
+}: {
+  content: MessageContent;
+  kind: MessageDraft["kind"];
+  name: string;
+  onTemplate: (template: number) => void;
+  onChoice: (field: MessageOption, value: string) => void;
+}) {
+  const value = normalizeOptions(content);
+  const choice = (field: MessageOption, label: string, options: string[]) => (
+    <Choice
+      label={label}
+      options={options}
+      value={value[field]}
+      onChange={(next) => onChoice(field, next)}
+    />
+  );
+  return (
+    <>
+      <div className="cm-block">
+        <p className="cm-block-title">Card design</p>
+        <div className="tpl-picker" role="radiogroup" aria-label="Card design">
+          {templateDesigns[kind].map((design, i) => {
+            const selected = content.template === i;
+            return (
+              <button
+                key={design.src}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                className={`tpl-option ${selected ? "is-selected" : ""}`}
+                onClick={() => onTemplate(i)}
+              >
+                <span className="tpl-frame">
+                  <TemplateImage kind={kind} index={i} name={name} />
+                </span>
+                <span className="tpl-label">{design.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <div className="cm-block opt-grid">
+        {choice("language", "Language", LANGUAGES)}
+        {choice("tone", "Tone", TONES)}
+        {choice("length", "Length", LENGTHS)}
+        {choice("type", "Greeting", GREETINGS)}
+      </div>
+    </>
+  );
+}
+
 function Composer({
   kind,
   source = false,
@@ -2052,188 +4594,145 @@ function Composer({
     useWorkspace();
   const birthday = kind === "birthday";
   const anniversary = birthday && birthdayName.includes("&");
+  const nameFor = birthday ? birthdayName : "";
+  const fresh = (): MessageDraft => {
+    const base = {
+      ...initialDraft,
+      kind,
+      type: birthday ? "With name" : "Without name",
+    };
+    return { ...base, text: composeMessage(kind, base, nameFor) };
+  };
   const [previousText, setPreviousText] = useState("");
-  const [showOriginal, setShowOriginal] = useState(false);
   useEffect(() => {
     if (source) {
       writeStored("draft-before-source", draft);
       setBirthdayName("RAJIV BHAIYA");
-      setDraft({
-        ...initialDraft,
-        kind,
-        text: birthday ? birthdayText : festivalText,
-      });
+      setDraft({ ...fresh(), text: birthday ? birthdayText : festivalText });
       return;
     }
     if (draft.kind !== kind)
       setDraft(
         readStored<MessageDraft>("draft:" + kind, {
-          ...initialDraft,
-          kind,
-          text: birthday ? birthdayText : festivalText,
+          ...fresh(),
           personal: draft.personal,
         }),
       );
   }, [kind, source]);
-  const current =
-    draft.kind === kind
-      ? draft
-      : { ...draft, kind, text: birthday ? birthdayText : festivalText };
+  // Drafts saved before the option labels changed get rebuilt once.
+  useEffect(() => {
+    if (draft.kind !== kind) return;
+    const normal = normalizeOptions(draft);
+    if (
+      normal.language !== draft.language ||
+      normal.tone !== draft.tone ||
+      normal.length !== draft.length ||
+      normal.type !== draft.type
+    )
+      setDraft((d) => ({
+        ...d,
+        ...normalizeOptions(d),
+        text: composeMessage(kind, normalizeOptions(d), nameFor),
+      }));
+  }, [draft.kind, draft.language, draft.tone, draft.length, draft.type]);
+  const current = draft.kind === kind ? draft : fresh();
   const update = (patch: Partial<MessageDraft>) =>
     setDraft((d) => ({ ...d, ...patch }));
-  const setChoice = (
-    field: "tone" | "length" | "language" | "type",
-    value: string,
-  ) => {
+  const setChoice = (field: MessageOption, value: string) => {
+    if (normalizeOptions(current)[field] === value) return;
     setPreviousText(current.text);
-    const text =
-      value === current[field]
-        ? current.text
-        : variantMessage(kind, { ...current, [field]: value }, birthdayName);
-    update({ [field]: value, text });
+    const next = { ...normalizeOptions(current), [field]: value };
+    update({ [field]: value, text: composeMessage(kind, next, nameFor) });
   };
+  const person = recipients.find((r) => r.name === birthdayName);
   return (
-    <>
-      <button
-        className="back-link"
-        onClick={() =>
-          go(`/reminders?tab=${birthday ? "birthdays" : "festivals"}`)
-        }
-      >
-        <ArrowLeft size={16} />
-        Reminders
-      </button>
-      <PageTitle
-        title={
-          birthday
+    <div className="cm">
+      <header className="cm-head">
+        <h1>
+          {birthday
             ? anniversary
-              ? "A shared milestone, remembered"
-              : "A birthday worth remembering"
-            : "A thoughtful festival greeting"
-        }
-        description={
-          birthday
-            ? `Create a personal message for ${titleCase(birthdayName)}`
-            : "Create your Diwali message, then choose who receives it."
-        }
-      />
-      <Steps active={0} />
-      <div className="composer-layout">
-        <div className="composer-settings">
-          <Panel title={birthday ? "Recipient" : "Festival"}>
-            <div className="composer-recipient">
-              <span className="event-type-icon">
-                {birthday ? <Cake size={22} /> : <Gift size={22} />}
-              </span>
-              <div>
-                <strong>{birthday ? titleCase(birthdayName) : "Diwali"}</strong>
-                <span>
-                  {birthday
-                    ? `${anniversary ? "Anniversary" : "Birthday"} · 2 Jun`
-                    : "Biggest Hindu Festival · 2 Nov"}
-                </span>
+              ? "Anniversary message"
+              : "Birthday message"
+            : "Diwali message"}
+        </h1>
+        <p className="cm-for">
+          {birthday ? (
+            <Avatar index={person?.image} name={birthdayName} size="small" />
+          ) : (
+            <span className="cm-for-icon" aria-hidden="true">
+              <Users size={15} />
+            </span>
+          )}
+          <span>
+            <strong>{birthday ? titleCase(birthdayName) : "Diwali"}</strong>
+            {birthday
+              ? ` · ${anniversary ? "Anniversary" : "Birthday"}, 2 Jun`
+              : " · 2 Nov · Bulk message"}
+          </span>
+        </p>
+      </header>
+      {!birthday && <Steps active={0} />}
+      <div className="cm-layout">
+        <div className="cm-main">
+          <section className="cm-card">
+            <MessageOptions
+              content={current}
+              kind={kind}
+              name={birthdayName}
+              onTemplate={(template) => update({ template })}
+              onChoice={setChoice}
+            />
+            <div className="cm-block">
+              <div className="cm-text-head">
+                <label htmlFor="message-text" className="cm-block-title">
+                  Message
+                </label>
+                <span>{current.text.length} characters</span>
               </div>
-              <Tag green>{birthday ? "One-to-one" : "Bulk message"}</Tag>
-            </div>
-          </Panel>
-          <Panel title="Make it feel like you">
-            <Choice
-              label="Choose template"
-              options={["1", "2", "3", "4"]}
-              value={String(current.template + 1)}
-              onChange={(v) => update({ template: Number(v) - 1 })}
-            />
-            <div className="template-choices">
-              {[0, 1, 2, 3].map((i) => (
-                <button
-                  key={i}
-                  className={current.template === i ? "selected" : ""}
-                  aria-label={`Select template ${i + 1}`}
-                  aria-pressed={current.template === i}
-                  onClick={() => update({ template: i })}
-                >
-                  <TemplateImage kind={kind} index={i} name={birthdayName} />
-                  <span>
-                    Template {i + 1}
-                    {current.template === i && <CheckCircle2 size={15} />}
-                  </span>
-                </button>
-              ))}
-            </div>
-            <Choice
-              label="Select language"
-              options={["English", "हिंदी", "Hinglish", "मराठी", "मराठी · 2"]}
-              value={current.language}
-              onChange={(v) => setChoice("language", v)}
-            />
-            <div className="choice-pair">
-              <Choice
-                label="Choose tone"
-                options={["Formal", "Friendly", "Quirky"]}
-                value={current.tone}
-                onChange={(v) => setChoice("tone", v)}
+              <textarea
+                id="message-text"
+                className="cm-textarea"
+                rows={9}
+                value={current.text}
+                onChange={(e) => update({ text: e.target.value })}
               />
-              <Choice
-                label="Size"
-                options={["Short", "Mid", "Long"]}
-                value={current.length}
-                onChange={(v) => setChoice("length", v)}
-              />
-            </div>
-            <Choice
-              label="Message type"
-              options={[
-                "General",
-                "Personalised - 1",
-                "Personalised - 2",
-                "Personalised - 2 · alternate",
-              ]}
-              value={current.type}
-              onChange={(v) => setChoice("type", v)}
-            />
-            <label className="message-label" htmlFor="message-text">
-              Message text<span>{current.text.length} characters</span>
-            </label>
-            <textarea
-              id="message-text"
-              rows={8}
-              value={current.text}
-              onChange={(e) => update({ text: e.target.value })}
-            />
-            <div className="message-edit-note">
-              <span>
-                <ShieldCheck size={14} />
-                Review and edit before sending
-              </span>
-              <div className="draft-text-actions">
-                {previousText && (
+              <div className="cm-text-foot">
+                <span>
+                  {current.text.includes(NAME_TOKEN)
+                    ? `${NAME_TOKEN} becomes each contractor’s first name`
+                    : "Edit freely before sending"}
+                </span>
+                <div>
+                  {previousText && (
+                    <button
+                      type="button"
+                      className="text-button"
+                      onClick={() => {
+                        update({ text: previousText });
+                        setPreviousText("");
+                      }}
+                    >
+                      Undo
+                    </button>
+                  )}
                   <button
+                    type="button"
                     className="text-button"
                     onClick={() => {
-                      update({ text: previousText });
-                      setPreviousText("");
+                      setPreviousText(current.text);
+                      update({ text: composeMessage(kind, current, nameFor) });
                     }}
                   >
-                    Undo
+                    Reset
                   </button>
-                )}
-                <button
-                  className="text-button"
-                  onClick={() => {
-                    setPreviousText(current.text);
-                    update({ text: birthday ? birthdayText : festivalText });
-                  }}
-                >
-                  Reset text
-                </button>
+                </div>
               </div>
             </div>
-          </Panel>
-          <div className="composer-action">
-            <span>Messages are simulated in this prototype</span>
+          </section>
+          <div className="cm-action">
             <Button
               disabled={!current.text.trim()}
-              icon={birthday ? Eye : ArrowRight}
+              icon={ArrowRight}
               onClick={() => {
                 if (birthday) {
                   setDelivery(null);
@@ -2245,91 +4744,20 @@ function Composer({
             </Button>
           </div>
         </div>
-        <aside className="preview-column">
-          <div className="preview-column-title">
-            <h2>Preview message</h2>
-            <button
-              className="text-button"
-              onClick={() => setShowOriginal(true)}
-            >
-              Original artwork
-              <ArrowUpRight size={14} />
-            </button>
-          </div>
+        <aside className="cm-preview">
+          <p className="cm-block-title">Preview</p>
           <MessagePreview draft={current} name={birthdayName} />
-          <p className="preview-hint">
-            Your message, exactly as it will be reviewed
-          </p>
         </aside>
       </div>
-      {showOriginal && (
-        <Modal
-          title="Original template artwork"
-          onClose={() => setShowOriginal(false)}
-        >
-          <div className="modal-body">
-            <img
-              className="original-template"
-              src={asset(birthday ? 78 : [84, 85, 86, 87][current.template])}
-              alt="Original supplied template"
-            />
-            <p className="hint">
-              Original artwork is preserved. The birthday preview uses the
-              selected recipient’s name and photo.
-            </p>
-          </div>
-        </Modal>
-      )}
-    </>
+    </div>
   );
 }
 function variantMessage(
   kind: "birthday" | "festival",
-  d: MessageDraft,
+  d: MessageContent,
   name: string,
 ) {
-  const shortName = titleCase(name).split(" ")[0];
-  const birthday = kind === "birthday";
-  if (name.includes("&") && birthday)
-    return `Namaste ${titleCase(name)},\nWishing you both a very happy anniversary. May the year ahead bring good health and many shared achievements.`;
-  if (d.language === "हिंदी")
-    return birthday
-      ? `नमस्ते ${shortName} जी,\nआपको जन्मदिन की हार्दिक शुभकामनाएँ। आने वाला साल आपके लिए अच्छा स्वास्थ्य और नई उपलब्धियाँ लेकर आए। हमारा पारिवारिक रिश्ता यूँ ही बढ़ता रहे।`
-      : "नमस्ते, आपको और आपके परिवार को दीपावली की हार्दिक शुभकामनाएँ। यह त्योहार आपके घर में समृद्धि लाए। आगे भी साथ मिलकर अच्छा काम करने की आशा है।";
-  if (d.language.startsWith("मराठी"))
-    return birthday
-      ? `नमस्कार ${shortName} जी,\nवाढदिवसाच्या हार्दिक शुभेच्छा। येणारे वर्ष उत्तम आरोग्य आणि नवीन यश घेऊन येवो। आपले नाते असेच बहरत राहो।`
-      : "नमस्कार, तुम्हाला आणि तुमच्या कुटुंबाला दिवाळीच्या हार्दिक शुभेच्छा। हा सण तुमच्या घरी समृद्धी घेऊन येवो। पुढेही एकत्र चांगले काम करण्याची आशा आहे।";
-  if (d.language === "Hinglish")
-    return birthday
-      ? `Namaste ${shortName} ji,\nJanamdin ki bahut shubhkamnayein! Aapka aane wala saal sehat aur nayi kamyabiyon se bhara ho. Hamara rishta yun hi badhta rahe.`
-      : "Namaste, aapko aur aapke parivaar ko Diwali ki shubhkamnayein! Yeh tyohaar aapke ghar mein khushhaali laaye. Aage bhi saath milkar accha kaam karte rahein.";
-  if (d.length === "Short")
-    return birthday
-      ? `Namaste ${shortName} ji, wishing you a very happy birthday and a healthy year ahead!`
-      : "Namaste, wishing you and your family a very Happy Diwali! May your home be filled with prosperity.";
-  let text = birthday
-    ? birthdayText.replace("Rajiv", shortName)
-    : d.type === "General"
-      ? festivalText
-      : festivalPreviewText;
-  if (d.type === "Personalised - 2 · alternate")
-    text = text.replace("Namaste Rajesh ji,", "Namaste,");
-  if (d.tone === "Friendly")
-    text = text
-      .replace("Namaste", `Hello`)
-      .replace("Wishing you", "Sending you warm wishes for");
-  if (d.tone === "Quirky")
-    text = text
-      .replace("Namaste", `A little celebration for you,`)
-      .replace(
-        "Looking forward to more great work together.",
-        "Here’s to brighter days and more great work together.",
-      );
-  if (d.length === "Long")
-    text +=
-      "\nThank you for being part of our journey. We look forward to sharing many more milestones together.";
-  return text;
+  return composeMessage(kind, d, name);
 }
 
 function Recipients({ preset }: { preset: string }) {
@@ -2351,7 +4779,15 @@ function Recipients({ preset }: { preset: string }) {
     preset === "personalised" ? "israel" : null,
   );
   const [review, setReview] = useState(birthday);
-  const [personal, setPersonal] = useState(personalText);
+  const [personal, setPersonal] = useState<MessageContent>(() => ({
+    ...recipientMessage(draft, "israel"),
+    text: draft.personal.israel
+      ? recipientMessage(draft, "israel").text
+      : personalText,
+  }));
+  const [previousPersonalText, setPreviousPersonalText] = useState<
+    string | null
+  >(null);
   useEffect(() => {
     if (preset === "all")
       setSelected(
@@ -2370,6 +4806,9 @@ function Recipients({ preset }: { preset: string }) {
       `${r.name} ${r.place}`.toLowerCase().includes(query.toLowerCase()),
   );
   const selectedPeople = recipients.filter((r) => selected.includes(r.id));
+  const customizedPeople = birthday
+    ? []
+    : selectedPeople.filter((p) => draft.personal[p.id]);
   const editingPerson = recipients.find((r) => r.id === editing);
   const allFiltered =
     filtered.length > 0 && filtered.every((r) => selected.includes(r.id));
@@ -2385,7 +4824,16 @@ function Recipients({ preset }: { preset: string }) {
           : selected,
         draft.text,
       );
-      setDelivery(delivery);
+      setDelivery({
+        ...delivery,
+        template: draft.template,
+        customMessages: Object.fromEntries(
+          customizedPeople.map((person) => [
+            person.id,
+            recipientMessage(draft, person.id),
+          ]),
+        ),
+      });
       go(`/success?kind=${birthday ? "birthday" : "festival"}`);
     } catch (e) {
       toast((e as Error).message);
@@ -2406,11 +4854,11 @@ function Recipients({ preset }: { preset: string }) {
         title={review ? "One last look" : "Who would you like to reach?"}
         description={
           review
-            ? "Check the message and recipients before completing the demo."
+            ? "Check the message and recipients before you confirm."
             : "Choose recipients and add a personal touch where it matters."
         }
       />
-      <Steps active={review ? 2 : 1} />
+      {!birthday && <Steps active={review ? 2 : 1} />}
       {review ? (
         <div className="review-message-layout">
           <Panel
@@ -2420,10 +4868,12 @@ function Recipients({ preset }: { preset: string }) {
             meta={
               !birthday && (
                 <button
-                  className="text-button"
+                  className="icon-button edit-selection-button"
                   onClick={() => setReview(false)}
+                  aria-label="Edit selection"
+                  title="Edit selection"
                 >
-                  Edit selection
+                  <PenLine size={16} />
                 </button>
               )
             }
@@ -2457,40 +4907,36 @@ function Recipients({ preset }: { preset: string }) {
               </div>
             )}
             <div className="review-actions">
-              <p className="hint">
-                Prototype only · no WhatsApp messages will be sent
-              </p>
               <Button
                 disabled={!birthday && !selected.length}
                 icon={Send}
                 onClick={send}
               >
                 {birthday
-                  ? "Complete birthday demo"
-                  : `Complete demo · ${selected.length} recipients`}
-              </Button>
-              <Button
-                secondary
-                onClick={() =>
-                  birthday ? go("/compose?kind=birthday") : setReview(false)
-                }
-              >
-                Back
+                  ? "Confirm birthday message"
+                  : `Confirm · ${selected.length} recipients`}
               </Button>
             </div>
           </Panel>
           <div>
             <MessagePreview draft={draft} name={birthdayName} />
-            {Object.keys(draft.personal).length > 0 && (
+            {customizedPeople.length > 0 && (
               <Panel title="Customized messages">
-                {Object.entries(draft.personal).map(([id, t]) => (
-                  <div className="personal-review" key={id}>
-                    <strong>
-                      {titleCase(
-                        recipients.find((r) => r.id === id)?.name || id,
-                      )}
-                    </strong>
-                    <p>{t}</p>
+                {customizedPeople.map((person) => (
+                  <div className="personal-review" key={person.id}>
+                    <div className="personal-review-head">
+                      <Avatar index={person.image} name={person.name} />
+                      <strong>{titleCase(person.name)}</strong>
+                    </div>
+                    <MessagePreview
+                      draft={{
+                        ...draft,
+                        ...recipientMessage(draft, person.id),
+                        kind: "festival",
+                      }}
+                      name={person.name}
+                      compact
+                    />
                   </div>
                 ))}
               </Panel>
@@ -2534,10 +4980,14 @@ function Recipients({ preset }: { preset: string }) {
                       )
                     }
                   />
-                  {allFiltered ? "Deselect all" : "Select all"}
-                  <span>{filtered.length} shown</span>
+                  {allFiltered ? "Clear this list" : "Select this list"}
+                  <span>{filtered.length} in view</span>
                 </label>
-                <span>{selected.length} selected</span>
+                <span>
+                  {selected.length
+                    ? `${selected.length} chosen`
+                    : "Nobody chosen yet"}
+                </span>
               </div>
             </div>
             <div className="recipient-list">
@@ -2564,14 +5014,15 @@ function Recipients({ preset }: { preset: string }) {
                     </label>
                     <Tag>{p.religion}</Tag>
                     <button
-                      className="personalize-button"
+                      className={`personalize-button ${draft.personal[p.id] ? "is-customized" : ""}`}
                       aria-label={`Customize message for ${titleCase(p.name)}`}
                       onClick={() => {
                         setEditing(p.id);
-                        setPersonal(draft.personal[p.id] || personalText);
+                        setPersonal(recipientMessage(draft, p.id));
+                        setPreviousPersonalText(null);
                       }}
                     >
-                      <Settings2 size={16} />
+                      <PenLine size={16} />
                       <span>
                         {draft.personal[p.id] ? "Customized" : "Customize"}
                       </span>
@@ -2588,62 +5039,73 @@ function Recipients({ preset }: { preset: string }) {
           </Panel>
           <aside className="selection-aside">
             <Panel
-              title="Your selection"
-              meta={<span className="inline-count">{selected.length}</span>}
+              title={selected.length ? "Your selection" : undefined}
+              meta={
+                selected.length ? (
+                  <span className="inline-count">{selected.length}</span>
+                ) : undefined
+              }
             >
-              <div className="selected-stack">
-                {selectedPeople.slice(0, 5).map((p) => (
-                  <Avatar
-                    key={p.id}
-                    index={p.image}
-                    name={p.name}
-                    size="small"
-                  />
-                ))}
-              </div>
               {selectedPeople.length ? (
-                <p className="selection-names">
-                  {selectedPeople
-                    .slice(0, 3)
-                    .map((p) => titleCase(p.name))
-                    .join(", ")}
-                  {selectedPeople.length > 3
-                    ? ` +${selectedPeople.length - 3} more`
-                    : ""}
-                </p>
+                <>
+                  <div className="selected-stack">
+                    {selectedPeople.slice(0, 5).map((p) => (
+                      <Avatar
+                        key={p.id}
+                        index={p.image}
+                        name={p.name}
+                        size="small"
+                      />
+                    ))}
+                  </div>
+                  <p className="selection-names">
+                    {selectedPeople
+                      .slice(0, 3)
+                      .map((p) => titleCase(p.name))
+                      .join(", ")}
+                    {selectedPeople.length > 3
+                      ? ` +${selectedPeople.length - 3} more`
+                      : ""}
+                  </p>
+                </>
               ) : (
-                <p className="description">
-                  Select at least one contractor to continue.
-                </p>
+                <div className="selection-empty">
+                  <span className="selection-empty-icon" aria-hidden="true">
+                    <Users size={18} />
+                  </span>
+                  <div>
+                    <strong>Nobody chosen yet</strong>
+                    <p>Tap a name below to include them in this message.</p>
+                  </div>
+                </div>
               )}
-              <div className="selection-summary">
-                <span>Occasion</span>
-                <strong>Diwali · 2 Nov</strong>
-                <span>Language</span>
-                <strong>{draft.language}</strong>
-                <span>Message type</span>
-                <strong>{draft.type}</strong>
-              </div>
-              <Button
-                icon={ArrowRight}
-                disabled={!selected.length}
-                onClick={() => setReview(true)}
-              >
-                Review message
-              </Button>
-              <button
-                className="text-button selection-clear"
-                disabled={!selected.length}
-                onClick={() => setSelected([])}
-              >
-                Clear selection
-              </button>
+              {selected.length > 0 && (
+                <>
+                  <div className="selection-summary">
+                    <span>Occasion</span>
+                    <strong>Diwali · 2 Nov</strong>
+                    <span>Language</span>
+                    <strong>{draft.language}</strong>
+                    <span>Greeting</span>
+                    <strong>{draft.type}</strong>
+                  </div>
+                  <Button icon={ArrowRight} onClick={() => setReview(true)}>
+                    Review message
+                  </Button>
+                  <button
+                    className="text-button selection-clear"
+                    onClick={() => setSelected([])}
+                  >
+                    Clear selection
+                  </button>
+                </>
+              )}
             </Panel>
             <div className="inline-notice compact">
               <ShieldCheck size={17} />
               <p>
                 Only selected recipients are included. You can review every
-                message before completing the demo.
+                message before you confirm.
               </p>
             </div>
             {preset === "larger" && (
@@ -2662,10 +5124,11 @@ function Recipients({ preset }: { preset: string }) {
       )}
       {editingPerson && (
         <Modal
-          title={`A message for ${titleCase(editingPerson.name)}`}
+          title={`Customize message for ${titleCase(editingPerson.name)}`}
           onClose={() => setEditing(null)}
+          wide
         >
-          <div className="modal-body">
+          <div className="modal-body recipient-customizer">
             <div className="composer-recipient">
               <Avatar index={editingPerson.image} name={editingPerson.name} />
               <div>
@@ -2674,22 +5137,60 @@ function Recipients({ preset }: { preset: string }) {
               </div>
               <Tag>{editingPerson.religion}</Tag>
             </div>
+            <p className="hint">Changes apply only to this recipient.</p>
+            <MessageOptions
+              content={personal}
+              kind="festival"
+              name={editingPerson.name}
+              onTemplate={(template) =>
+                setPersonal((current) => ({ ...current, template }))
+              }
+              onChoice={(field, value) => {
+                if (personal[field] === value) return;
+                setPreviousPersonalText(personal.text);
+                const next = { ...personal, [field]: value };
+                setPersonal({
+                  ...next,
+                  text: variantMessage(
+                    "festival",
+                    next,
+                    editingPerson.name,
+                  ).replace(
+                    "Rajesh ji,",
+                    () => `${titleCase(editingPerson.name)} ji,`,
+                  ),
+                });
+              }}
+            />
             <label className="message-label" htmlFor="personal-message">
-              Customized message
+              Message text
             </label>
             <textarea
               id="personal-message"
               rows={9}
-              value={personal}
-              onChange={(e) => setPersonal(e.target.value)}
+              value={personal.text}
+              onChange={(e) =>
+                setPersonal({ ...personal, text: e.target.value })
+              }
             />
-            <p className="hint">This version applies only to this recipient.</p>
+            {previousPersonalText !== null && (
+              <button
+                className="text-button"
+                type="button"
+                onClick={() => {
+                  setPersonal({ ...personal, text: previousPersonalText });
+                  setPreviousPersonalText(null);
+                }}
+              >
+                Undo text change
+              </button>
+            )}
             <div className="modal-actions">
               <Button secondary onClick={() => setEditing(null)}>
                 Cancel
               </Button>
               <Button
-                disabled={!personal.trim()}
+                disabled={!personal.text.trim()}
                 icon={Check}
                 onClick={() => {
                   setDraft((d) => ({
@@ -2718,7 +5219,7 @@ function Success({
   sourceCount: string | null;
 }) {
   const { delivery, draft, birthdayName } = useWorkspace();
-  const [show, setShow] = useState(false);
+  const [show, setShow] = useState(true);
   const count = sourceCount
     ? Number(sourceCount)
     : delivery?.recipientIds.length || 0;
@@ -2729,9 +5230,6 @@ function Success({
       <span className="success-icon">
         <CheckCheck size={34} />
       </span>
-      <Tag green>
-        {reference ? "Source confirmation preview" : "Demo completed"}
-      </Tag>
       <h1>
         {birthday
           ? "A thoughtful wish, ready to go"
@@ -2746,13 +5244,12 @@ function Success({
             ? `Your ${birthdayName.includes("&") ? "anniversary" : "birthday"} message for ${titleCase(birthdayName)} is ready.`
             : `Your Diwali message was prepared for ${count} ${count === 1 ? "contractor" : "contractors"}.`}
       </p>
-      <div className="demo-disclaimer">
-        <ShieldCheck size={16} />
-        {reference
-          ? "This reproduces the source “Message Sent” state."
-          : "Prototype only."}{" "}
-        No messages were sent.
-      </div>
+      {reference && (
+        <div className="demo-disclaimer">
+          <ShieldCheck size={16} />
+          This reproduces the source “Message Sent” state.
+        </div>
+      )}
       <div className="success-actions">
         <Button icon={Home} onClick={() => go("/overview")}>
           Back to home
@@ -2767,6 +5264,9 @@ function Success({
             draft={{
               ...draft,
               kind,
+              template: reference
+                ? draft.template
+                : (delivery?.template ?? draft.template),
               text: reference
                 ? birthday
                   ? birthdayText
@@ -2775,7 +5275,7 @@ function Success({
             }}
             name={reference && birthday ? "RAJIV BHAIYA" : birthdayName}
           />
-          {!birthday && (
+          {!birthday && reference && (
             <Panel title="Customized message">
               <p className="preserve-lines">{personalText}</p>
               <div className="review-recipient">
@@ -2788,108 +5288,772 @@ function Success({
               </div>
             </Panel>
           )}
+          {!reference &&
+            Object.entries(delivery?.customMessages ?? {}).map(
+              ([id, content]) => {
+                const name =
+                  recipients.find((person) => person.id === id)?.name ?? id;
+                return (
+                  <Panel
+                    key={id}
+                    title={`Customized message for ${titleCase(name)}`}
+                  >
+                    <MessagePreview
+                      draft={{ ...draft, ...content, kind }}
+                      name={name}
+                      compact
+                    />
+                  </Panel>
+                );
+              },
+            )}
         </div>
       )}
-      <button className="text-button" onClick={() => go("/reminders")}>
-        Return to reminders
-        <ArrowRight size={16} />
-      </button>
     </div>
   );
 }
-function Assistant() {
-  const { setBirthdayName, setDraft } = useWorkspace();
+type TejasMessage = { id: number; from: "me" | "tejas"; text: string; at: number };
+type VoiceState = "listening" | "thinking" | "speaking";
+const tejasTime = (at: number) =>
+  new Date(at)
+    .toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })
+    .replace(/\s?(am|pm)$/i, (m) => ` ${m.trim().toLowerCase()}`);
+const greetingFor = (date = new Date()) => {
+  const h = date.getHours();
+  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+};
+function tejasReply(question: string) {
+  const q = question.toLowerCase();
+  const name = (i: number) => titleCase(contractors[i]?.name ?? "");
+  if (q.includes("birthday") || q.includes("wish"))
+    return `${name(3)}'s birthday is coming up. Here's a short wish you can send: "Happy birthday, ${name(3)} ji! Thank you for your trust and partnership. Wishing you good health and a great year ahead." Want it in Hindi too?`;
+  if (q.includes("festival") || q.includes("diwali") || q.includes("greeting"))
+    return "For Diwali, keep it warm and short: \"Wishing you and your family a bright and prosperous Diwali. Thank you for building with us this year.\" I can make it more formal or add their name.";
+  if (q.includes("follow") || q.includes("meeting") || q.includes("visit"))
+    return `${name(1)} and ${name(0)} haven't had a meeting in over three weeks. A quick call this week would keep things warm. ${name(4)} is due next.`;
+  if (q.includes("target") || q.includes("sales"))
+    return "You need ₹15L+ more to reach this month's target. Your top three contractors by output can close most of that gap with one more order each.";
+  if (q.includes("top") || q.includes("best") || q.includes("contractor"))
+    return `Your strongest relationships right now are ${name(4)}, ${name(2)} and ${name(0)}, based on loyalty and utilization.`;
+  return "I can help with contractor details, follow-ups, your target, and birthday or festival messages. What would you like to know?";
+}
+function TejasOrb({
+  state = "idle",
+  level = 0,
+  size = "large",
+}: {
+  state?: VoiceState | "idle";
+  level?: number;
+  size?: "large" | "small";
+}) {
   return (
-    <>
-      <PageTitle
-        eyebrow="AI · Message assistant"
-        title="Make the next message personal"
-        description="Start with an occasion, then choose the tone, language, and words that fit."
-      />
-      <div className="assistant-grid">
+    <span
+      className={`tejas-orb is-${size} is-${state}`}
+      style={{ "--level": level.toFixed(3) } as React.CSSProperties}
+      aria-hidden="true"
+    >
+      <span className="tejas-orb-sphere">
+        <i className="cloud c1" />
+        <i className="cloud c2" />
+        <i className="cloud c3" />
+        <i className="cloud c4" />
+        <i className="shine" />
+      </span>
+    </span>
+  );
+}
+const demoLines = [
+  "How far is my target this month?",
+  "Who needs a follow-up this week?",
+  "Draft a birthday wish for Rajiv",
+];
+const keywordLabels: [RegExp, string][] = [
+  [/^target/, "Target"],
+  [/^(follow|meeting|visit)/, "Follow-up"],
+  [/^birthday/, "Birthday"],
+  [/^(diwali|festival|greeting)/, "Festival"],
+  [/^contractors?$/, "Contractors"],
+];
+function detectKeyword(word: string) {
+  const w = word.toLowerCase().replace(/[^a-z-]/g, "");
+  return keywordLabels.find(([re]) => re.test(w))?.[1] ?? null;
+}
+const thinkingOrSpeaking = (s: VoiceState) => s !== "listening";
+function VoiceMode({
+  onClose,
+  onAsk,
+}: {
+  onClose: () => void;
+  onAsk: (text: string) => string;
+}) {
+  const [state, setState] = useState<VoiceState>("listening");
+  const [muted, setMuted] = useState(false);
+  const [caption, setCaption] = useState("");
+  const [round, setRound] = useState(0);
+  const [waveLevel, setWaveLevel] = useState(0);
+  const [demo, setDemo] = useState(false);
+  const [keywords, setKeywords] = useState<string[]>([]);
+  const demoTimers = useRef<number[]>([]);
+  const demoIndex = useRef(0);
+  const clearDemo = () => {
+    demoTimers.current.forEach((t) => window.clearTimeout(t));
+    demoTimers.current = [];
+    setDemo(false);
+  };
+  const runDemo = () => {
+    clearDemo();
+    const line = demoLines[demoIndex.current % demoLines.length];
+    demoIndex.current += 1;
+    const words = line.split(" ");
+    const timers: number[] = [];
+    setDemo(true);
+    setMuted(false);
+    setKeywords([]);
+    setCaption("");
+    setState("listening");
+    words.forEach((word, i) => {
+      timers.push(
+        window.setTimeout(() => {
+          setCaption(words.slice(0, i + 1).join(" "));
+          const label = detectKeyword(word);
+          if (label) setKeywords((k) => (k.includes(label) ? k : [...k, label]));
+        }, 350 + i * 260),
+      );
+    });
+    const heardAt = 350 + words.length * 260 + 500;
+    timers.push(
+      window.setTimeout(() => {
+        setDemo(false);
+        setState("thinking");
+      }, heardAt),
+    );
+    timers.push(
+      window.setTimeout(() => {
+        const answer = onAsk(line);
+        setCaption(answer);
+        setKeywords([]);
+        speak(answer);
+      }, heardAt + 900),
+    );
+    demoTimers.current = timers;
+  };
+  const speechSupported =
+    "SpeechRecognition" in window || "webkitSpeechRecognition" in window;
+  const speak = (text: string) => {
+    if (!("speechSynthesis" in window)) {
+      setState("listening");
+      setRound((r) => r + 1);
+      return;
+    }
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-IN";
+    u.rate = 1.02;
+    let done = false;
+    let watchdog = 0;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(watchdog);
+      setCaption("");
+      setState("listening");
+      setRound((r) => r + 1);
+    };
+    u.onend = finish;
+    u.onerror = finish;
+    watchdog = window.setTimeout(() => {
+      speechSynthesis.cancel();
+      finish();
+    }, 4000 + text.length * 90);
+    speechSynthesis.cancel();
+    setState("speaking");
+    speechSynthesis.speak(u);
+  };
+  useEffect(() => {
+    if (state === "thinking") return;
+    let raf = 0;
+    const start = performance.now();
+    const tick = (t: number) => {
+      const s = (t - start) / 1000;
+      setWaveLevel(
+        state === "speaking"
+          ? 0.45 + 0.3 * Math.sin(s * 9) * Math.sin(s * 2.3) + 0.15 * Math.sin(s * 17)
+          : 0.2 + 0.1 * Math.sin(s * 2.5),
+      );
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      setWaveLevel(0);
+    };
+  }, [state]);
+  useEffect(() => {
+    if (state !== "listening" || muted || !speechSupported || demo) return;
+    const Recognition =
+      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const rec = new Recognition();
+    rec.lang = "en-IN";
+    rec.interimResults = true;
+    rec.continuous = false;
+    let finalText = "";
+    let stopped = false;
+    rec.onresult = (e: any) => {
+      let interim = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) finalText += e.results[i][0].transcript;
+        else interim += e.results[i][0].transcript;
+      }
+      setCaption((finalText + interim).trim());
+    };
+    rec.onend = () => {
+      if (stopped) return;
+      const said = finalText.trim();
+      if (!said) {
+        setRound((r) => r + 1);
+        return;
+      }
+      setState("thinking");
+      setTimeout(() => {
+        const answer = onAsk(said);
+        setCaption(answer);
+        speak(answer);
+      }, 800);
+    };
+    rec.onerror = (e: any) => {
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+        stopped = true;
+        setMuted(true);
+      }
+    };
+    try {
+      rec.start();
+    } catch {}
+    return () => {
+      stopped = true;
+      rec.abort();
+    };
+  }, [state, muted, round, demo]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+      demoTimers.current.forEach((t) => window.clearTimeout(t));
+      if ("speechSynthesis" in window) speechSynthesis.cancel();
+    };
+  }, []);
+  const label = !speechSupported
+    ? "Voice isn't supported in this browser"
+    : muted
+      ? "Mic is off"
+      : state === "listening"
+        ? caption
+          ? "Listening"
+          : "Go ahead, I'm listening"
+        : state === "thinking"
+          ? "Thinking"
+          : "Tejas is speaking";
+  return createPortal(
+    <div className="voice-mode" role="dialog" aria-modal="true" aria-label="Talk to Tejas">
+      <header className="voice-top">
+        <span>Tejas</span>
+        <small>Voice</small>
+      </header>
+      <div className="voice-stage">
+        <TejasOrb
+          state={muted ? "idle" : state}
+          level={waveLevel}
+        />
+      </div>
+      <div className="voice-caption" aria-live="polite">
+        <strong>{label}</strong>
+        {caption && <p>{caption}</p>}
+        {keywords.length > 0 && (
+          <ul className="voice-keywords" aria-label="Detected keywords">
+            {keywords.map((k) => (
+              <li key={k}>{k}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <div className="voice-controls">
         <button
-          className="assistant-card"
+          type="button"
+          className={`voice-btn ${muted ? "is-off" : ""}`}
+          aria-label={muted ? "Turn mic on" : "Turn mic off"}
+          aria-pressed={muted}
           onClick={() => {
-            setBirthdayName("RAJIV BHAIYA");
-            setDraft({ ...initialDraft });
-            go("/compose?kind=birthday");
+            if ("speechSynthesis" in window) speechSynthesis.cancel();
+            setCaption("");
+            setState("listening");
+            setMuted((m) => !m);
           }}
         >
-          <span className="assistant-illustration">
-            <Cake size={45} strokeWidth={1.2} />
-            <span className="illustration-line" />
-          </span>
-          <h2>A birthday wish</h2>
-          <p>Send Rajiv Bhaiya a thoughtful note for his birthday.</p>
-          <span className="text-button">
-            Create birthday message
-            <ArrowRight size={17} />
-          </span>
+          {muted ? <MicOff size={24} /> : <Mic size={24} />}
         </button>
         <button
-          className="assistant-card"
-          onClick={() => go("/compose?kind=festival")}
+          type="button"
+          className="voice-btn"
+          aria-label="Run demo"
+          disabled={demo || thinkingOrSpeaking(state)}
+          onClick={runDemo}
         >
-          <span className="assistant-illustration warm">
-            <Gift size={45} strokeWidth={1.2} />
-            <span className="illustration-line" />
-          </span>
-          <h2>A festival greeting</h2>
-          <p>
-            Prepare a Diwali greeting and personalize it for your recipients.
-          </p>
-          <span className="text-button">
-            Create festival message
-            <ArrowRight size={17} />
-          </span>
+          <Play size={22} />
+        </button>
+        <button
+          type="button"
+          className="voice-btn is-close"
+          aria-label="End voice chat"
+          onClick={onClose}
+        >
+          <X size={26} />
         </button>
       </div>
-      <div className="inline-notice">
-        <Sparkles size={19} />
-        <p>
-          This prototype uses editable message examples. A production AI service
-          can connect through the draft adapter described in the developer
-          handoff.
-        </p>
-      </div>
-    </>
+    </div>,
+    document.body,
+  );
+}
+function TejasChat() {
+  const { rm } = useWorkspace();
+  const [messages, setMessages] = useState<TejasMessage[]>([]);
+  const [input, setInput] = useState("");
+  const [thinking, setThinking] = useState(false);
+  const [voice, setVoice] = useState(false);
+  const idRef = useRef(0);
+  const endRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const firstName = rm.name.split(" ")[0];
+  const suggestions = [
+    { icon: Clock, title: "Who needs a follow-up?", hint: "Contractors you haven't met lately" },
+    { icon: Cake, title: "Draft a birthday wish", hint: "For an upcoming birthday" },
+    { icon: Gift, title: "Diwali greeting", hint: "A short festival message" },
+    { icon: TrendingUp, title: "How far is my target?", hint: "This month's progress" },
+  ];
+  const add = (from: TejasMessage["from"], text: string) =>
+    setMessages((m) => [...m, { id: ++idRef.current, from, text, at: Date.now() }]);
+  const send = (text: string) => {
+    const clean = text.trim();
+    if (!clean || thinking) return;
+    add("me", clean);
+    setInput("");
+    setThinking(true);
+    setTimeout(() => {
+      add("tejas", tejasReply(clean));
+      setThinking(false);
+    }, 900);
+  };
+  const askByVoice = (text: string) => {
+    const answer = tejasReply(text);
+    add("me", text);
+    add("tejas", answer);
+    return answer;
+  };
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: "end", behavior: "smooth" });
+  }, [messages, thinking]);
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
+  }, [input]);
+  const empty = messages.length === 0;
+  return (
+    <section className={`tejas ${empty ? "is-empty" : ""}`} aria-label="Ask Tejas">
+      {empty ? (
+        <div className="tejas-welcome">
+          <TejasOrb size="small" />
+          <h1>
+            {greetingFor()}, {firstName}
+          </h1>
+          <p>
+            I'm Tejas, your relationship assistant. Ask about contractors,
+            follow-ups, your target, or a message to send.
+          </p>
+          <ul className="tejas-starters">
+            {suggestions.map((s) => (
+              <li key={s.title}>
+                <button type="button" onClick={() => send(s.title)}>
+                  <s.icon size={18} aria-hidden="true" />
+                  <span>
+                    <strong>{s.title}</strong>
+                    <small>{s.hint}</small>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : (
+        <div className="tejas-thread" role="log" aria-live="polite">
+          <p className="tejas-day">
+            <span>Today</span>
+          </p>
+          {messages.map((m) =>
+            m.from === "tejas" ? (
+              <article key={m.id} className="tejas-msg from-tejas">
+                <TejasOrb size="small" />
+                <div>
+                  <header>
+                    <strong>Tejas</strong>
+                    <time dateTime={new Date(m.at).toISOString()}>
+                      {tejasTime(m.at)}
+                    </time>
+                  </header>
+                  <p>{m.text}</p>
+                </div>
+              </article>
+            ) : (
+              <article key={m.id} className="tejas-msg from-me">
+                <p>{m.text}</p>
+                <time dateTime={new Date(m.at).toISOString()}>
+                  {tejasTime(m.at)}
+                </time>
+              </article>
+            ),
+          )}
+          {thinking && (
+            <article className="tejas-msg from-tejas">
+              <TejasOrb size="small" state="thinking" />
+              <div>
+                <header>
+                  <strong>Tejas</strong>
+                </header>
+                <p className="tejas-typing" aria-label="Tejas is typing">
+                  <i />
+                  <i />
+                  <i />
+                </p>
+              </div>
+            </article>
+          )}
+          <div ref={endRef} />
+        </div>
+      )}
+      <form
+        className="tejas-composer"
+        onSubmit={(e) => {
+          e.preventDefault();
+          send(input);
+        }}
+      >
+        <div className="tejas-field">
+          <textarea
+            ref={inputRef}
+            rows={1}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                send(input);
+              }
+            }}
+            placeholder="Message Tejas"
+            aria-label="Message Tejas"
+          />
+          {input.trim() ? (
+            <button
+              type="submit"
+              className="tejas-send"
+              aria-label="Send message"
+              disabled={thinking}
+            >
+              <ArrowUp size={20} />
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="tejas-voice"
+              aria-label="Talk to Tejas"
+              onClick={() => setVoice(true)}
+            >
+              <Mic size={20} />
+            </button>
+          )}
+        </div>
+      </form>
+      {voice && <VoiceMode onClose={() => setVoice(false)} onAsk={askByVoice} />}
+    </section>
   );
 }
 function Account() {
+  const { rm } = useWorkspace();
+  const [editing, setEditing] = useState(false);
+  const tenure = yearsSince(rm.joined);
+  const districts = rm.territory
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
   return (
-    <>
-      <PageTitle
-        title="Your profile"
-        description="Your place in the ContractorBhai workspace"
-      />
-      <Panel>
-        <div className="account-profile">
-          <Avatar index={0} name="Natwar" size="profile" />
-          <div>
-            <h2>Natwar</h2>
-            <p>Regional Manager · North Zone</p>
-            <Tag green>Regional workspace</Tag>
-          </div>
+    <div className="acct">
+      <section className="panel acct-card" aria-label="Your profile">
+        <RmAvatar size="profile" />
+        <div className="acct-identity">
+          <h1>{rm.name}</h1>
+          <p>
+            <MapPin size={15} aria-hidden="true" />
+            {rm.base}
+            <span className="divider-dot" />
+            {rm.zone}
+          </p>
         </div>
-        <MiniStats
-          items={[
-            ["Workspace", "ContractorBhai"],
-            ["Role", "Regional Manager"],
-            ["Zone", "North Zone"],
-          ]}
-        />
-      </Panel>
-      <Panel title="About this prototype">
-        <p className="description">
-          A complete redesign of the supplied ContractorBhai frames. Favorites,
-          draft messages, and recipient selections are saved in this browser. No
-          live CRM, calling, or WhatsApp service is connected.
-        </p>
-        <Button secondary icon={Layers} onClick={() => go("/review")}>
-          Explore all 12 source frames
+        <div className="acct-badges">
+          <Tag>{rm.role}</Tag>
+          <Tag>ID {rm.employeeId}</Tag>
+        </div>
+        <dl className="acct-stats">
+          <div>
+            <dt>Contractors</dt>
+            <dd>50</dd>
+          </div>
+          <div>
+            <dt>Req. Target</dt>
+            <dd>15L+</dd>
+          </div>
+          <div>
+            <dt>With Kamdhenu</dt>
+            <dd>{tenure === null ? "–" : `${tenure} yrs`}</dd>
+          </div>
+        </dl>
+        <Button
+          secondary
+          icon={PenLine}
+          className="acct-edit"
+          onClick={() => setEditing(true)}
+        >
+          Edit profile
         </Button>
+      </section>
+
+      <Panel title="Contact" className="acct-panel">
+        <ul className="acct-list">
+          <li>
+            <Phone size={18} aria-hidden="true" />
+            <div>
+              <span>Phone</span>
+              <a href={`tel:${rm.phone.replace(/\s/g, "")}`}>{rm.phone}</a>
+            </div>
+          </li>
+          <li>
+            <Mail size={18} aria-hidden="true" />
+            <div>
+              <span>Email</span>
+              <a href={`mailto:${rm.email}`}>{rm.email}</a>
+            </div>
+          </li>
+          <li>
+            <Building2 size={18} aria-hidden="true" />
+            <div>
+              <span>Office</span>
+              <strong>{rm.office}</strong>
+            </div>
+          </li>
+        </ul>
       </Panel>
-    </>
+
+      <Panel title="Work" className="acct-panel">
+        <ul className="acct-list">
+          <li>
+            <Briefcase size={18} aria-hidden="true" />
+            <div>
+              <span>Role</span>
+              <strong>
+                {rm.role} · {rm.zone}
+              </strong>
+            </div>
+          </li>
+          <li>
+            <UserRound size={18} aria-hidden="true" />
+            <div>
+              <span>Reports to</span>
+              <strong>{rm.reportsTo}</strong>
+            </div>
+          </li>
+          <li>
+            <MapPin size={18} aria-hidden="true" />
+            <div>
+              <span>Territory</span>
+              {districts.length ? (
+                <div className="acct-chips">
+                  {districts.map((d) => (
+                    <span key={d}>{d}</span>
+                  ))}
+                </div>
+              ) : (
+                <strong>–</strong>
+              )}
+            </div>
+          </li>
+          <li>
+            <Globe size={18} aria-hidden="true" />
+            <div>
+              <span>Languages</span>
+              <strong>{rm.languages}</strong>
+            </div>
+          </li>
+          <li>
+            <CalendarDays size={18} aria-hidden="true" />
+            <div>
+              <span>Joined</span>
+              <strong>{formatJoined(rm.joined)}</strong>
+            </div>
+          </li>
+        </ul>
+      </Panel>
+
+      {editing && <AccountEditor onClose={() => setEditing(false)} />}
+    </div>
+  );
+}
+function resizePhoto(file: File, size = 320) {
+  return new Promise<string>((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const side = Math.min(img.width, img.height);
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = size;
+      canvas
+        .getContext("2d")!
+        .drawImage(
+          img,
+          (img.width - side) / 2,
+          (img.height - side) / 2,
+          side,
+          side,
+          0,
+          0,
+          size,
+          size,
+        );
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL("image/jpeg", 0.85));
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("Could not read image"));
+    };
+    img.src = url;
+  });
+}
+const rmFields: {
+  key: Exclude<keyof RmProfile, "photo">;
+  label: string;
+  type?: string;
+  wide?: boolean;
+}[] = [
+  { key: "name", label: "Full name", wide: true },
+  { key: "role", label: "Role" },
+  { key: "zone", label: "Zone" },
+  { key: "employeeId", label: "Employee ID" },
+  { key: "joined", label: "Joined", type: "date" },
+  { key: "phone", label: "Phone", type: "tel" },
+  { key: "email", label: "Email", type: "email" },
+  { key: "base", label: "Base city", wide: true },
+  { key: "office", label: "Office address", wide: true },
+  { key: "reportsTo", label: "Reports to", wide: true },
+  { key: "territory", label: "Territory (comma separated)", wide: true },
+  { key: "languages", label: "Languages", wide: true },
+];
+function AccountEditor({ onClose }: { onClose: () => void }) {
+  const { rm, setRm, toast } = useWorkspace();
+  const [form, setForm] = useState<RmProfile>(rm);
+  const [photoError, setPhotoError] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
+  const pickPhoto = async (file?: File) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setPhotoError("Choose an image file.");
+      return;
+    }
+    try {
+      const photo = await resizePhoto(file);
+      setForm((f) => ({ ...f, photo }));
+      setPhotoError("");
+    } catch {
+      setPhotoError("That image couldn't be read. Try another.");
+    }
+  };
+  return (
+    <Modal title="Edit profile" onClose={onClose} className="acct-modal">
+      <form
+        className="modal-body acct-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setRm({ ...form, name: form.name.trim() || rm.name });
+          toast("Profile updated");
+          onClose();
+        }}
+      >
+        <div className="acct-photo">
+          {form.photo ? (
+            <img className="avatar profile" src={form.photo} alt="" />
+          ) : (
+            <Avatar index={0} name={form.name} size="profile" />
+          )}
+          <div className="acct-photo-actions">
+            <Button
+              secondary
+              icon={Camera}
+              onClick={() => fileRef.current?.click()}
+            >
+              Change photo
+            </Button>
+            {form.photo && (
+              <Button
+                quiet
+                icon={RotateCcw}
+                onClick={() => setForm((f) => ({ ...f, photo: null }))}
+              >
+                Use original
+              </Button>
+            )}
+            {photoError && (
+              <p className="acct-photo-error" role="alert">
+                {photoError}
+              </p>
+            )}
+          </div>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={(e) => {
+              pickPhoto(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+        </div>
+        <div className="acct-fields">
+          {rmFields.map((f) => (
+            <label key={f.key} className={f.wide ? "is-wide" : ""}>
+              <span>{f.label}</span>
+              <input
+                type={f.type ?? "text"}
+                value={form[f.key]}
+                onChange={(e) =>
+                  setForm((prev) => ({ ...prev, [f.key]: e.target.value }))
+                }
+                required={f.key === "name"}
+              />
+            </label>
+          ))}
+        </div>
+        <div className="modal-actions acct-actions">
+          <Button secondary onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit" icon={Check}>
+            Save changes
+          </Button>
+        </div>
+      </form>
+    </Modal>
   );
 }
 function Review() {

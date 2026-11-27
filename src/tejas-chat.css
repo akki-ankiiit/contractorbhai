@@ -1,0 +1,618 @@
+/* Ask Tejas: a chat page with a ChatGPT-style animated orb and a full-screen
+   voice mode. Messages use the serif; names, times and controls use the sans. */
+
+/* Orb ------------------------------------------------------------------- */
+
+.tejas-orb {
+  --orb: 220px;
+  --level: 0;
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  width: var(--orb);
+  height: var(--orb);
+  font-size: calc(var(--orb) / 10);
+}
+
+.tejas-orb.is-small {
+  --orb: 32px;
+}
+
+.tejas-orb-sphere {
+  position: relative;
+  clip-path: circle(50%);
+  background:
+    radial-gradient(circle at 50% 115%, #d9531a 0%, #f07a33 32%, transparent 62%),
+    radial-gradient(circle at 30% 20%, #ffffff 0%, #ffe6d2 38%, #ffb27a 100%);
+  transform: scale(calc(1 + var(--level) * 0.16));
+  transition: transform 90ms linear;
+  isolation: isolate;
+}
+
+.tejas-orb .cloud {
+  position: absolute;
+  inset: -25%;
+  border-radius: 50%;
+  filter: blur(0.9em);
+  mix-blend-mode: screen;
+  animation: tejas-swirl 14s linear infinite;
+}
+
+.tejas-orb .c1 {
+  background: radial-gradient(circle at 30% 38%, #ffffff 0%, #ffffffcc 12%, transparent 28%);
+}
+
+.tejas-orb .c2 {
+  background: radial-gradient(circle at 70% 58%, #fff6ee 0%, #ffdcc0cc 12%, transparent 30%);
+  animation-duration: 10s;
+  animation-direction: reverse;
+}
+
+.tejas-orb .c3 {
+  background:
+    radial-gradient(circle at 42% 74%, #e8601f 0%, #f27a3ab3 14%, transparent 32%),
+    radial-gradient(circle at 74% 34%, #ff9a52 0%, #ff9a5280 10%, transparent 24%);
+  mix-blend-mode: normal;
+  opacity: 0.9;
+  animation-duration: 16s;
+}
+
+.tejas-orb .c4 {
+  background: radial-gradient(circle at 62% 24%, #ffffff 0%, #f4f9ffb3 12%, transparent 30%);
+  animation-duration: 8s;
+}
+
+.tejas-orb .shine {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 24%, #ffffffd9 0%, #ffffff00 34%);
+  pointer-events: none;
+}
+
+.tejas-orb.is-small .cloud {
+  filter: blur(0.6em);
+}
+
+.tejas-orb.is-listening .cloud {
+  animation-duration: 9s;
+}
+
+.tejas-orb.is-thinking .tejas-orb-sphere {
+  animation: tejas-think 1.4s ease-in-out infinite;
+}
+
+.tejas-orb.is-thinking .cloud {
+  animation-duration: 3s;
+}
+
+.tejas-orb.is-speaking .cloud {
+  animation-duration: 5s;
+}
+
+.tejas-orb.is-idle .tejas-orb-sphere {
+  animation: tejas-breathe 4s ease-in-out infinite;
+}
+
+@keyframes tejas-swirl {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes tejas-think {
+  50% {
+    transform: scale(0.9);
+  }
+}
+
+@keyframes tejas-breathe {
+  50% {
+    transform: scale(1.03);
+  }
+}
+
+/* Page ------------------------------------------------------------------ */
+
+.tejas {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 760px;
+  min-height: calc(100dvh - 210px);
+  margin-inline: auto;
+}
+
+.tejas-welcome {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 0 24px;
+  text-align: center;
+}
+
+.tejas-welcome .tejas-orb {
+  --orb: 72px;
+  margin-bottom: 24px;
+}
+
+.tejas-welcome h1 {
+  margin: 0;
+  font: 400 34px / 1.15 var(--serif);
+  letter-spacing: -0.4px;
+  color: var(--text);
+}
+
+.tejas-welcome > p {
+  max-width: 44ch;
+  margin: 12px 0 0;
+  font: 400 15px / 1.55 var(--sans);
+  color: var(--secondary);
+}
+
+.tejas-starters {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tejas-starters button {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid #e7e5df;
+  border-radius: 16px;
+  background: var(--surface);
+  text-align: left;
+  color: var(--text);
+  transition:
+    border-color 160ms ease,
+    transform 140ms var(--ease-out, ease-out);
+}
+
+.tejas-starters button:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tejas-starters button:hover {
+    border-color: #cfccc4;
+  }
+}
+
+.tejas-starters svg {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  padding: 9px;
+  border-radius: 50%;
+  background: #f3f2ee;
+  color: var(--secondary);
+}
+
+.tejas-starters span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tejas-starters strong {
+  font: 400 15px / 1.35 var(--serif);
+  color: var(--text);
+}
+
+.tejas-starters small {
+  font: 400 13px / 1.35 var(--sans);
+  color: var(--muted);
+}
+
+/* Thread */
+
+.tejas-thread {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 8px 0 24px;
+}
+
+.tejas-day {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font: 500 12px / 1 var(--sans);
+  color: var(--muted);
+}
+
+.tejas-day::before,
+.tejas-day::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--hairline, #1d1c1a14);
+}
+
+.tejas-msg {
+  animation: tejas-rise 280ms var(--ease-out, ease-out) both;
+}
+
+.tejas-msg.from-tejas {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+
+.tejas-msg.from-tejas header {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 32px;
+  padding-top: 6px;
+}
+
+.tejas-msg.from-tejas header strong {
+  font: 500 14px / 1.3 var(--sans);
+  color: var(--text);
+}
+
+.tejas-msg time {
+  font: 400 12px / 1.3 var(--sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.tejas-msg.from-tejas p {
+  margin: 2px 0 0;
+  font: 400 16px / 1.6 var(--serif);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.tejas-msg.from-me {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.tejas-msg.from-me p {
+  max-width: min(80%, 520px);
+  margin: 0;
+  padding: 11px 16px;
+  border-radius: 20px 20px 6px 20px;
+  background: #e8e6e0;
+  font: 400 16px / 1.5 var(--serif);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.tejas-typing {
+  display: inline-flex;
+  gap: 5px;
+  padding: 10px 0;
+}
+
+.tejas-typing i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+  animation: tejas-dot 1s ease-in-out infinite;
+}
+
+.tejas-typing i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.tejas-typing i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+/* Composer */
+
+.tejas-composer {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: grid;
+  gap: 8px;
+  padding: 16px 0;
+}
+
+.tejas-field {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 8px 8px 20px;
+  border: 1px solid #e4e2dc;
+  border-radius: 28px;
+  background: var(--surface);
+  transition: border-color 160ms ease;
+}
+
+.tejas-field:focus-within {
+  border-color: #cdcac2;
+}
+
+.tejas-field textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  max-height: 160px;
+  padding: 9px 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  box-shadow: none;
+  resize: none;
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--text);
+}
+
+.tejas-field textarea::placeholder {
+  color: var(--muted);
+}
+
+.tejas-send,
+.tejas-voice {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  transition:
+    background-color 160ms ease,
+    opacity 160ms ease,
+    transform 140ms var(--ease-out, ease-out);
+}
+
+.tejas-send {
+  background: var(--ink, #1d1c1a);
+  color: #fff;
+}
+
+.tejas-send:disabled {
+  opacity: 0.3;
+}
+
+.tejas-voice {
+  background: #f1f0ec;
+  color: var(--text);
+}
+
+.tejas-send:active:not(:disabled),
+.tejas-voice:active {
+  transform: scale(0.92);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tejas-voice:hover {
+    background: #e7e5df;
+  }
+}
+
+
+/* Voice mode -------------------------------------------------------------- */
+
+.voice-mode {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  justify-items: center;
+  padding:
+    calc(20px + env(safe-area-inset-top, 0px)) 24px
+    calc(32px + env(safe-area-inset-bottom, 0px));
+  background: radial-gradient(120% 70% at 50% 40%, #ffffff 0%, #f4f3ef 70%);
+  animation: tejas-fade 240ms ease-out both;
+}
+
+.voice-top {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+
+.voice-top span {
+  font: 400 20px / 1.2 var(--serif);
+  color: var(--text);
+}
+
+.voice-top small {
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--muted);
+}
+
+.voice-stage {
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
+
+.voice-stage .tejas-orb {
+  --orb: min(240px, 60vw);
+  animation: tejas-orb-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.voice-caption {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 520px;
+  min-height: 128px;
+  text-align: center;
+}
+
+.voice-caption strong {
+  font: 500 14px / 1.3 var(--sans);
+  color: var(--secondary);
+}
+
+.voice-caption p {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  font: 400 18px / 1.5 var(--serif);
+  color: var(--text);
+}
+
+.voice-keywords {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.voice-keywords li {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 6px 14px;
+  border: 1px solid #e4e2dc;
+  border-radius: 999px;
+  background: var(--surface);
+  font: 500 13px / 16px var(--sans);
+  letter-spacing: 0.01em;
+  color: var(--text);
+  white-space: nowrap;
+  animation: tejas-rise 240ms var(--ease-out, ease-out) both;
+}
+
+.voice-btn:disabled {
+  opacity: 0.4;
+}
+
+.voice-controls {
+  display: flex;
+  gap: 24px;
+  margin-top: 16px;
+}
+
+.voice-btn {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #e9e7e1;
+  color: var(--text);
+  transition:
+    background-color 160ms ease,
+    transform 140ms var(--ease-out, ease-out);
+}
+
+.voice-btn:active {
+  transform: scale(0.92);
+}
+
+.voice-btn.is-off {
+  background: #fde7e5;
+  color: #c2362f;
+}
+
+.voice-btn.is-close {
+  background: var(--ink, #1d1c1a);
+  color: #fff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .voice-btn:not(.is-close):not(.is-off):hover {
+    background: #dfddd6;
+  }
+}
+
+/* Motion ------------------------------------------------------------------ */
+
+@keyframes tejas-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes tejas-dot {
+  50% {
+    opacity: 0.3;
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes tejas-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes tejas-orb-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* Mobile ------------------------------------------------------------------ */
+
+@media (max-width: 700px) {
+  .tejas {
+    min-height: calc(100dvh - var(--mobile-header, 64px) - var(--mobile-nav, 72px) - 32px);
+    margin-bottom: -24px;
+  }
+  .tejas-welcome {
+    padding-top: 16px;
+  }
+  .tejas-welcome .tejas-orb {
+    --orb: 64px;
+    margin-bottom: 20px;
+  }
+  .tejas-welcome h1 {
+    font-size: 28px;
+  }
+  .tejas-starters {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 24px;
+  }
+  .tejas-composer {
+    bottom: var(--mobile-nav, 72px);
+    padding-bottom: 8px;
+  }
+  .tejas-msg.from-me p {
+    max-width: 86%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tejas-orb .cloud,
+  .tejas-orb-sphere,
+  .tejas-msg,
+  .tejas-typing i,
+  .voice-mode,
+  .voice-stage .tejas-orb {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,44 @@
+/* Contractors: a compact search field and the grid/list toggle share one row. */
+
+.directory-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.directory-toolbar > .search-field {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+  height: 44px;
+  margin: 0;
+  padding: 0 14px 0 14px;
+  border-radius: 999px;
+  gap: 8px;
+}
+
+.directory-toolbar > .search-field input {
+  font-size: 14px;
+}
+
+.directory-toolbar > .search-field .search-field-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.directory-toolbar > .icon-segment {
+  flex: 0 0 auto;
+  height: 44px;
+  padding: 4px;
+  align-items: center;
+}
+
+.directory-toolbar > .icon-segment button {
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}

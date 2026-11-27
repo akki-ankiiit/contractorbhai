@@ -1,0 +1,114 @@
+/* Search workspace: one search field, a count line, and calm contractor rows. */
+
+.search-modal .sm-body {
+  display: grid;
+  gap: 14px;
+  padding: 4px 20px 24px;
+}
+
+.search-modal .sm-body .search-field {
+  height: 52px;
+  margin: 0;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #faf9f6;
+  box-shadow: none;
+  gap: 10px;
+}
+.search-modal .sm-body .search-field:focus-within {
+  border-color: var(--ink);
+  background: #fff;
+  box-shadow: 0 0 0 3px #1d1c1a14;
+}
+.search-modal .sm-body .search-field input {
+  font: 400 16px / 1.2 var(--sans);
+}
+
+.search-modal .sm-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 4px 0;
+  color: var(--secondary);
+  font: 400 13px / 1.2 var(--sans);
+}
+
+.search-modal .sm-results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.search-modal .sm-results li + li {
+  border-top: 1px solid var(--line);
+}
+
+.search-modal .sm-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 6px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 160ms ease;
+}
+.search-modal .sm-row:hover {
+  background: #f6f5f1;
+}
+.search-modal .sm-row:active {
+  background: #f1f0eb;
+}
+.search-modal .sm-row:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+.search-modal .sm-row .avatar {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+}
+
+.search-modal .sm-text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.search-modal .sm-text strong {
+  overflow: hidden;
+  color: var(--ink);
+  font: 400 17px / 1.25 var(--serif);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.search-modal .sm-text small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  color: var(--secondary);
+  font: 400 13px / 1.3 var(--sans);
+}
+.search-modal .sm-text small svg {
+  flex-shrink: 0;
+  color: #9a978d;
+}
+
+.search-modal .sm-chevron {
+  color: #b5b2a8;
+}
+
+.search-modal .sm-empty {
+  margin: 0;
+  padding: 36px 12px;
+  color: var(--secondary);
+  font: 400 14px / 1.5 var(--sans);
+  text-align: center;
+}

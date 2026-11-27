@@ -1,0 +1,357 @@
+/* Recipients & review: one calm surface, a real search field, serif names. */
+
+.recipients-layout .recipient-panel {
+  background: var(--surface);
+  background-image: none;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+}
+
+/* The selection card stays pinned without a tinted band or frame. */
+.recipients-layout .selection-aside {
+  background: none;
+  box-shadow: none;
+  margin: 0;
+  padding: 0;
+}
+.recipients-layout .selection-aside > .panel {
+  background: var(--surface);
+  background-image: none;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: none;
+  padding: 14px 16px;
+}
+
+/* Profile card values (place, output, origin, loyalty) use the serif */
+.profile-card .profile-facts dd {
+  font-family: var(--serif-text);
+}
+
+/* Names on the review screen use the serif, like the recipient rows */
+.review-message-layout .review-recipient strong,
+.review-message-layout .composer-recipient strong,
+.review-message-layout .personal-review > strong {
+  font-family: var(--serif);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.review-message-layout .personal-review {
+  padding: 0;
+  border-bottom: 0;
+}
+.review-message-layout .personal-review + .personal-review {
+  margin-top: 18px;
+}
+.review-message-layout .personal-review-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.review-message-layout .personal-review-head strong {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.review-message-layout .personal-review .wa-preview.is-compact {
+  padding: 10px;
+  border-radius: 18px;
+}
+.review-message-layout .personal-review .wa-preview.is-compact .wa-bubble .tpl {
+  max-width: none;
+  width: 100%;
+}
+
+/* Empty selection */
+.recipients-layout .selection-empty {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 2px 0 4px;
+}
+.recipients-layout .selection-empty-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--secondary);
+}
+.recipients-layout .selection-empty strong {
+  display: block;
+  color: var(--ink);
+  font: 500 15px / 1.25 var(--serif);
+}
+.recipients-layout .selection-empty > div {
+  min-width: 0;
+}
+.recipients-layout .selection-empty p {
+  max-width: 34ch;
+  margin: 3px 0 0;
+  color: var(--secondary);
+  font: 400 13px / 1.45 var(--sans);
+}
+
+/* Search */
+.recipients-layout .recipient-tools {
+  padding: 16px 16px 0;
+}
+.recipients-layout .recipient-tools .search-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 48px;
+  margin: 0;
+  padding: 0 6px 0 18px;
+  border: 1px solid #dcd9d0;
+  border-radius: 999px;
+  background: #fbfaf7;
+  box-shadow: none;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    box-shadow 160ms ease;
+}
+.recipients-layout .recipient-tools .search-field:focus-within {
+  border-color: var(--ink);
+  background: #fff;
+  box-shadow: 0 0 0 3px #1d1c1a14;
+}
+.recipients-layout .recipient-tools .search-field-icon {
+  flex-shrink: 0;
+  color: #85827a;
+}
+.recipients-layout .recipient-tools .search-field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text);
+  font: 400 15px / 1 var(--sans);
+  outline: none;
+}
+.recipients-layout .recipient-tools .search-field input::placeholder {
+  color: #85827a;
+}
+.recipients-layout .recipient-tools .search-field .search-clear {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #eceae3;
+  color: var(--secondary);
+  cursor: pointer;
+}
+.recipients-layout .recipient-tools .search-field .search-clear[hidden] {
+  display: none;
+}
+
+/* Group filters and select-all */
+.recipients-layout .filter-chips {
+  margin: 14px -16px 0;
+  padding: 0 16px 18px;
+}
+.recipients-layout .select-all-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 -16px;
+  padding: 14px 16px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  color: var(--secondary);
+}
+.recipients-layout .select-all-row,
+.recipients-layout .select-all-row > label,
+.recipients-layout .select-all-row > label > span,
+.recipients-layout .select-all-row > span {
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.recipients-layout .select-all-row > label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  cursor: pointer;
+}
+.recipients-layout .select-all-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+.recipients-layout .select-all-row > label > span {
+  color: var(--secondary);
+}
+
+/* Rows */
+.recipients-layout .recipient-list {
+  display: grid;
+  padding: 0;
+}
+.recipients-layout .recipient-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 0;
+  margin: 0;
+  padding: 14px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface);
+  box-shadow: none;
+  transition: background-color 160ms ease;
+}
+.recipients-layout .recipient-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 10px;
+}
+.recipients-layout .recipient-row.is-selected {
+  background: #f7f5f0;
+}
+.recipients-layout .recipient-row > .tag {
+  display: none;
+}
+.recipients-layout .recipient-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  cursor: pointer;
+}
+.recipients-layout .recipient-checkbox input[type="checkbox"] {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+.recipients-layout .recipient-checkbox .avatar {
+  flex-shrink: 0;
+}
+.recipients-layout .recipient-checkbox > span {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.recipients-layout .recipient-checkbox strong {
+  color: var(--ink);
+  font: 500 15px / 1.25 var(--serif);
+  letter-spacing: -0.005em;
+  overflow-wrap: anywhere;
+}
+.recipients-layout .recipient-checkbox small {
+  overflow: hidden;
+  color: var(--secondary);
+  font: 400 13px / 1.3 var(--sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Customize */
+.recipients-layout .personalize-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid #dcd9d0;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: none;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.recipients-layout .personalize-button > span {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+}
+.recipients-layout .personalize-button svg {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+}
+.recipients-layout .personalize-button.is-customized {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+.recipients-layout .personalize-button:active {
+  transform: scale(0.97);
+}
+
+@media (max-width: 700px) {
+  .review-message-layout {
+    padding-bottom: 104px;
+  }
+  .review-message-layout .review-recipient-list {
+    max-height: none;
+    overflow: visible;
+  }
+  .review-message-layout .review-recipient strong {
+    font-size: 15px;
+  }
+  .review-message-layout .review-actions {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    z-index: 20;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  .review-message-layout .review-actions .button {
+    width: 100%;
+  }
+  .recipients-layout .recipient-tools {
+    padding: 14px 14px 0;
+  }
+  .recipients-layout .select-all-row {
+    margin: 0 -14px;
+    padding: 12px 14px;
+  }
+  .recipients-layout .filter-chips {
+    margin: 12px -14px 0;
+    padding: 0 14px 18px;
+  }
+  .recipients-layout .recipient-row {
+    padding: 14px 14px;
+  }
+  .recipients-layout .recipient-checkbox strong {
+    font-size: 16px;
+  }
+}

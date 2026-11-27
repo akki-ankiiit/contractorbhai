@@ -1,0 +1,64 @@
+/* Occasion cards: the same grain and corner-glow surface as the Total and Active stat cards,
+   with a tint per occasion. */
+
+.rm-list .rm-card {
+  --occasion-tint: #fbeedf;
+  --occasion-ink: #803e19;
+  --occasion-gradient: linear-gradient(145deg, #fff 24%, #fff8ef 60%, #f8e3ce 100%);
+  background-color: var(--surface);
+  background-image: var(--grain), var(--occasion-gradient);
+  background-size:
+    160px 160px,
+    100% 100%;
+  background-repeat: repeat, no-repeat;
+  border: 0;
+  border-radius: 20px;
+  box-shadow: var(--card-shadow);
+}
+
+.rm-list .rm-card[data-occasion="anniversary"] {
+  --occasion-tint: #f8e6ea;
+  --occasion-ink: #8b364a;
+  --occasion-gradient: linear-gradient(145deg, #fff 24%, #fff4f6 60%, #f3d1d6 100%);
+}
+
+.rm-list .rm-card[data-occasion="child"] {
+  --occasion-tint: #e4eef7;
+  --occasion-ink: #315577;
+  --occasion-gradient: linear-gradient(145deg, #fff 24%, #f2f8fa 60%, #deedf3 100%);
+}
+
+.rm-list .rm-card :is(.rm-photo, .rm-tile) {
+  border: 0;
+}
+
+.rm-list .rm-card .rm-tile,
+.rm-list .rm-card .rm-chip {
+  background: var(--occasion-tint);
+  color: var(--occasion-ink);
+}
+
+.rm-list .rm-card .rm-badge {
+  background: var(--occasion-ink);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.rm-festival,
+.rm-layout .rm-festival {
+  background-color: #fff;
+  background-image: var(--grain), linear-gradient(145deg, #fff 24%, #fff8ef 60%, #f8e3ce 100%);
+  background-size:
+    160px 160px,
+    100% 100%;
+  background-repeat: repeat, no-repeat;
+  box-shadow: var(--card-shadow);
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .rm-list .rm-card,
+  .rm-festival {
+    background-image: var(--occasion-gradient, linear-gradient(145deg, #fff 24%, #fff8ef 60%, #f8e3ce 100%));
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+  }
+}

@@ -1,0 +1,321 @@
+/* A floating glass dock with four destinations and a separate workspace control. */
+@media (max-width: 700px) {
+  .bottom-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    left: max(12px, env(safe-area-inset-left, 0px));
+    right: max(12px, env(safe-area-inset-right, 0px));
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    min-height: 62px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    isolation: isolate;
+  }
+  /* The fade separates the dock from text without turning it into an opaque bar. */
+  .bottom-nav::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -15px -12px calc(-10px - env(safe-area-inset-bottom, 0px));
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      #f2f1ed00 0%,
+      #f2f1ed45 45%,
+      #f2f1edcf 100%
+    );
+  }
+  .bottom-nav-primary,
+  .bottom-nav > .bottom-nav-more {
+    border: 1px solid #ffffffe6;
+    background: linear-gradient(
+      160deg,
+      #ffffffbd 0%,
+      #ffffff5c 48%,
+      #f9fbf3a6 100%
+    );
+    box-shadow:
+      inset 0 2px 2px #fffffff0,
+      inset 0 -1px 2px #ffffffa3,
+      0 0 0 0.5px #858e7c12,
+      0 8px 26px #3c44301a,
+      0 -4px 18px #ffffffa6;
+    backdrop-filter: blur(20px) saturate(1.65);
+    -webkit-backdrop-filter: blur(20px) saturate(1.65);
+  }
+  .bottom-nav-primary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    min-height: 62px;
+    padding: 4px;
+    border-radius: 999px;
+  }
+  .bottom-nav-primary > a,
+  .bottom-nav > .bottom-nav-more {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    min-height: 54px;
+    height: 54px;
+    margin: 0;
+    padding: 4px 7px;
+    border-radius: 999px;
+    color: #555a51;
+    font-family: var(--sans);
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 11px;
+    letter-spacing: 0;
+    text-decoration: none;
+    white-space: nowrap;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .bottom-nav .nav-symbol {
+    display: grid;
+    place-items: center;
+    flex: 0 0 20px;
+    width: 28px;
+    height: 20px;
+    color: #545b4d;
+  }
+  .bottom-nav .nav-symbol > svg {
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .bottom-nav-primary {
+    position: relative;
+    isolation: isolate;
+  }
+  .bottom-nav-primary > .bottom-nav-pill {
+    position: absolute;
+    z-index: -1;
+    top: 4px;
+    bottom: 4px;
+    left: 0;
+    width: var(--pill-w, 0px);
+    border-radius: 999px;
+    pointer-events: none;
+    opacity: var(--pill-o, 0);
+    transform: translateX(var(--pill-x, 0px));
+    background:
+      radial-gradient(120% 90% at 20% 0%, #ffffffcc 0%, #ffffff00 60%),
+      linear-gradient(180deg, #ffffff66 0%, #ffffff29 100%);
+    backdrop-filter: blur(8px) saturate(1.8) brightness(1.04);
+    -webkit-backdrop-filter: blur(8px) saturate(1.8) brightness(1.04);
+    box-shadow:
+      inset 1px 1.5px 1px #ffffffe6,
+      inset -1px -1px 1px #ffffff80,
+      inset 0 0 10px #ffffff40,
+      0 0 0 0.5px #5a604f1f,
+      0 3px 10px #2c32250f;
+    transition:
+      transform 520ms cubic-bezier(0.3, 1.35, 0.5, 1),
+      width 520ms cubic-bezier(0.3, 1.35, 0.5, 1),
+      opacity 200ms ease-out;
+    animation: none;
+  }
+  .bottom-nav-primary > a {
+    isolation: isolate;
+    transition:
+      transform 160ms cubic-bezier(0.23, 1, 0.32, 1),
+      color 200ms ease-out;
+  }
+  .bottom-nav-primary > a.active {
+    color: #1d1d1f;
+    font-weight: 500;
+  }
+  .bottom-nav .nav-symbol {
+    transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .bottom-nav-primary > a.active .nav-symbol {
+    animation: nav-icon-pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes nav-icon-pop {
+    0% {
+      transform: scale(0.8) translateY(2px);
+    }
+    100% {
+      transform: scale(1) translateY(0);
+    }
+  }
+  .bottom-nav-primary > a.active .nav-symbol,
+  .bottom-nav > .bottom-nav-more.active .nav-symbol {
+    color: #242424;
+  }
+  .bottom-nav-primary > a.active .nav-symbol > svg {
+    fill: none;
+    stroke-width: 2;
+  }
+  .bottom-nav .active::before {
+    display: none;
+  }
+  .bottom-nav > .bottom-nav-more {
+    flex: 0 0 54px;
+    width: 54px;
+    height: 54px;
+    min-height: 54px;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .bottom-nav > .bottom-nav-more.active {
+    color: #242424;
+    background: linear-gradient(145deg, #ffffffed, #ffffffa8);
+    box-shadow:
+      inset 0 2px 3px #fff,
+      0 7px 22px #00000014;
+  }
+  .bottom-nav-primary > a:active,
+  .bottom-nav > .bottom-nav-more:active {
+    transform: scale(0.94);
+  }
+  .bottom-nav-primary > a:focus-visible,
+  .bottom-nav > .bottom-nav-more:focus-visible {
+    outline: 2px solid #6c715d;
+    outline-offset: -2px;
+  }
+}
+
+@media (max-width: 360px) {
+  .bottom-nav {
+    left: 9px;
+    right: 9px;
+    gap: 4px;
+  }
+  .bottom-nav-primary {
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+    padding-inline: 3px;
+  }
+  .bottom-nav > .bottom-nav-more {
+    flex-basis: 46px;
+    width: 46px;
+    height: 46px;
+    min-height: 46px;
+  }
+  .bottom-nav-primary > a {
+    padding-inline: 4px;
+    letter-spacing: 0;
+  }
+}
+@media (max-width: 700px) and (hover: hover) and (pointer: fine) {
+  .bottom-nav-primary > a:hover:not(.active) {
+    background: #ffffff59;
+  }
+  .bottom-nav > .bottom-nav-more:hover {
+    background-color: #ffffffe6;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .bottom-nav-primary,
+  .bottom-nav > .bottom-nav-more {
+    background: #fafbf6;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .bottom-nav-primary > a.active,
+  .bottom-nav > .bottom-nav-more.active {
+    background: #e9e9e9;
+  }
+}
+@media (prefers-contrast: more) {
+  .bottom-nav-primary,
+  .bottom-nav > .bottom-nav-more {
+    border-color: #767c6b;
+    background: #fffef8;
+  }
+  .bottom-nav-primary > a,
+  .bottom-nav > .bottom-nav-more {
+    color: #272c23;
+  }
+  .bottom-nav-primary > a.active {
+    outline: 1px solid #6d705c;
+    outline-offset: -1px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav-primary > a,
+  .bottom-nav > .bottom-nav-more {
+    transition: none;
+  }
+  .bottom-nav-primary > a:active,
+  .bottom-nav > .bottom-nav-more:active {
+    transform: none;
+  }
+  .bottom-nav-primary > .bottom-nav-pill {
+    transition: opacity 120ms linear;
+  }
+  .bottom-nav-primary > a.active .nav-symbol {
+    animation: none;
+  }
+}
+
+/* Compact dock: tight spacing with legible icons and labels. */
+@media (max-width: 700px) {
+  .bottom-nav {
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    min-height: 46px;
+  }
+  .bottom-nav-primary {
+    min-height: 46px;
+    padding: 3px;
+  }
+  /* Slightly larger glyphs need the extra row height to stay balanced. */
+  .bottom-nav-primary > a,
+  .bottom-nav > .bottom-nav-more {
+    min-height: 42px;
+    height: 42px;
+    padding: 2px 6px;
+    gap: 2px;
+    font-size: 11px;
+    line-height: 13px;
+  }
+  .bottom-nav .nav-symbol {
+    flex: 0 0 19px;
+    width: 24px;
+    height: 19px;
+  }
+  .bottom-nav .nav-symbol > svg {
+    width: 19px;
+    height: 19px;
+    stroke-width: 1.7;
+  }
+  .bottom-nav-primary > .bottom-nav-pill {
+    top: 3px;
+    bottom: 3px;
+  }
+  .bottom-nav > .bottom-nav-more {
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    min-height: 48px;
+  }
+}
+@media (max-width: 360px) {
+  .bottom-nav > .bottom-nav-more {
+    flex-basis: 44px;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+}

@@ -1,0 +1,9 @@
+old-monk.webp: “Old Monk Rum.jpg” by Pinakpani, via Wikimedia Commons.
+https://commons.wikimedia.org/wiki/File:Old_Monk_Rum.jpg
+CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+Cropped, resized and converted to WebP.
+
+glenfiddich.webp: “GlenfiddichSpecialReserve12Years.jpg” by Pbrundel, via Wikimedia Commons.
+https://commons.wikimedia.org/wiki/File:GlenfiddichSpecialReserve12Years.jpg
+CC BY-SA 3.0: https://creativecommons.org/licenses/by-sa/3.0/
+Resized and converted to WebP.

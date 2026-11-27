@@ -1,0 +1,90 @@
+/* Contractor cards: completion ring in the top-right corner, percentage inside.
+   The arc draws in once on load, then the figure fades in. */
+
+.contractor-card {
+  position: relative;
+}
+
+.contractor-card .card-utilization {
+  margin: 0;
+  padding: 16px 22px 18px;
+  border-top: 0;
+  font-size: var(--text-xs);
+}
+
+.contractor-top-end {
+  display: contents;
+}
+
+.score-ring {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+}
+
+.score-ring svg {
+  width: 46px;
+  height: 46px;
+  display: block;
+  transform: rotate(-90deg);
+}
+
+.score-ring circle {
+  fill: none;
+  stroke-width: 5;
+}
+
+.score-ring-track {
+  stroke: #e8ebe4;
+}
+
+.score-ring-fill {
+  stroke: #2f8f4e;
+  stroke-linecap: round;
+  stroke-dashoffset: var(--ring-offset);
+  animation: score-draw 1100ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+.score-ring > strong {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0;
+  color: #1d1c1a;
+  animation: score-fade 500ms ease-out 700ms both;
+}
+
+@keyframes score-draw {
+  from {
+    stroke-dashoffset: var(--ring-length);
+  }
+  to {
+    stroke-dashoffset: var(--ring-offset);
+  }
+}
+
+@keyframes score-fade {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .score-ring-fill,
+  .score-ring > strong {
+    animation: none;
+  }
+}

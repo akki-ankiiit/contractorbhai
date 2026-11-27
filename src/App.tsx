@@ -3141,11 +3141,11 @@ function ContractorProfile({
           </div>
           <p className="gp-status">
             {ready ? (
-              <strong>Ready to redeem</strong>
+              <strong>Ready</strong>
             ) : (
               <>
                 <strong>{percent}%</strong>
-                <span>{left.toLocaleString("en-IN")} pts to go</span>
+                <span>{left.toLocaleString("en-IN")} more</span>
               </>
             )}
           </p>
@@ -3496,21 +3496,21 @@ function ContractorProfile({
                 </dl>
                 <details className="pt-history">
                   <summary>
-                    <span>Points history</span>
+                    <span>History</span>
                     <span className="pt-toggle" aria-hidden="true">
                       <ChevronDown size={16} />
                     </span>
                   </summary>
                   <div className="pt-cards">
                     <div className="pt-card">
-                      <span>Wishlist points</span>
+                      <span>To get</span>
                       <strong>{wishlistPoints.toLocaleString("en-IN")}</strong>
-                      <small>{gifts.length} gifts wanted</small>
+                      <small>{gifts.length} gifts</small>
                     </div>
                     <div className="pt-card">
-                      <span>Redeemed points</span>
+                      <span>Used</span>
                       <strong>{redeemedPoints.toLocaleString("en-IN")}</strong>
-                      <small>{redeemed.length} gifts received</small>
+                      <small>{redeemed.length} gifts</small>
                     </div>
                   </div>
                   <div className="pt-totals">
@@ -3555,8 +3555,8 @@ function ContractorProfile({
                 </details>
               </section>
               <header className="gx-head">
-                <h2>Gift preferences</h2>
-                <p>How close he is to each gift he wants</p>
+                <h2>Gifts he wants</h2>
+                <p>How close he is to each gift</p>
               </header>
               <div className="gp-grid">
                 {gifts.slice(0, 4).map(renderGiftCard)}
@@ -3599,7 +3599,7 @@ function ContractorProfile({
               )}
               <header className="gx-head">
                 <h2>Redeemed gifts</h2>
-                <p>Tap a gift to see the handover photo</p>
+                <p>Tap a gift to see the photo</p>
               </header>
               <div className="rd-list">
                 {redeemed.map((g) => (

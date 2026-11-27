@@ -13,13 +13,13 @@
 .gx-head h2 {
   margin: 0;
   color: var(--ink);
-  font: 400 22px / 1.2 var(--serif);
+  font: 400 20px / 1.2 var(--serif);
   letter-spacing: -0.01em;
 }
 .gx-head p {
-  margin: 4px 0 0;
+  margin: 6px 0 0;
   color: var(--secondary);
-  font: 400 14px / 1.4 var(--sans);
+  font: 400 13px / 1.4 var(--sans);
 }
 
 /* Shared card surface */
@@ -39,7 +39,7 @@
   display: grid;
   gap: 20px;
   margin: 8px 0 0;
-  padding: 22px 22px 20px;
+  padding: 24px 24px 0;
   border-radius: 22px;
   background-color: var(--surface);
   background-image: var(--grain),
@@ -53,46 +53,45 @@
 /* Three figures in one row: the balance leads, the two counts follow. */
 .pt-top {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
-  align-items: end;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
   margin: 0;
 }
 .pt-top > div {
   display: grid;
-  gap: 6px;
+  align-content: start;
+  gap: 8px;
   min-width: 0;
+  padding: 2px 0;
 }
 .pt-top > div + div {
-  padding-left: 16px;
+  padding-left: 20px;
   border-left: 1px solid #1d1c1a14;
 }
 .pt-top dt {
   color: var(--secondary);
-  font: 400 13px / 1.2 var(--sans);
+  font: 400 12px / 1.2 var(--sans);
 }
 .pt-top dd {
   margin: 0;
   color: var(--ink);
-  font: 400 24px / 1 var(--serif);
+  font: 400 22px / 1 var(--serif);
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
 }
-.pt-top .pt-top-main dd {
-  font-size: 32px;
-  letter-spacing: -0.02em;
-}
+
 
 /* Inside the dropdown: two point totals, then the ledger. */
 .pt-cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  padding: 0 22px 14px;
+  gap: 12px;
+  padding: 0 24px 16px;
 }
 .pt-card {
   display: grid;
   gap: 4px;
-  padding: 12px 14px;
+  padding: 14px 16px;
   border-radius: 14px;
   background: #ffffffcc;
   box-shadow: inset 0 0 0 1px #1d1c1a14;
@@ -103,7 +102,7 @@
 }
 .pt-card > strong {
   color: var(--ink);
-  font: 400 20px / 1.1 var(--serif);
+  font: 400 22px / 1.1 var(--serif);
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
 }
@@ -114,7 +113,7 @@
 
 /* History: one quiet row that opens into a dated ledger. */
 .pt-history {
-  margin: 0 -22px -20px;
+  margin: 0 -24px;
   border-top: 1px solid #1d1c1a14;
 }
 .pt-history > summary {
@@ -122,9 +121,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 18px 12px 22px;
+  padding: 14px 24px;
   color: var(--ink);
-  font: 500 14px / 1.2 var(--sans);
+  font: 400 14px / 1.2 var(--sans);
   list-style: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -154,34 +153,42 @@
 }
 .pt-totals {
   display: flex;
-  gap: 16px;
-  padding: 0 22px 10px;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 0 24px 14px;
   color: var(--secondary);
   font: 400 12px / 1.2 var(--sans);
 }
+.pt-totals > span {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #ffffffb3;
+  box-shadow: inset 0 0 0 1px #1d1c1a14;
+}
 .pt-totals strong {
   color: var(--ink);
-  font-weight: 500;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
 }
 .pt-list {
   display: grid;
   margin: 0;
-  padding: 0 22px 14px;
+  padding: 0 24px 16px;
   list-style: none;
 }
 .pt-list li {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) auto;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
-  padding: 10px 0;
+  padding: 12px 0;
   border-top: 1px solid #1d1c1a0f;
 }
 .pt-icon {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   background: #f3f2ee;
   color: var(--secondary);
@@ -208,7 +215,7 @@
 }
 .pt-amount {
   color: var(--ink);
-  font: 500 13px / 1 var(--sans);
+  font: 400 13px / 1 var(--sans);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -224,21 +231,21 @@
 /* ---------- Gift preferences ---------- */
 .gp-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 14px;
 }
 .gp-card {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 8px;
+  padding: 10px;
 }
 /* The product sits in a small inset window, not edge to edge. */
 .gp-photo {
   position: relative;
-  aspect-ratio: 5 / 4;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: 14px;
   background: #f4f3ef;
 }
 .gp-photo img {
@@ -249,19 +256,19 @@
 }
 .gp-flag {
   position: absolute;
-  top: 8px;
-  left: 8px;
+  top: 10px;
+  left: 10px;
   padding: 4px 8px;
   border-radius: 999px;
   background: #2f8f4e;
   color: #fff;
-  font: 500 11px / 1 var(--sans);
+  font: 400 11px / 1 var(--sans);
 }
 .gp-body {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 12px 6px 6px;
+  padding: 12px 4px 4px;
 }
 .gp-body h3 {
   margin: 0;
@@ -277,8 +284,8 @@
   font: 400 12px / 1.2 var(--sans);
 }
 .gp-meter {
-  height: 5px;
-  margin-top: 4px;
+  height: 4px;
+  margin-top: 6px;
   overflow: hidden;
   border-radius: 999px;
   background: #eeede8;
@@ -303,7 +310,8 @@
 }
 .gp-status strong {
   color: var(--ink);
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 .gp-card.is-ready .gp-status strong {
@@ -320,7 +328,7 @@
   grid-template-columns: 56px minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
-  padding: 10px 12px 10px 10px;
+  padding: 10px 14px 10px 10px;
   list-style: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -342,26 +350,26 @@
 }
 .rd-text {
   display: grid;
-  gap: 5px;
+  gap: 6px;
   min-width: 0;
 }
 .rd-text strong {
   overflow: hidden;
   color: var(--ink);
-  font: 400 17px / 1.2 var(--serif);
+  font: 400 16px / 1.2 var(--serif);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .rd-text time {
   color: var(--secondary);
-  font: 400 13px / 1.2 var(--sans);
+  font: 400 12px / 1.2 var(--sans);
 }
 /* A round control so the row reads as something you can open. */
 .rd-toggle {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   background: #f3f2ee;
   color: var(--ink);
@@ -393,10 +401,10 @@
 .rd-photo figcaption {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   padding: 10px 4px 2px;
   color: var(--secondary);
-  font: 400 13px / 1.35 var(--sans);
+  font: 400 12px / 1.35 var(--sans);
 }
 .rd-item[open] .rd-photo {
   animation: rd-reveal 260ms cubic-bezier(0.23, 1, 0.32, 1);
@@ -520,7 +528,23 @@
 @media (max-width: 700px) {
   .gp-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 14px;
+  }
+  .pt-summary {
+    padding: 20px 16px 0;
+  }
+  .pt-history {
+    margin: 0 -20px;
+  }
+  .pt-history > summary,
+  .pt-totals,
+  .pt-list,
+  .pt-cards {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  .pt-top dd {
+    font-size: 22px;
   }
   .aw-list {
     grid-template-columns: minmax(0, 1fr);
@@ -563,7 +587,7 @@
 /* Gift preferences: four cards first, the rest previewed behind a blur. */
 .gp-tail {
   position: relative;
-  height: 180px;
+  height: 250px;
   margin-top: 12px;
   overflow: hidden;
   border-radius: 18px;

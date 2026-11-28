@@ -6517,7 +6517,6 @@ function VoiceMode({
   const [demo, setDemo] = useState(false);
   const [keywords, setKeywords] = useState<string[]>([]);
   const demoTimers = useRef<number[]>([]);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
   const demoIndex = useRef(0);
   const clearDemo = () => {
     demoTimers.current.forEach((t) => window.clearTimeout(t));
@@ -6563,48 +6562,34 @@ function VoiceMode({
   };
   const speechSupported =
     "SpeechRecognition" in window || "webkitSpeechRecognition" in window;
-  const speak = async (text: string) => {
-    audioRef.current?.pause();
-    audioRef.current = null;
-
-    setState("speaking");
-
-    try {
-      const response = await fetch("http://127.0.0.1:8765/tts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text }),
-      });
-
-      if (!response.ok) {
-        throw new Error(`Kokoro server returned ${response.status}`);
-      }
-
-      const audioBlob = await response.blob();
-      const audioUrl = URL.createObjectURL(audioBlob);
-      const audio = new Audio(audioUrl);
-      audioRef.current = audio;
-
-      const finish = () => {
-        URL.revokeObjectURL(audioUrl);
-        if (audioRef.current === audio) {
-          audioRef.current = null;
-          setCaption("");
-          setState("listening");
-          setRound((r) => r + 1);
-        }
-      };
-
-      audio.onended = finish;
-      audio.onerror = finish;
-
-      await audio.play();
-    } catch (error) {
-      console.error("Kokoro TTS failed:", error);
-      setCaption("I couldn't generate speech. Please try again.");
+  const speak = (text: string) => {
+    if (!("speechSynthesis" in window)) {
       setState("listening");
       setRound((r) => r + 1);
+      return;
     }
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-IN";
+    u.rate = 1.02;
+    let done = false;
+    let watchdog = 0;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(watchdog);
+      setCaption("");
+      setState("listening");
+      setRound((r) => r + 1);
+    };
+    u.onend = finish;
+    u.onerror = finish;
+    watchdog = window.setTimeout(() => {
+      speechSynthesis.cancel();
+      finish();
+    }, 4000 + text.length * 90);
+    speechSynthesis.cancel();
+    setState("speaking");
+    speechSynthesis.speak(u);
   };
   useEffect(() => {
     if (state === "thinking") return;
@@ -6680,8 +6665,6 @@ function VoiceMode({
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = overflow;
       demoTimers.current.forEach((t) => window.clearTimeout(t));
-      audioRef.current?.pause();
-      audioRef.current = null;
       if ("speechSynthesis" in window) speechSynthesis.cancel();
     };
   }, []);
@@ -6726,8 +6709,6 @@ function VoiceMode({
           aria-label={muted ? "Turn mic on" : "Turn mic off"}
           aria-pressed={muted}
           onClick={() => {
-            audioRef.current?.pause();
-            audioRef.current = null;
             if ("speechSynthesis" in window) speechSynthesis.cancel();
             setCaption("");
             setState("listening");

@@ -3,6 +3,7 @@ import React, {
   useContext,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -35,6 +36,7 @@ import {
   Shirt,
   Ruler,
   Footprints,
+  Package,
   PersonStanding,
   ShieldCheck,
   SlidersHorizontal,
@@ -73,6 +75,8 @@ import {
   Trophy,
   Camera,
   Plus,
+  Circle,
+  CalendarPlus,
   Images,
   Image as ImageIcon,
   Paperclip,
@@ -117,6 +121,7 @@ import {
 } from "./domain";
 import type { MessageContent, MessageDraft, DemoDelivery } from "./domain";
 import frames from "./source-frames.json";
+import { answerFromData } from "./tejas-answers";
 import {
   composeMessage,
   GREETINGS,
@@ -151,6 +156,7 @@ import "./gifts.css";
 import "./profile-edit.css";
 import "./account.css";
 import "./tejas-chat.css";
+import "./home-today.css";
 
 // The prototype has one complete profile; directory entries open that demo.
 const completeProfilePath = "/contractor/mukesh";
@@ -237,10 +243,47 @@ type Workspace = {
   setFavorites: React.Dispatch<React.SetStateAction<string[]>>;
   delivery: DemoDelivery | null;
   setDelivery: React.Dispatch<React.SetStateAction<DemoDelivery | null>>;
-  toast: (message: string) => void;
+  toast: (message: string, action?: ToastAction) => void;
   birthdayName: string;
   setBirthdayName: React.Dispatch<React.SetStateAction<string>>;
+  plans: Plan[];
+  setPlans: React.Dispatch<React.SetStateAction<Plan[]>>;
+  doneWishes: string[];
+  setDoneWishes: React.Dispatch<React.SetStateAction<string[]>>;
+  openSchedule: (initial?: Partial<Plan>) => void;
 };
+type PlanKind = "visit" | "call";
+type Plan = {
+  id: string;
+  contractorId: string;
+  kind: PlanKind;
+  date: string;
+  time: string;
+  note: string;
+  done: boolean;
+  doneOn?: string;
+  archived?: boolean;
+};
+type ToastAction = { label: string; run: () => void };
+// The prototype's fixture day, shared with Reminders (2 June 2026).
+const TODAY = "2026-06-02";
+const isoDate = (year: number, month: number, day: number) =>
+  `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+const planDateLabel = (iso: string) =>
+  new Date(`${iso}T00:00`).toLocaleDateString("en-IN", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
+const formatTime = (time: string) => {
+  const [h, m] = time.split(":").map(Number);
+  return new Date(2026, 0, 1, h, m).toLocaleTimeString("en-IN", {
+    hour: "numeric",
+    minute: "2-digit",
+  });
+};
+const sortPlans = (a: Plan, b: Plan) =>
+  `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`);
 const Ctx = createContext<Workspace>(null!);
 const useWorkspace = () => useContext(Ctx);
 function WhatsAppIcon({ size = 24 }: { size?: number }) {
@@ -315,23 +358,24 @@ function Avatar({
   index,
   name,
   size = "medium",
+  decorative = false,
 }: {
   index?: number | string;
   name: string;
   size?: string;
+  decorative?: boolean;
 }) {
   return index !== undefined ? (
     <img
       className={`avatar ${size}`}
       src={asset(index)}
-      alt={titleCase(name)}
+      alt={decorative ? "" : titleCase(name)}
       loading="lazy"
     />
   ) : (
     <span className={`avatar initials ${size}`} aria-hidden="true">
       {name
-        .replace(/[“”]/g, "")
-        .split(/\s|&/)
+        .split(/[^\p{L}]+/u)
         .filter(Boolean)
         .slice(0, 2)
         .map((s) => s[0])
@@ -387,14 +431,16 @@ function PageTitle({
   title,
   description,
   children,
+  className = "",
 }: {
   eyebrow?: string;
   title: string;
   description?: string;
   children?: ReactNode;
+  className?: string;
 }) {
   return (
-    <div className="page-title">
+    <div className={`page-title ${className}`.trim()}>
       <div>
         {eyebrow && <p className="eyebrow">{eyebrow}</p>}
         <h1>{title}</h1>
@@ -494,6 +540,7 @@ function Modal({
     const element = ref.current;
     const trigger = document.activeElement;
     element?.showModal();
+    element?.querySelector<HTMLElement>(".modal-head h2")?.focus({ preventScroll: true });
     return () => {
       element?.close();
       if (trigger instanceof HTMLElement && trigger.isConnected)
@@ -511,7 +558,7 @@ function Modal({
       }}
     >
       <div className="modal-head">
-        <h2>{title}</h2>
+        <h2 tabIndex={-1}>{title}</h2>
         {actions ? (
           <div className="modal-head-actions">
             {actions}
@@ -614,9 +661,11 @@ function FavoriteButton({ id }: { id: string }) {
 const navigation = [
   { path: "/overview", label: "Overview", icon: House },
   { path: "/contractors", label: "Contractors", icon: Users },
-  { path: "/reminders", label: "Reminders", icon: CalendarClock },
-  { path: "/favorites", label: "Favorites", icon: Star },
+  { path: "/todo", label: "To do", icon: ClipboardList },
+  { path: "/tejas", label: "Ask Tejas", icon: MessageCircle },
 ];
+// The phone dock keeps three destinations; To do is reached from Home and More.
+const dockNavigation = navigation.filter((n) => n.path !== "/todo");
 
 function App() {
   const route = useRoute();
@@ -636,20 +685,30 @@ function App() {
     "birthday-recipient",
     "RAJIV BHAIYA",
   );
+  const [plans, setPlans] = useSaved<Plan[]>("plans", []);
+  const [doneWishes, setDoneWishes] = useSaved<string[]>("done-wishes", []);
+  const [scheduleDraft, setScheduleDraft] = useState<Partial<Plan> | null>(
+    null,
+  );
   const [toastText, setToastText] = useState("");
+  const [toastAction, setToastAction] = useState<ToastAction | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [profileEdit, setProfileEdit] = useState(false);
   useEffect(() => setProfileEdit(false), [route.path]);
   const [mobileMore, setMobileMore] = useState(false);
+  const [tejasHistory, setTejasHistory] = useState(false);
 
   const [query, setQuery] = useState("");
   useEffect(() => writeStored("draft:" + draft.kind, draft), [draft]);
-  const toast = (message: string) => setToastText(message);
+  const toast = (message: string, action?: ToastAction) => {
+    setToastText(message);
+    setToastAction(action ?? null);
+  };
   useEffect(() => {
     if (!toastText) return;
-    const t = setTimeout(() => setToastText(""), 4000);
+    const t = setTimeout(() => setToastText(""), toastAction ? 6000 : 4000);
     return () => clearTimeout(t);
-  }, [toastText]);
+  }, [toastText, toastAction]);
   useEffect(() => {
     const profileSectionChange =
       previousPath.current === route.path &&
@@ -660,6 +719,7 @@ function App() {
       document.getElementById("main")?.focus({ preventScroll: true });
     }
     setMobileMore(false);
+    setTejasHistory(false);
     document.title = `${route.path.includes("contractor/") ? "Contractor profile" : ["/compose", "/recipients", "/success"].includes(route.path) ? "Messages" : route.path === "/account" ? "Your profile" : navigation.find((n) => route.path === n.path)?.label || "Design review"} · ContractorBhai`;
   }, [route.hash]);
   useEffect(() => {
@@ -682,7 +742,9 @@ function App() {
         ? "Your profile"
         : route.path === "/tejas"
           ? "Ask Tejas"
-          : navigation.find((n) => n.path === route.path)?.label ||
+          : route.path === "/reminders"
+            ? "Reminders"
+            : navigation.find((n) => n.path === route.path)?.label ||
           "Design review";
   const messageFlow = ["/compose", "/recipients", "/success"].includes(
     route.path,
@@ -713,7 +775,9 @@ function App() {
         ? `/reminders?tab=${route.params.get("kind") === "festival" ? "festivals" : "birthdays"}`
         : route.path === "/success"
           ? "/reminders"
-          : "/overview";
+          : route.path === "/tejas" && route.params.get("session")
+            ? "/todo"
+            : "/overview";
   const mobileActive = profileView
     ? "/contractors"
     : messageFlow
@@ -753,6 +817,11 @@ function App() {
         toast,
         birthdayName,
         setBirthdayName,
+        plans,
+        setPlans,
+        doneWishes,
+        setDoneWishes,
+        openSchedule: (initial = {}) => setScheduleDraft(initial),
       }}
     >
       <a
@@ -827,7 +896,7 @@ function App() {
                 <a
                   className="mobile-back"
                   href={`#${mobileBack}`}
-                  aria-label={`Back to ${profileView ? "contractors" : route.path === "/recipients" ? "message editor" : messageFlow ? "reminders" : "home"}`}
+                  aria-label={`Back to ${profileView ? "contractors" : route.path === "/recipients" ? "message editor" : messageFlow ? "reminders" : mobileBack === "/todo" ? "to do" : "home"}`}
                 >
                   <ArrowLeft size={22} />
                 </a>
@@ -835,8 +904,13 @@ function App() {
               </div>
             ) : (
               <a className="mobile-brand" href="#/overview">
+                {rm.photo ? (
+                  <img className="avatar small" src={rm.photo} alt="" />
+                ) : (
+                  <Avatar index={0} name={rm.name} size="small" />
+                )}
                 <span>
-                  ContractorBhai<small>Raipur, Chhattisgarh</small>
+                  {rm.name}<small>Raipur, Chhattisgarh</small>
                 </span>
               </a>
             )}
@@ -850,7 +924,20 @@ function App() {
                 <span>Search workspace</span>
                 <kbd>⌘ K</kbd>
               </button>
-              {profileView ? (
+              {route.path === "/tejas" ? (
+                <>
+                  <IconButton
+                    icon={History}
+                    label="Chat history"
+                    onClick={() => setTejasHistory(true)}
+                  />
+                  <IconButton
+                    icon={Plus}
+                    label="New chat"
+                    onClick={() => go(`/tejas?new=${Date.now()}`)}
+                  />
+                </>
+              ) : profileView ? (
                 <IconButton
                   icon={PenLine}
                   label="Edit profile"
@@ -896,6 +983,10 @@ function App() {
                 editOpen={profileEdit}
                 onEditClose={() => setProfileEdit(false)}
               />
+            ) : route.path === "/todo" ||
+              (route.path === "/reminders" &&
+                route.params.get("tab") === "todo") ? (
+              <Reminders key="todo" initialTab="todo" />
             ) : route.path === "/reminders" ? (
               <Reminders
                 key={route.params.get("tab") || "birthdays"}
@@ -922,7 +1013,11 @@ function App() {
                 sourceCount={route.params.get("reference")}
               />
             ) : route.path === "/tejas" ? (
-              <TejasChat />
+              <TejasChat
+                key={`${route.params.get("session") ?? ""}|${route.params.get("chat") ?? ""}|${route.params.get("new") ?? ""}`}
+                session={route.params.get("session") ?? undefined}
+                chat={route.params.get("chat") ?? undefined}
+              />
             ) : route.path === "/account" ? (
               <Account />
             ) : route.path === "/review" ? (
@@ -944,7 +1039,7 @@ function App() {
         <nav className="bottom-nav" aria-label="Mobile navigation">
           <div className="bottom-nav-primary" ref={dockRef}>
             <span className="bottom-nav-pill" aria-hidden="true" />
-            {[...navigation.slice(0, 3), navigation[3]].map((n) => (
+            {dockNavigation.map((n) => (
               <a
                 key={n.path}
                 href={`#${n.path}`}
@@ -977,10 +1072,28 @@ function App() {
             <span>More</span>
           </button>
         </nav>
+        {scheduleDraft && (
+          <ScheduleSheet
+            initial={scheduleDraft}
+            onClose={() => setScheduleDraft(null)}
+          />
+        )}
         {toastText && (
           <div role="status" className="toast">
             <CheckCircle2 size={18} />
             {toastText}
+            {toastAction && (
+              <button
+                type="button"
+                className="toast-action"
+                onClick={() => {
+                  toastAction.run();
+                  setToastText("");
+                }}
+              >
+                {toastAction.label}
+              </button>
+            )}
             <button
               aria-label="Dismiss notification"
               onClick={() => setToastText("")}
@@ -988,6 +1101,12 @@ function App() {
               <X size={16} />
             </button>
           </div>
+        )}
+        {tejasHistory && (
+          <TejasHistory
+            activeId={route.params.get("chat")}
+            onClose={() => setTejasHistory(false)}
+          />
         )}
         {searchOpen && (
           <Modal
@@ -1015,26 +1134,39 @@ function App() {
           <Modal title="Your workspace" onClose={() => setMobileMore(false)}>
             <div className="modal-body workspace">
               <div className="workspace-profile">
-                <Avatar index={0} name="Natwar Jha" size="large" />
+                <Avatar index={0} name={rm.name} size="large" />
                 <div>
-                  <strong>Natwar Jha</strong>
-                  <span>Regional Manager · North Zone</span>
+                  <strong>{rm.name}</strong>
+                  <span>
+                    {rm.role} · {rm.zone}
+                  </span>
                 </div>
               </div>
               <dl className="workspace-stats">
-                <div>
-                  <dt>Contractors</dt>
-                  <dd>{contractors.length}</dd>
-                </div>
                 <div>
                   <dt>Req. Target</dt>
                   <dd>15L+</dd>
                 </div>
                 <div>
-                  <dt>Pending</dt>
+                  <dt>Pending Tasks</dt>
                   <dd>2</dd>
                 </div>
               </dl>
+              <button
+                type="button"
+                className="workspace-tejas"
+                onClick={() => {
+                  setMobileMore(false);
+                  go("/tejas");
+                }}
+              >
+                <TejasOrb size="small" />
+                <span className="workspace-nav-text">
+                  <strong>Ask Tejas</strong>
+                  <small>Quick answers about your accounts</small>
+                </span>
+                <ChevronRight size={18} aria-hidden="true" />
+              </button>
               <nav className="workspace-nav" aria-label="Workspace">
                 {(
                   [
@@ -1045,16 +1177,16 @@ function App() {
                       path: "/contractors",
                     },
                     {
+                      label: "To do",
+                      note: "Visits, calls and occasions",
+                      icon: ClipboardList,
+                      path: "/todo",
+                    },
+                    {
                       label: "Reminders",
                       note: "Birthdays and festivals",
                       icon: CalendarClock,
                       path: "/reminders",
-                    },
-                    {
-                      label: "Ask Tejas",
-                      note: "Quick answers about your accounts",
-                      icon: MessageCircle,
-                      path: "/tejas",
                     },
                     {
                       label: "Profile",
@@ -1067,7 +1199,6 @@ function App() {
                   <button
                     key={item.path}
                     type="button"
-                    className={item.path === "/tejas" ? "is-accent" : ""}
                     onClick={() => {
                       setMobileMore(false);
                       go(item.path);
@@ -1100,11 +1231,6 @@ const meetingPurposes = [
   "Festival greetings",
   "Price discussion",
 ];
-function meetingPurpose(c: Contractor) {
-  if (c.purpose) return c.purpose;
-  const seed = [...c.id].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
-  return meetingPurposes[seed % meetingPurposes.length];
-}
 function ContractorCard({ person: c }: { person: Contractor }) {
   return (
     <article className="contractor-card">
@@ -1185,17 +1311,1016 @@ function ContractorCard({ person: c }: { person: Contractor }) {
         </div>
       </div>
       <div className="contractor-footer">
-        <div className="contractor-footer-info">
-          <span>
-            <Clock size={13} />
-            Last meeting · {c.meeting}
-          </span>
-          <p>{meetingPurpose(c)}</p>
-        </div>
+        <dl className="contractor-dates">
+          <div>
+            <dt>Last meeting</dt>
+            <dd>{c.meeting ?? "–"}</dd>
+          </div>
+          <div>
+            <dt>Last order</dt>
+            <dd>{c.lastOrder ?? "–"}</dd>
+          </div>
+        </dl>
         <FavoriteButton id={c.id} />
       </div>
       <span className="sr-only">Premium Regional</span>
     </article>
+  );
+}
+type TodoAction = {
+  label: string;
+  ariaLabel: string;
+  icon: LucideIcon | typeof WhatsAppIcon;
+  href?: string;
+  external?: boolean;
+  onClick?: () => void;
+};
+type TodoSwipe = {
+  label: string;
+  icon: LucideIcon;
+  tone: "danger" | "info" | "success";
+  run: () => void;
+};
+type TodoItem = {
+  key: string;
+  kind: PlanKind | "wish" | "festival";
+  icon: LucideIcon;
+  name: string;
+  image?: number | string;
+  profileHref?: string;
+  label: string;
+  when: string;
+  meta: string;
+  overdue?: boolean;
+  done: boolean;
+  toggle: () => void;
+  tags: { text: string; tone?: "accent" | "plain" }[];
+  facts: { label: string; value: string }[];
+  actions: TodoAction[];
+  edit?: () => void;
+  session: string;
+  swipe?: { left?: TodoSwipe; right?: TodoSwipe };
+};
+// Prototype fixture: the supplied profiles carry no phone numbers, so calls
+// dial a stable demo number per contractor.
+const contractorPhone = (id: string) => {
+  const n = [...id].reduce((sum, ch) => (sum * 31 + ch.charCodeAt(0)) % 1e5, 7);
+  return `+91 98${String(n % 1000).padStart(3, "0")} ${String(n).padStart(5, "0")}`;
+};
+const festivalTodos = [
+  {
+    key: "festival-diwali",
+    name: "Diwali",
+    date: "2026-11-02",
+    image: 77,
+    note: "Greetings to all contractors",
+  },
+];
+const tejasSessionHref = (session: string) =>
+  `#/tejas?session=${encodeURIComponent(session)}`;
+function useStartWish() {
+  const { setBirthdayName, setDraft } = useWorkspace();
+  return (name: string) => {
+    setBirthdayName(name);
+    setDraft((d) => ({
+      ...initialDraft,
+      personal: d.personal,
+      text: composeMessage("birthday", initialDraft, name),
+    }));
+    go("/compose?kind=birthday");
+  };
+}
+function usePlanItem() {
+  const { setPlans, openSchedule, toast } = useWorkspace();
+  return (p: Plan, showDate = false): TodoItem => {
+    const c = contractors.find((x) => x.id === p.contractorId);
+    const name = titleCase(c?.name ?? "Contractor");
+    const visit = p.kind === "visit";
+    const label = visit ? "Visit" : "Call";
+    const overdue = !p.done && !p.archived && p.date < TODAY;
+    const day = p.date === TODAY ? "Today" : planDateLabel(p.date);
+    const when = p.archived
+      ? "Needs a new time"
+      : overdue
+        ? `Overdue · ${day}`
+        : showDate && p.date !== TODAY
+          ? `${day}, ${formatTime(p.time)}`
+          : formatTime(p.time);
+    const phone = contractorPhone(p.contractorId);
+    const call: TodoAction = {
+      label: "Call",
+      ariaLabel: `Call ${name}, ${phone}`,
+      icon: Phone,
+      href: `tel:${phone.replace(/\s/g, "")}`,
+    };
+    const directions: TodoAction = {
+      label: "Directions",
+      ariaLabel: `Directions to ${name}${c?.place ? `, ${c.place}` : ""}`,
+      icon: MapPin,
+      href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c?.place ?? name)}`,
+      external: true,
+    };
+    const facts = [
+      { label: "When", value: `${day}, ${formatTime(p.time)}` },
+      { label: "Purpose", value: p.note || (visit ? "Site visit" : "Catch-up call") },
+      visit
+        ? { label: "Where", value: c?.place ?? "—" }
+        : { label: "Phone", value: phone },
+      { label: "Last meeting", value: c?.meeting ?? "—" },
+    ];
+    const tags = [
+      c?.grade && { text: c.grade, tone: "accent" as const },
+      c?.tier && { text: c.tier, tone: "plain" as const },
+      c?.regional && { text: c.regional },
+    ].filter((t): t is { text: string; tone?: "accent" | "plain" } => !!t);
+    return {
+      key: p.id,
+      kind: p.kind,
+      icon: visit ? MapPin : Phone,
+      name,
+      image: c?.image,
+      profileHref: c ? `#/contractor/${c.id}` : undefined,
+      label,
+      when,
+      meta: [label, p.note || (visit ? c?.place : undefined)]
+        .filter(Boolean)
+        .join(" · "),
+      overdue,
+      done: p.done,
+      toggle: () =>
+        setPlans((list) =>
+          list.map((x) =>
+            x.id === p.id
+              ? { ...x, done: !x.done, doneOn: x.done ? undefined : TODAY }
+              : x,
+          ),
+        ),
+      tags,
+      facts,
+      actions: visit ? [call, directions] : [call],
+      edit: () => openSchedule({ id: p.id }),
+      session: `plan:${p.id}`,
+      swipe: {
+        left: {
+          label: "Delete",
+          icon: Trash2,
+          tone: "danger",
+          run: () => {
+            setPlans((list) => list.filter((x) => x.id !== p.id));
+            toast(`${label} with ${name} deleted`, {
+              label: "Undo",
+              run: () =>
+                setPlans((list) =>
+                  list.some((x) => x.id === p.id) ? list : [...list, p],
+                ),
+            });
+          },
+        },
+        right: {
+          label: "Reschedule",
+          icon: CalendarClock,
+          tone: "info",
+          run: () => {
+            setPlans((list) =>
+              list.map((x) => (x.id === p.id ? { ...x, archived: true } : x)),
+            );
+            openSchedule({ id: p.id });
+          },
+        },
+      },
+    };
+  };
+}
+const prefersReducedMotion = () =>
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+// Slides list items from their old position to their new one whenever the
+// order changes, so a completed task visibly travels to the bottom.
+function useFlipList<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const tops = useRef(new Map<string, number>());
+  const order = useRef("");
+  useLayoutEffect(() => {
+    const list = ref.current;
+    if (!list) return;
+    const next = new Map<string, number>();
+    const reduce = prefersReducedMotion();
+    const children = Array.from(list.children) as HTMLElement[];
+    // Only a re-order slides rows; opening a row must not trigger it.
+    const nextOrder = children.map((c) => c.dataset.key).join("|");
+    const reordered = order.current !== "" && order.current !== nextOrder;
+    order.current = nextOrder;
+    for (const child of children) {
+      const key = child.dataset.key;
+      if (!key) continue;
+      const top = child.offsetTop;
+      next.set(key, top);
+      const before = tops.current.get(key);
+      if (
+        reordered &&
+        !reduce &&
+        before !== undefined &&
+        Math.abs(before - top) > 2
+      ) {
+        child.animate(
+          [
+            { transform: `translateY(${before - top}px)` },
+            { transform: "translateY(0)" },
+          ],
+          { duration: 560, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+        );
+      }
+    }
+    tops.current = next;
+  });
+  return ref;
+}
+function TodoRow({
+  item,
+  expanded,
+  onExpand,
+}: {
+  item: TodoItem;
+  expanded: boolean;
+  onExpand: () => void;
+}) {
+  const KindIcon = item.icon;
+  const row = useRef<HTMLLIElement>(null);
+  const surface = useRef<HTMLDivElement>(null);
+  const drag = useRef<{
+    x: number;
+    y: number;
+    dx: number;
+    t: number;
+    v: number;
+    active: boolean;
+  } | null>(null);
+  const dragged = useRef(false);
+  // While the tick animation plays the card already looks done; the list
+  // only re-sorts once it has finished.
+  const [completing, setCompleting] = useState(false);
+  const done = item.done || completing;
+  const bodyId = `todo-body-${item.key}`;
+  const complete = () => {
+    if (completing) return;
+    if (item.done) return item.toggle();
+    setCompleting(true);
+    window.setTimeout(
+      () => {
+        item.toggle();
+        setCompleting(false);
+      },
+      prefersReducedMotion() ? 150 : 850,
+    );
+  };
+  const settle = (to: number, after?: () => void) => {
+    const el = surface.current;
+    if (!el) return;
+    el.style.transition = "transform 260ms cubic-bezier(0.22, 1, 0.36, 1)";
+    el.style.transform = to ? `translateX(${to}px)` : "";
+    window.setTimeout(() => {
+      after?.();
+      if (!surface.current) return;
+      surface.current.style.transition = "";
+      surface.current.style.transform = "";
+      row.current?.removeAttribute("data-dir");
+      row.current?.removeAttribute("data-tone");
+    }, 240);
+  };
+  const onPointerDown = (e: React.PointerEvent) => {
+    dragged.current = false;
+    if (!item.swipe || e.button !== 0) return;
+    drag.current = {
+      x: e.clientX,
+      y: e.clientY,
+      dx: 0,
+      t: e.timeStamp,
+      v: 0,
+      active: false,
+    };
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    const d = drag.current;
+    const el = surface.current;
+    if (!d || !el || !row.current) return;
+    const mx = e.clientX - d.x;
+    const my = e.clientY - d.y;
+    if (!d.active) {
+      if (Math.abs(my) > 10 && Math.abs(my) > Math.abs(mx)) {
+        drag.current = null;
+        return;
+      }
+      if (Math.abs(mx) < 8) return;
+      d.active = true;
+      dragged.current = true;
+      el.setPointerCapture(e.pointerId);
+      el.style.transition = "none";
+    }
+    d.v = (mx - d.dx) / Math.max(1, e.timeStamp - d.t);
+    d.dx = mx;
+    d.t = e.timeStamp;
+    const action = mx > 0 ? item.swipe?.right : item.swipe?.left;
+    // A direction with no action resists, like the end of a list.
+    const shown = action ? mx : Math.sign(mx) * Math.min(28, Math.abs(mx) * 0.25);
+    row.current.dataset.dir = mx > 0 ? "right" : "left";
+    row.current.dataset.tone = action?.tone ?? "";
+    row.current.style.setProperty(
+      "--swipe",
+      action
+        ? Math.min(1, Math.abs(mx) / (el.offsetWidth * 0.35)).toFixed(3)
+        : "0",
+    );
+    el.style.transform = `translateX(${shown}px)`;
+  };
+  const onPointerEnd = () => {
+    const d = drag.current;
+    drag.current = null;
+    const el = surface.current;
+    if (!d?.active || !el || !item.swipe) return;
+    const width = el.offsetWidth;
+    const dir = Math.sign(d.dx);
+    const flung = Math.abs(d.v) > 0.5 && Math.sign(d.v) === dir;
+    const action = dir < 0 ? item.swipe.left : item.swipe.right;
+    const commit =
+      !!action &&
+      (Math.abs(d.dx) > width * 0.35 || (flung && Math.abs(d.dx) > 48));
+    if (!commit || !action) return settle(0);
+    settle(dir * width, action.run);
+  };
+  const [primary, ...secondary] = item.actions;
+  const actionLink = (a: TodoAction, className: string) => {
+    const Icon = a.icon;
+    const content = (
+      <>
+        <Icon size={16} aria-hidden="true" />
+        <span>{a.label}</span>
+      </>
+    );
+    return a.href ? (
+      <a
+        key={a.label}
+        className={className}
+        href={a.href}
+        aria-label={a.ariaLabel}
+        {...(a.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      >
+        {content}
+      </a>
+    ) : (
+      <button
+        key={a.label}
+        type="button"
+        className={className}
+        aria-label={a.ariaLabel}
+        onClick={a.onClick}
+      >
+        {content}
+      </button>
+    );
+  };
+  return (
+    <li
+      ref={row}
+      data-key={item.key}
+      className={`todo-card${done ? " done" : ""}${completing ? " completing" : ""}${item.overdue && !done ? " overdue" : ""}${expanded ? " open" : ""}`}
+      data-kind={item.kind}
+    >
+      {item.swipe && (
+        <div className="todo-swipe-bg" aria-hidden="true">
+          {item.swipe.right && (
+            <span className="todo-swipe-right">
+              <item.swipe.right.icon size={18} />
+              {item.swipe.right.label}
+            </span>
+          )}
+          {item.swipe.left && (
+            <span className="todo-swipe-left">
+              {item.swipe.left.label}
+              <item.swipe.left.icon size={18} />
+            </span>
+          )}
+        </div>
+      )}
+      <div
+        ref={surface}
+        className={`todo-surface${item.swipe ? " swipeable" : ""}`}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerEnd}
+        onPointerCancel={onPointerEnd}
+        onClickCapture={(e) => {
+          if (!dragged.current) return;
+          dragged.current = false;
+          e.preventDefault();
+          e.stopPropagation();
+        }}
+      >
+        <div className="todo-card-head">
+          <button
+            type="button"
+            className="todo-toggle"
+            aria-expanded={expanded}
+            aria-controls={bodyId}
+            onClick={onExpand}
+          >
+            <span className="todo-avatar">
+              <Avatar
+                index={item.image}
+                name={item.name}
+                size="medium"
+                decorative
+              />
+              <span className="todo-kind-badge" aria-hidden="true">
+                <KindIcon size={11} strokeWidth={2.4} />
+              </span>
+            </span>
+            <span className="todo-person-text">
+              <strong>{item.name}</strong>
+              <small>
+                {item.when && <span className="todo-when">{item.when}</span>}
+                <span className="todo-meta">{item.meta}</span>
+              </small>
+            </span>
+            <ChevronDown
+              className="todo-chevron"
+              size={16}
+              aria-hidden="true"
+            />
+          </button>
+          <button
+            type="button"
+            className="todo-tick"
+            role="checkbox"
+            aria-checked={done}
+            aria-label={`${item.name}, ${item.label.toLowerCase()} completed`}
+            onClick={complete}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle className="todo-tick-ring" cx="12" cy="12" r="10.5" />
+              <path className="todo-tick-check" d="M7.5 12.4l3 3 6-6.4" />
+            </svg>
+          </button>
+        </div>
+        <div className="todo-card-body" id={bodyId} inert={!expanded}>
+          <div>
+            <div className="todo-body-inner">
+              {item.tags.length > 0 && (
+                <div className="todo-tags">
+                  {item.tags.map((t) => (
+                    <span
+                      key={t.text}
+                      className={`todo-tag${t.tone ? ` is-${t.tone}` : ""}`}
+                    >
+                      {t.text}
+                    </span>
+                  ))}
+                </div>
+              )}
+              <dl className="todo-facts">
+                {item.facts.map((f) => (
+                  <div key={f.label}>
+                    <dt>{f.label}</dt>
+                    <dd>{f.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="todo-buttons">
+                {primary && actionLink(primary, "todo-pill primary")}
+                {secondary.map((a) => actionLink(a, "todo-pill"))}
+                <a
+                  className="todo-pill ask-tejas"
+                  href={tejasSessionHref(item.session)}
+                  aria-label={`Ask Tejas about ${item.label.toLowerCase()} with ${item.name}`}
+                >
+                  <TejasOrb size="small" />
+                  <span>Ask Tejas</span>
+                </a>
+                {item.edit && (
+                  <button
+                    type="button"
+                    className="todo-pill icon-only"
+                    aria-label={`Edit ${item.label.toLowerCase()} with ${item.name}`}
+                    onClick={item.edit}
+                  >
+                    <PenLine size={16} aria-hidden="true" />
+                    <span className="sr-only">Edit</span>
+                  </button>
+                )}
+              </div>
+              {item.profileHref && (
+                <a className="todo-profile-link" href={item.profileHref}>
+                  View profile
+                  <ChevronRight size={15} aria-hidden="true" />
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </li>
+  );
+}
+function useTodayPlan() {
+  const { plans, doneWishes, setDoneWishes } = useWorkspace();
+  const startWish = useStartWish();
+  const planItem = usePlanItem();
+  const toggleDone = (key: string) =>
+    setDoneWishes((list) =>
+      list.includes(key) ? list.filter((n) => n !== key) : [...list, key],
+    );
+  const dayPlans = plans
+    .filter(
+      (p) =>
+        !p.archived &&
+        (p.date === TODAY ||
+          (p.date < TODAY && (!p.done || p.doneOn === TODAY))),
+    )
+    .sort(sortPlans);
+  const wishes: TodoItem[] = events.map((e) => {
+    const kind = eventKind(e);
+    const name = titleCase(e.name);
+    return {
+      key: `wish-${e.name}`,
+      kind: "wish",
+      icon: kindIcon[kind],
+      name,
+      image: e.image,
+      label: kindLabel[kind],
+      when: "",
+      meta: kindLabel[kind],
+      done: doneWishes.includes(e.name),
+      toggle: () => toggleDone(e.name),
+      swipe: {
+        right: {
+          label: doneWishes.includes(e.name) ? "Undo" : "Done",
+          icon: CheckCheck,
+          tone: "success",
+          run: () => toggleDone(e.name),
+        },
+      },
+      tags: [],
+      facts: [{ label: "Date", value: `${e.date} · Today` }],
+      actions: [
+        {
+          label: "Send wish",
+          ariaLabel: `Write a message to ${name}`,
+          icon: WhatsAppIcon,
+          onClick: () => startWish(e.name),
+        },
+      ],
+      session: `wish:${e.name}`,
+    };
+  });
+  const festivals: TodoItem[] = festivalTodos.map((f) => ({
+    key: f.key,
+    kind: "festival",
+    icon: Sparkles,
+    name: f.name,
+    image: f.image,
+    label: "Festival",
+    when: planDateLabel(f.date),
+    meta: f.note,
+    done: doneWishes.includes(f.key),
+    toggle: () => toggleDone(f.key),
+    swipe: {
+      right: {
+        label: doneWishes.includes(f.key) ? "Undo" : "Done",
+        icon: CheckCheck,
+        tone: "success",
+        run: () => toggleDone(f.key),
+      },
+    },
+    tags: [],
+    facts: [
+      { label: "Date", value: planDateLabel(f.date) },
+      { label: "Send to", value: `${contractors.length} contractors` },
+    ],
+    actions: [
+      {
+        label: "Create greeting",
+        ariaLabel: `Create a ${f.name} greeting`,
+        icon: MessageCircle,
+        onClick: () => go("/compose?kind=festival"),
+      },
+    ],
+    session: `festival:${f.key}`,
+  }));
+  const all = [...dayPlans.map((p) => planItem(p)), ...wishes];
+  const items = [...all.filter((i) => !i.done), ...all.filter((i) => i.done)];
+  const open = items.filter((i) => !i.done);
+  const doneCount = items.length - open.length;
+  const upcoming = plans
+    .filter((p) => p.date > TODAY && !p.done && !p.archived)
+    .sort(sortPlans);
+  const archived = plans.filter((p) => p.archived).sort(sortPlans);
+  return {
+    dayPlans,
+    wishes,
+    festivals,
+    all,
+    items,
+    open,
+    doneCount,
+    upcoming,
+    archived,
+  };
+}
+function TodoList({
+  items,
+  openKey,
+  setOpenKey,
+}: {
+  items: TodoItem[];
+  openKey: string | null;
+  setOpenKey: React.Dispatch<React.SetStateAction<string | null>>;
+}) {
+  const ref = useFlipList<HTMLUListElement>();
+  return (
+    <ul className="todo-list" ref={ref}>
+      {items.map((item) => (
+        <TodoRow
+          key={item.key}
+          item={item}
+          expanded={openKey === item.key}
+          onExpand={() => setOpenKey((k) => (k === item.key ? null : item.key))}
+        />
+      ))}
+    </ul>
+  );
+}
+function TodoPanels({
+  plan,
+  page = false,
+}: {
+  plan: ReturnType<typeof useTodayPlan>;
+  page?: boolean;
+}) {
+  const { openSchedule } = useWorkspace();
+  const planItem = usePlanItem();
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  const { dayPlans, items, doneCount, upcoming, archived, festivals } = plan;
+  const list = (entries: TodoItem[]) => (
+    <TodoList items={entries} openKey={openKey} setOpenKey={setOpenKey} />
+  );
+  const later = [
+    ...(page ? upcoming : upcoming.slice(0, 3)).map((p) => planItem(p, true)),
+    ...festivals.filter((f) => !f.done),
+  ];
+  return (
+    <>
+      <Panel
+        title="To do today"
+        meta={
+          items.length > 0 && (
+            <span className="todo-count">
+              {doneCount} of {items.length} done
+            </span>
+          )
+        }
+        className="occasion-panel todo-panel"
+      >
+        {list(items)}
+        <div className="todo-actions">
+          <Button secondary icon={Plus} onClick={() => openSchedule({})}>
+            {dayPlans.length ? "Add visit or call" : "Plan a visit"}
+          </Button>
+          {!page && (
+            <Button secondary icon={ClipboardList} onClick={() => go("/todo")}>
+              All to-dos
+            </Button>
+          )}
+        </div>
+      </Panel>
+      {archived.length > 0 && (
+        <Panel
+          title="To reschedule"
+          meta={<span className="todo-count">{archived.length}</span>}
+          className="occasion-panel todo-panel"
+        >
+          {list(archived.map((p) => planItem(p, true)))}
+        </Panel>
+      )}
+      {later.length > 0 && (
+        <Panel
+          title="Coming up"
+          meta={
+            !page && upcoming.length > 3 ? (
+              <a className="text-button" href="#/todo">
+                See all
+              </a>
+            ) : undefined
+          }
+          className="occasion-panel todo-panel"
+        >
+          {list(later)}
+        </Panel>
+      )}
+    </>
+  );
+}
+function TodayAgenda() {
+  const { openSchedule } = useWorkspace();
+  const plan = useTodayPlan();
+  const { dayPlans, wishes, all, items, open, doneCount } = plan;
+  const visits = dayPlans.filter((p) => p.kind === "visit").length;
+  const calls = dayPlans.filter((p) => p.kind === "call").length;
+  const tally = [
+    { icon: MapPin, count: visits, label: visits === 1 ? "visit" : "visits" },
+    { icon: Phone, count: calls, label: calls === 1 ? "call" : "calls" },
+    {
+      icon: Cake,
+      count: wishes.length,
+      label: wishes.length === 1 ? "wish" : "wishes",
+    },
+  ].filter((t) => t.count > 0);
+  // One bead per task along the arc; the clay stroke fills as tasks are done.
+  const bead = (t: number) => ({
+    x: (1 - t) ** 2 * -12 + 2 * (1 - t) * t * 180 + t ** 2 * 372,
+    y: (1 - t) ** 2 * 84 + 2 * (1 - t) * t * -36 + t ** 2 * 84,
+  });
+  const beads = [...all.filter((i) => i.done), ...all.filter((i) => !i.done)]
+    .slice(0, 12);
+  const beadT = (i: number) => (i + 1) / (beads.length + 1);
+  const arcLength = (t: number) => {
+    let len = 0;
+    let prev = bead(0);
+    for (let k = 1; k <= 60; k++) {
+      const pt = bead((t * k) / 60);
+      len += Math.hypot(pt.x - prev.x, pt.y - prev.y);
+      prev = pt;
+    }
+    return len;
+  };
+  const lastDone = beads.filter((b) => b.done).length - 1;
+  const progress =
+    lastDone < 0 ? 0 : (arcLength(beadT(lastDone)) / arcLength(1)) * 100;
+  return (
+    <>
+      <section
+        className="mobile-moments day-arc"
+        aria-label={`Today’s plan: ${doneCount} of ${items.length} done`}
+      >
+        <svg
+          className="moments-arc"
+          viewBox="0 0 360 92"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M-12 84 Q180 -36 372 84"
+            stroke="#dfdfdc"
+            strokeWidth="7"
+            strokeDasharray="1 5"
+          />
+          <path
+            className="day-arc-progress"
+            d="M-12 84 Q180 -36 372 84"
+            stroke="#e07a35"
+            strokeWidth="2"
+            strokeLinecap="round"
+            pathLength={100}
+            strokeDasharray={`${progress} 100`}
+            opacity={progress ? 1 : 0}
+          />
+          {beads.map((item, i) => {
+            const { x, y } = bead(beadT(i));
+            return (
+              <circle
+                key={item.key}
+                className="day-arc-bead"
+                cx={x}
+                cy={y}
+                r="4.5"
+                fill={item.done ? "#e07a35" : "#fff"}
+                stroke="#e07a35"
+                strokeWidth="2"
+              />
+            );
+          })}
+        </svg>
+        <strong className="moments-number">
+          {open.length || <CheckCheck size={44} aria-label="All done" />}
+          <span>
+            {open.length
+              ? `${open.length === 1 ? "thing" : "things"} left today`
+              : "Everything done for today"}
+          </span>
+        </strong>
+        <ul className="day-tally" aria-label="Today’s mix">
+          {tally.map(({ icon: Icon, count, label }) => (
+            <li key={label}>
+              <Icon size={14} aria-hidden="true" />
+              {count} {label}
+            </li>
+          ))}
+        </ul>
+        <button
+          type="button"
+          className="button moments-action"
+          onClick={() => openSchedule({})}
+        >
+          <CalendarPlus size={16} />
+          <span>Schedule a meeting</span>
+        </button>
+      </section>
+      <TodoPanels plan={plan} />
+    </>
+  );
+}
+function ScheduleSheet({
+  initial,
+  onClose,
+}: {
+  initial: Partial<Plan>;
+  onClose: () => void;
+}) {
+  const { plans, setPlans, toast } = useWorkspace();
+  const editing = initial.id
+    ? plans.find((p) => p.id === initial.id)
+    : undefined;
+  const [form, setForm] = useState<Plan>(() => ({
+    id: editing?.id ?? `plan-${Date.now()}`,
+    contractorId:
+      initial.contractorId ?? editing?.contractorId ?? contractors[0].id,
+    kind: initial.kind ?? editing?.kind ?? "visit",
+    date: initial.date ?? editing?.date ?? TODAY,
+    time: editing?.time ?? "11:00",
+    note: editing?.note ?? "",
+    done: editing?.done ?? false,
+  }));
+  const person = contractors.find((c) => c.id === form.contractorId);
+  const kindWord = form.kind === "visit" ? "Visit" : "Call";
+  const save = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.date || !form.time) return;
+    const plan = { ...form, note: form.note.trim(), archived: false };
+    setPlans((list) =>
+      editing
+        ? list.map((p) => (p.id === plan.id ? plan : p))
+        : [...list, plan],
+    );
+    toast(
+      `${kindWord} with ${titleCase(person?.name ?? "")} · ${planDateLabel(plan.date)}, ${formatTime(plan.time)}`,
+    );
+    onClose();
+  };
+  const when =
+    form.date && form.time
+      ? form.date === TODAY
+        ? `Today, ${formatTime(form.time)}`
+        : `${planDateLabel(form.date)}, ${formatTime(form.time)}`
+      : "Pick a date and time";
+  const kinds = [
+    { value: "visit", label: "Visit", icon: MapPin },
+    { value: "call", label: "Call", icon: Phone },
+  ] as const;
+  const purposes = meetingPurposes.slice(0, 4);
+  return (
+    <Modal
+      title={
+        editing?.archived
+          ? `Reschedule ${kindWord.toLowerCase()}`
+          : editing
+            ? `Edit ${kindWord.toLowerCase()}`
+            : `Schedule ${kindWord.toLowerCase()}`
+      }
+      onClose={onClose}
+      className="schedule-sheet"
+    >
+      <form className="schedule-form" onSubmit={save}>
+        <div className="sf-body">
+          <div className="sf-kind" role="group" aria-label="Type">
+            {kinds.map(({ value, label, icon: Icon }) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={form.kind === value}
+                onClick={() => setForm({ ...form, kind: value })}
+              >
+                <Icon size={16} aria-hidden="true" />
+                {label}
+              </button>
+            ))}
+          </div>
+          <label className="sf-field">
+            <span>Contractor</span>
+            <select
+              value={form.contractorId}
+              onChange={(e) =>
+                setForm({ ...form, contractorId: e.target.value })
+              }
+            >
+              {contractors.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {titleCase(c.name)} · {c.place}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="sf-row">
+            <label className="sf-field">
+              <span>Date</span>
+              <span className="sf-picker">
+                <CalendarDays size={18} aria-hidden="true" />
+                <span className="sf-picker-value">
+                  {form.date ? planDateLabel(form.date) : "Select a date"}
+                </span>
+                <input
+                  type="date"
+                  required
+                  value={form.date}
+                  onClick={(e) => e.currentTarget.showPicker?.()}
+                  onChange={(e) => setForm({ ...form, date: e.target.value })}
+                />
+              </span>
+            </label>
+            <label className="sf-field">
+              <span>Time</span>
+              <span className="sf-picker">
+                <Clock size={18} aria-hidden="true" />
+                <span className="sf-picker-value">
+                  {form.time ? formatTime(form.time) : "Select a time"}
+                </span>
+                <input
+                  type="time"
+                  required
+                  value={form.time}
+                  onClick={(e) => e.currentTarget.showPicker?.()}
+                  onChange={(e) => setForm({ ...form, time: e.target.value })}
+                />
+              </span>
+            </label>
+          </div>
+          <div className="sf-field">
+            <label htmlFor="sf-note">
+              <span>Purpose (optional)</span>
+            </label>
+            <input
+              id="sf-note"
+              type="text"
+              value={form.note}
+              maxLength={80}
+              placeholder="Add a short note"
+              onChange={(e) => setForm({ ...form, note: e.target.value })}
+            />
+            <div className="sf-chips" role="group" aria-label="Suggested purposes">
+              {purposes.map((purpose) => (
+                <button
+                  key={purpose}
+                  type="button"
+                  aria-pressed={form.note === purpose}
+                  onClick={() =>
+                    setForm({ ...form, note: form.note === purpose ? "" : purpose })
+                  }
+                >
+                  {purpose}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="sf-footer">
+          <div className="sf-summary" aria-live="polite">
+            {person && (
+              <Avatar index={person.image} name={person.name} size="small" />
+            )}
+            <div>
+              <strong>{titleCase(person?.name ?? "")}</strong>
+              <span>{`${kindWord} · ${when}`}</span>
+            </div>
+            {(() => {
+              const KindIcon = form.kind === "visit" ? MapPin : Phone;
+              return <KindIcon size={18} aria-hidden="true" />;
+            })()}
+          </div>
+          <div className="sf-actions">
+            {editing ? (
+              <Button
+                secondary
+                icon={Trash2}
+                onClick={() => {
+                  setPlans((list) => list.filter((p) => p.id !== editing.id));
+                  toast(`${kindWord} removed`);
+                  onClose();
+                }}
+              >
+                Delete
+              </Button>
+            ) : (
+              <Button secondary onClick={onClose}>
+                Cancel
+              </Button>
+            )}
+            <Button type="submit" icon={CalendarPlus}>
+              {editing?.archived
+                ? "Reschedule"
+                : editing
+                  ? "Save changes"
+                  : `Schedule ${kindWord.toLowerCase()}`}
+            </Button>
+          </div>
+        </div>
+      </form>
+    </Modal>
   );
 }
 function Overview() {
@@ -1221,82 +2346,9 @@ function Overview() {
         title="Today in North Zone"
         description="Contractor growth, loyalty, and utilization"
       />
-      <section className="mobile-moments" aria-label="Relationship moments">
-        <svg
-          className="moments-arc"
-          viewBox="0 0 360 92"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M-12 84 Q180 -36 372 84"
-            stroke="#dfdfdc"
-            strokeWidth="7"
-            strokeDasharray="1 5"
-          />
-          <path d="M-12 84 Q180 -36 372 84" stroke="#e07a35" strokeWidth="2" />
-          <circle
-            cx="33"
-            cy="59"
-            r="4"
-            fill="#e07a35"
-            stroke="white"
-            strokeWidth="2"
-          />
-          <circle
-            cx="125"
-            cy="28"
-            r="4"
-            fill="#e07a35"
-            stroke="white"
-            strokeWidth="2"
-          />
-          <circle
-            cx="235"
-            cy="28"
-            r="4"
-            fill="#e07a35"
-            stroke="white"
-            strokeWidth="2"
-          />
-          <circle
-            cx="327"
-            cy="59"
-            r="4"
-            fill="#e07a35"
-            stroke="white"
-            strokeWidth="2"
-          />
-        </svg>
-        <strong className="moments-number">
-          4<span>relationship moments</span>
-        </strong>
-        <p>2 birthdays, an anniversary, and a child’s birthday today</p>
-        <a className="button moments-action" href="#/reminders">
-          <span>View reminders</span>
-          <ArrowRight size={16} />
-        </a>
-      </section>
+      <TodayAgenda />
       <div className="overview-grid">
         <div className="overview-main">
-          <div className="stats-row">
-            <div className="stat stat--total">
-              <span>Total contractors</span>
-              <strong>50</strong>
-              <small>
-                <TrendingUp size={14} />
-                +4.2% <span>this month</span>
-              </small>
-            </div>
-            <div className="stat stat--active">
-              <span>Active contractors</span>
-              <strong>279</strong>
-              <small>
-                <TrendingUp size={14} />
-                +12 <span>this week</span>
-              </small>
-            </div>
-          </div>
           <div className="section-heading">
             <div>
               <h2 className="home-section-title">Your Contractors</h2>
@@ -1411,6 +2463,26 @@ function Directory({ favoritesOnly = false }: { favoritesOnly?: boolean }) {
             : "Business context and relationship details, together."
         }
       />
+      {!favoritesOnly && (
+        <div className="stats-row directory-stats">
+          <div className="stat stat--total">
+            <span>Total contractors</span>
+            <strong>50</strong>
+            <small>
+              <TrendingUp size={14} />
+              +4.2% <span>this month</span>
+            </small>
+          </div>
+          <div className="stat stat--active">
+            <span>Active contractors</span>
+            <strong>279</strong>
+            <small>
+              <TrendingUp size={14} />
+              +12 <span>this week</span>
+            </small>
+          </div>
+        </div>
+      )}
       <div className="directory-toolbar">
         <SearchInput value={query} setValue={setQuery} />
         <div className="segmented icon-segment">
@@ -4111,12 +5183,23 @@ function Calendar({
     </div>
   );
 }
+const occasionNote: Record<OccasionKind, string> = {
+  anniversary: "A shared milestone — wish them both.",
+  birthday: "A good day to reach out personally.",
+  child: "A little thought for the family goes a long way.",
+  festival: "Greet everyone before the day.",
+};
 function Reminders({ initialTab }: { initialTab: string }) {
-  const { setBirthdayName, setDraft } = useWorkspace();
+  const { setBirthdayName, setDraft, openSchedule, doneWishes } =
+    useWorkspace();
+  const todo = initialTab === "todo";
   const festival = initialTab === "festivals";
+  const todayPlan = useTodayPlan();
   const [month, setMonth] = useState({ year: 2026, month: festival ? 10 : 5 });
   const [selected, setSelected] = useState(2);
-  const [showCalendar, setShowCalendar] = useState(false);
+  const [showCalendar, setShowCalendar] = useState(() =>
+    location.hash.includes("view=calendar"),
+  );
   useEffect(() => {
     setMonth({ year: 2026, month: festival ? 10 : 5 });
     setSelected(2);
@@ -4136,20 +5219,50 @@ function Reminders({ initialTab }: { initialTab: string }) {
   return (
     <>
       <PageTitle
+        className="rm-title"
         title="Reminders"
         description="Be there for the moments that matter."
-      />
+      >
+        {todo ? (
+          <button
+            type="button"
+            className="rm-calendar-btn is-action"
+            onClick={() => openSchedule({})}
+          >
+            <CalendarPlus size={18} aria-hidden="true" />
+            <span>Schedule</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="rm-calendar-btn"
+            aria-label="Calendar"
+            aria-expanded={showCalendar}
+            onClick={() => setShowCalendar(!showCalendar)}
+          >
+            <CalendarDays size={18} aria-hidden="true" />
+            <span>Calendar</span>
+          </button>
+        )}
+      </PageTitle>
       <div className="rm-bar">
         <div
           className="rm-toggle"
           role="group"
           aria-label="Reminder type"
-          data-active={festival ? "festivals" : "birthdays"}
+          data-active={todo ? "todo" : festival ? "festivals" : "birthdays"}
         >
           <span className="rm-toggle-thumb" aria-hidden="true" />
           <button
             type="button"
-            aria-pressed={!festival}
+            aria-pressed={todo}
+            onClick={() => go("/todo")}
+          >
+            ToDo
+          </button>
+          <button
+            type="button"
+            aria-pressed={!todo && !festival}
             onClick={() => go("/reminders?tab=birthdays")}
           >
             <span className="rm-long">Birthdays & anniversaries</span>
@@ -4165,16 +5278,12 @@ function Reminders({ initialTab }: { initialTab: string }) {
             Festivals
           </button>
         </div>
-        <button
-          type="button"
-          className="rm-calendar-btn"
-          aria-expanded={showCalendar}
-          onClick={() => setShowCalendar(!showCalendar)}
-        >
-          <CalendarDays size={18} aria-hidden="true" />
-          <span>Calendar</span>
-        </button>
       </div>
+      {todo ? (
+        <div className="todo-page">
+          <TodoPanels plan={todayPlan} page />
+        </div>
+      ) : (
       <div className="rm-layout">
         <section className="rm-main">
           <div className="rm-heading">
@@ -4195,13 +5304,26 @@ function Reminders({ initialTab }: { initialTab: string }) {
             </div>
           </div>
           {hasEvents && !festival && (
-            <ul className="rm-summary" aria-label="Occasions today">
-              {(Object.keys(counts) as OccasionKind[]).map((k) => (
-                <li key={k}>
-                  {counts[k]} {kindLabel[k]}
-                  {(counts[k] ?? 0) > 1 ? "s" : ""}
-                </li>
-              ))}
+            <ul className="oc-stats" aria-label="Occasions today">
+              {(Object.keys(counts) as OccasionKind[]).map((k) => {
+                const n = counts[k] ?? 0;
+                const Icon = kindIcon[k];
+                return (
+                  <li key={k} data-occasion={k}>
+                    <span className="oc-stat-icon" aria-hidden="true">
+                      <Icon size={16} />
+                    </span>
+                    <strong>{n}</strong>
+                    <span>
+                      {k === "child"
+                        ? n > 1
+                          ? "Children’s birthdays"
+                          : "Child’s birthday"
+                        : `${kindLabel[k]}${n > 1 ? "s" : ""}`}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           )}
           {hasEvents ? (
@@ -4222,73 +5344,78 @@ function Reminders({ initialTab }: { initialTab: string }) {
                 </div>
               </article>
             ) : (
-              <div className="rm-list">
-                {events.map((e, i) => {
+              <div className="oc-list">
+                {events.map((e) => {
                   const kind = eventKind(e);
                   const KindIcon = kindIcon[kind];
+                  const name = titleCase(e.name);
+                  const wished = doneWishes.includes(e.name);
                   return (
                     <article
-                      className="rm-card"
+                      className={`oc-card${wished ? " is-wished" : ""}`}
                       data-occasion={kind}
                       key={e.name}
                     >
-                      <div className="rm-lead">
-                        {e.image !== undefined ? (
-                          <img
-                            className="rm-photo"
-                            src={asset(e.image)}
-                            alt=""
-                            loading="lazy"
-                          />
-                        ) : (
-                          <span className="rm-tile" aria-hidden="true">
-                            <KindIcon size={24} />
-                          </span>
-                        )}
-                        {e.image !== undefined && (
-                          <span className="rm-badge" aria-hidden="true">
-                            <KindIcon size={12} />
+                      <div className="oc-head">
+                        <span className="oc-avatar">
+                          {e.image !== undefined ? (
+                            <>
+                              <img src={asset(e.image)} alt="" loading="lazy" />
+                              <span className="oc-badge" aria-hidden="true">
+                                <KindIcon size={11} strokeWidth={2.4} />
+                              </span>
+                            </>
+                          ) : (
+                            <span className="oc-tile" aria-hidden="true">
+                              <KindIcon size={22} />
+                            </span>
+                          )}
+                        </span>
+                        <div className="oc-title">
+                          <h3>{name}</h3>
+                          <p>
+                            <span className="oc-chip">{kindLabel[kind]}</span>
+                            <span>Today, {e.date}</span>
+                          </p>
+                        </div>
+                        {wished && (
+                          <span className="oc-wished">
+                            <Check size={13} strokeWidth={3} aria-hidden="true" />
+                            Wished
                           </span>
                         )}
                       </div>
-                      <div className="rm-body">
-                        <h3>{titleCase(e.name)}</h3>
-                        <p className="rm-meta">
-                          <span className="rm-chip">
-                            {e.type === "Birthday" && kind === "child"
-                              ? kindLabel.child
-                              : e.type}
-                          </span>
-                          <span>{e.date}</span>
-                        </p>
-                        <p className="rm-note">
-                          {i === 0
-                            ? "A shared milestone"
-                            : i === 3
-                              ? "A little birthday thought"
-                              : "A good day to reach out"}
-                        </p>
+                      <p className="oc-note">{occasionNote[kind]}</p>
+                      <div className="oc-actions">
+                        <button
+                          type="button"
+                          className="todo-pill primary"
+                          onClick={() => {
+                            setBirthdayName(e.name);
+                            setDraft((d) => ({
+                              ...initialDraft,
+                              personal: d.personal,
+                              text: composeMessage(
+                                "birthday",
+                                initialDraft,
+                                e.name,
+                              ),
+                            }));
+                            go("/compose?kind=birthday");
+                          }}
+                        >
+                          <WhatsAppIcon size={16} />
+                          <span>{wished ? "Send again" : "Send wish"}</span>
+                        </button>
+                        <a
+                          className="todo-pill ask-tejas"
+                          href={tejasSessionHref(`wish:${e.name}`)}
+                          aria-label={`Ask Tejas for a message to ${name}`}
+                        >
+                          <TejasOrb size="small" />
+                          <span>Ask Tejas</span>
+                        </a>
                       </div>
-                      <Button
-                        secondary
-                        icon={WhatsAppIcon}
-                        className="rm-send"
-                        onClick={() => {
-                          setBirthdayName(e.name);
-                          setDraft((d) => ({
-                            ...initialDraft,
-                            personal: d.personal,
-                            text: composeMessage(
-                              "birthday",
-                              initialDraft,
-                              e.name,
-                            ),
-                          }));
-                          go("/compose?kind=birthday");
-                        }}
-                      >
-                        Send message
-                      </Button>
                     </article>
                   );
                 })}
@@ -4337,6 +5464,7 @@ function Reminders({ initialTab }: { initialTab: string }) {
           </div>
         </aside>
       </div>
+      )}
     </>
   );
 }
@@ -4484,7 +5612,6 @@ function TemplateImage({
       <img className="tpl-photo" src={design.src} alt="" loading="lazy" />
       <span className="tpl-shade" aria-hidden="true" />
       <div className="tpl-copy" aria-hidden="true">
-        <span className="tpl-eyebrow">Kamdhenu wishes you</span>
         <strong className="tpl-title">
           Happy
           <br />
@@ -4862,18 +5989,17 @@ function Recipients({ preset }: { preset: string }) {
       {review ? (
         <div className="review-message-layout">
           <Panel
-            title={
-              birthday ? "Recipient" : `${selected.length} selected recipients`
-            }
+            title={birthday ? undefined : `${selected.length} selected recipients`}
             meta={
               !birthday && (
                 <button
-                  className="icon-button edit-selection-button"
+                  type="button"
+                  className="text-button edit-selection-button"
                   onClick={() => setReview(false)}
                   aria-label="Edit selection"
-                  title="Edit selection"
                 >
-                  <PenLine size={16} />
+                  <PenLine size={15} aria-hidden="true" />
+                  <span>Edit</span>
                 </button>
               )
             }
@@ -5312,7 +6438,16 @@ function Success({
     </div>
   );
 }
-type TejasMessage = { id: number; from: "me" | "tejas"; text: string; at: number };
+type TejasAttachment = { name: string; type: string; size: number; url?: string };
+type TejasMessage = {
+  id: number;
+  from: "me" | "tejas";
+  text: string;
+  at: number;
+  attachments?: TejasAttachment[];
+};
+type TejasChatMeta = { id: string; title: string; at: number; preview: string };
+type PendingFile = TejasAttachment & { id: string };
 type VoiceState = "listening" | "thinking" | "speaking";
 const tejasTime = (at: number) =>
   new Date(at)
@@ -5323,19 +6458,7 @@ const greetingFor = (date = new Date()) => {
   return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
 };
 function tejasReply(question: string) {
-  const q = question.toLowerCase();
-  const name = (i: number) => titleCase(contractors[i]?.name ?? "");
-  if (q.includes("birthday") || q.includes("wish"))
-    return `${name(3)}'s birthday is coming up. Here's a short wish you can send: "Happy birthday, ${name(3)} ji! Thank you for your trust and partnership. Wishing you good health and a great year ahead." Want it in Hindi too?`;
-  if (q.includes("festival") || q.includes("diwali") || q.includes("greeting"))
-    return "For Diwali, keep it warm and short: \"Wishing you and your family a bright and prosperous Diwali. Thank you for building with us this year.\" I can make it more formal or add their name.";
-  if (q.includes("follow") || q.includes("meeting") || q.includes("visit"))
-    return `${name(1)} and ${name(0)} haven't had a meeting in over three weeks. A quick call this week would keep things warm. ${name(4)} is due next.`;
-  if (q.includes("target") || q.includes("sales"))
-    return "You need ₹15L+ more to reach this month's target. Your top three contractors by output can close most of that gap with one more order each.";
-  if (q.includes("top") || q.includes("best") || q.includes("contractor"))
-    return `Your strongest relationships right now are ${name(4)}, ${name(2)} and ${name(0)}, based on loyalty and utilization.`;
-  return "I can help with contractor details, follow-ups, your target, and birthday or festival messages. What would you like to know?";
+  return answerFromData(question, { contractors, events, today: TODAY });
 }
 function TejasOrb({
   state = "idle",
@@ -5394,6 +6517,7 @@ function VoiceMode({
   const [demo, setDemo] = useState(false);
   const [keywords, setKeywords] = useState<string[]>([]);
   const demoTimers = useRef<number[]>([]);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const demoIndex = useRef(0);
   const clearDemo = () => {
     demoTimers.current.forEach((t) => window.clearTimeout(t));
@@ -5439,34 +6563,48 @@ function VoiceMode({
   };
   const speechSupported =
     "SpeechRecognition" in window || "webkitSpeechRecognition" in window;
-  const speak = (text: string) => {
-    if (!("speechSynthesis" in window)) {
-      setState("listening");
-      setRound((r) => r + 1);
-      return;
-    }
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "en-IN";
-    u.rate = 1.02;
-    let done = false;
-    let watchdog = 0;
-    const finish = () => {
-      if (done) return;
-      done = true;
-      clearTimeout(watchdog);
-      setCaption("");
-      setState("listening");
-      setRound((r) => r + 1);
-    };
-    u.onend = finish;
-    u.onerror = finish;
-    watchdog = window.setTimeout(() => {
-      speechSynthesis.cancel();
-      finish();
-    }, 4000 + text.length * 90);
-    speechSynthesis.cancel();
+  const speak = async (text: string) => {
+    audioRef.current?.pause();
+    audioRef.current = null;
+
     setState("speaking");
-    speechSynthesis.speak(u);
+
+    try {
+      const response = await fetch("http://127.0.0.1:8765/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Kokoro server returned ${response.status}`);
+      }
+
+      const audioBlob = await response.blob();
+      const audioUrl = URL.createObjectURL(audioBlob);
+      const audio = new Audio(audioUrl);
+      audioRef.current = audio;
+
+      const finish = () => {
+        URL.revokeObjectURL(audioUrl);
+        if (audioRef.current === audio) {
+          audioRef.current = null;
+          setCaption("");
+          setState("listening");
+          setRound((r) => r + 1);
+        }
+      };
+
+      audio.onended = finish;
+      audio.onerror = finish;
+
+      await audio.play();
+    } catch (error) {
+      console.error("Kokoro TTS failed:", error);
+      setCaption("I couldn't generate speech. Please try again.");
+      setState("listening");
+      setRound((r) => r + 1);
+    }
   };
   useEffect(() => {
     if (state === "thinking") return;
@@ -5542,6 +6680,8 @@ function VoiceMode({
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = overflow;
       demoTimers.current.forEach((t) => window.clearTimeout(t));
+      audioRef.current?.pause();
+      audioRef.current = null;
       if ("speechSynthesis" in window) speechSynthesis.cancel();
     };
   }, []);
@@ -5586,6 +6726,8 @@ function VoiceMode({
           aria-label={muted ? "Turn mic on" : "Turn mic off"}
           aria-pressed={muted}
           onClick={() => {
+            audioRef.current?.pause();
+            audioRef.current = null;
             if ("speechSynthesis" in window) speechSynthesis.cancel();
             setCaption("");
             setState("listening");
@@ -5616,13 +6758,507 @@ function VoiceMode({
     document.body,
   );
 }
-function TejasChat() {
-  const { rm } = useWorkspace();
-  const [messages, setMessages] = useState<TejasMessage[]>([]);
+type TejasSession = {
+  name: string;
+  image?: number | string;
+  kindIcon: LucideIcon;
+  title: string;
+  subtitle: string;
+  starters: { icon: LucideIcon; title: string }[];
+  intro: string;
+  reply: (question: string) => string;
+};
+const lakh = (value?: string) =>
+  value ? Number.parseFloat(value.replace(/[^\d.]/g, "")) : Number.NaN;
+const bullets = (lines: string[]) => lines.map((l) => `• ${l}`).join("\n");
+const profileGapPrompts: Record<string, string> = {
+  family: "Family — spouse’s and children’s names and birthdays",
+  anniversary: "Wedding anniversary date",
+  sites: "Active sites, their stage and what material they’ll need next",
+  team: "Team size — masons and helpers who work with him",
+  brands: "Other brands he buys, and why",
+  payment: "Usual credit period and preferred payment mode",
+  contact: "Best time to reach him, and phone or WhatsApp",
+  roots: "Native place and the festivals his family celebrates",
+  volume: "Monthly consumption and the target he’s comfortable with",
+};
+function planSession(p: Plan, c: Contractor): TejasSession {
+  const name = titleCase(c.name);
+  const first = name.split(" ")[0];
+  const visit = p.kind === "visit";
+  const word = visit ? "visit" : "call";
+  const purpose =
+    p.note ||
+    c.purpose ||
+    meetingPurposes[
+      [...c.id].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) %
+        meetingPurposes.length
+    ];
+  const when =
+    p.date === TODAY
+      ? `Today, ${formatTime(p.time)}`
+      : `${planDateLabel(p.date)}, ${formatTime(p.time)}`;
+  const completion = c.score ?? 70;
+  const gapKeys = [
+    ...(!c.religion ? ["roots"] : []),
+    ...(!c.loyalty ? ["brands"] : []),
+    ...(c.utilization === undefined ? ["volume"] : []),
+    "family",
+    "anniversary",
+    "sites",
+    "team",
+    "payment",
+    "contact",
+    "brands",
+    "roots",
+  ].filter((k, i, list) => list.indexOf(k) === i);
+  const gapCount = Math.max(2, Math.min(5, Math.ceil((100 - completion) / 6)));
+  const gaps = gapKeys.slice(0, gapCount).map((k) => profileGapPrompts[k]);
+  const consumed = lakh(c.consumed);
+  const target = lakh(c.target);
+  const shortBy = target - consumed;
+  const purposeAsk: Record<string, string> = {
+    "Payment follow-up": "Agree a date for the pending payment, and who will clear it.",
+    "Site visit": "Walk the site — note the stage, brands on site and stock left.",
+    "Product review": "How is the product doing on site? Any complaints from his masons?",
+    "Order planning": "What quantity will he need next month, and by which date?",
+    "Festival greetings": "Ask about family plans for the festival — keep business light.",
+    "Price discussion": "What rate is he being offered elsewhere, and for what quantity?",
+  };
+  const ask = [
+    purposeAsk[purpose] ?? `Close the loop on “${purpose}”.`,
+    "Which sites are running now, and what starts in the next 2–3 months?",
+    "Is any other brand approaching him? What are they offering?",
+    ...(c.meeting ? [`Follow up on what you discussed when you met on ${c.meeting}.`] : []),
+  ];
+  const bring = visit
+    ? [
+        "Latest rate card and this month’s scheme leaflet",
+        "His account statement — orders, pending payments, points balance",
+        "Product samples or the catalogue for anything new",
+        ...(c.loyalty?.includes("Deep Love") ? ["A small token of thanks — he’s one of your most loyal"] : []),
+        "Your notebook for profile details (see the gaps below)",
+      ]
+    : [
+        "Keep his account statement open on screen",
+        "This month’s scheme and slab details",
+        ...(c.meeting ? [`Notes from your last meeting on ${c.meeting}`] : []),
+      ];
+  const negotiate = [
+    Number.isFinite(shortBy) && shortBy > 0
+      ? `He’s at ${c.utilization}% of target (${c.consumed} of ${c.target}) — about ₹${shortBy.toFixed(1)}L short. Offer the next slab bonus if he commits that this month.`
+      : `His output is ${c.output ?? "steady"}. Propose a quarterly volume commitment in return for a better slab or priority delivery.`,
+    c.grade?.startsWith("A")
+      ? `He’s grade ${c.grade}, so you can offer 7–10 extra days of credit or an early-payment discount — but stay at or above the scheme rate.`
+      : "Keep credit terms as they are until his payment record improves; offer points or a scheme gift instead.",
+    c.loyalty?.includes("Deep Love")
+      ? "His loyalty is strong — ask for two referrals instead of giving extra discount."
+      : "Ask what would make him buy only from you, then take the request to your Zonal Head.",
+    "Don’t promise a rate cut on the spot.",
+  ];
+  const sections = {
+    ask: `What to ask ${first}:\n${bullets(ask)}`,
+    bring: `What to ${visit ? "bring" : "keep ready"}:\n${bullets(bring)}`,
+    profile: `${first}’s profile is ${completion}% complete. Ask about these on this ${word}:\n${bullets(gaps)}`,
+    negotiate: `What you can negotiate:\n${bullets(negotiate)}`,
+  };
+  return {
+    name,
+    image: c.image,
+    kindIcon: visit ? MapPin : Phone,
+    title: `${visit ? "Visit to" : "Call with"} ${name}`,
+    subtitle: `${when} · ${purpose}`,
+    starters: [
+      { icon: MessageCircle, title: "What should I ask?" },
+      { icon: Briefcase, title: visit ? "What should I bring?" : "What should I keep ready?" },
+      { icon: ContactRound, title: "What’s missing in his profile?" },
+      { icon: TrendingUp, title: "What can I negotiate?" },
+    ],
+    intro: `Here’s your prep for the ${word} with ${name} (${when}). The goal is “${purpose}”, and his profile is ${completion}% complete.\n\n${sections.ask}\n\nAsk me what to ${visit ? "bring" : "keep ready"}, which profile details to collect, or what you can negotiate.`,
+    reply: (question) => {
+      const q = question.toLowerCase();
+      if (/bring|carry|ready|prepare/.test(q)) return sections.bring;
+      if (/profile|missing|complete|detail|gap/.test(q)) return sections.profile;
+      if (/negotiat|deal|price|rate|discount|offer|credit/.test(q)) return sections.negotiate;
+      if (/ask|question|talk|say/.test(q)) return sections.ask;
+      return `For this ${word} I can help with what to ask, what to ${visit ? "bring" : "keep ready"}, the profile details still missing, and what you can negotiate. Which one?`;
+    },
+  };
+}
+function occasionSession(
+  name: string,
+  image: number | string | undefined,
+  kindIcon: LucideIcon,
+  occasion: string,
+  festival: boolean,
+): TejasSession {
+  const first = name.replace(/[“”"]/g, "").split(/\s/)[0];
+  const wish = festival
+    ? `“Wishing you and your family a bright and prosperous ${name}. Thank you for building with us this year. — Natwar Jha, Kamdhenu”`
+    : `“Happy ${occasion.toLowerCase()}, ${first} ji! Thank you for your trust and partnership. Wishing you good health and a wonderful year ahead. — Natwar Jha, Kamdhenu”`;
+  return {
+    name,
+    image,
+    kindIcon,
+    title: festival ? `${name} greetings` : `${occasion} · ${name}`,
+    subtitle: festival ? "Greetings to all contractors" : "Today",
+    starters: [
+      { icon: PenLine, title: "Draft the message" },
+      { icon: Globe, title: "Write it in Hindi" },
+      { icon: Gift, title: "Suggest a small gift" },
+      { icon: Phone, title: "What should I say on a call?" },
+    ],
+    intro: festival
+      ? `${name} is coming up. A short, warm greeting works best — here’s one you can send:\n\n${wish}`
+      : `It’s ${name}’s ${occasion.toLowerCase()} today. A personal note goes a long way — here’s one you can send:\n\n${wish}`,
+    reply: (question) => {
+      const q = question.toLowerCase();
+      if (/hindi/.test(q))
+        return festival
+          ? `“आपको और आपके परिवार को ${name} की हार्दिक शुभकामनाएँ। इस साल साथ काम करने के लिए धन्यवाद। — नटवर झा, कामधेनु”`
+          : `“${first} जी, जन्मदिन की हार्दिक शुभकामनाएँ! आपके भरोसे और साथ के लिए धन्यवाद। — नटवर झा, कामधेनु”`;
+      if (/gift/.test(q))
+        return bullets([
+          "A box of sweets from a well-known local shop",
+          "A branded diary or pen set for site notes",
+          festival ? "Diyas or a small puja thali" : "A cake delivered to the site, if his team is there",
+        ]);
+      if (/call|say|phone/.test(q))
+        return bullets([
+          `Open with the wish — don’t start with business.`,
+          "Ask how the family is celebrating.",
+          "Keep it under two minutes; mention you’ll visit soon.",
+        ]);
+      return wish;
+    },
+  };
+}
+function tejasSession(session: string, plans: Plan[]): TejasSession | null {
+  const [type, ...rest] = session.split(":");
+  const id = rest.join(":");
+  if (type === "plan") {
+    const p = plans.find((x) => x.id === id);
+    const c = p && contractors.find((x) => x.id === p.contractorId);
+    return p && c ? planSession(p, c) : null;
+  }
+  if (type === "wish") {
+    const e = events.find((x) => x.name === id);
+    if (!e) return null;
+    const kind = eventKind(e);
+    return occasionSession(titleCase(e.name), e.image, kindIcon[kind], kindLabel[kind], false);
+  }
+  if (type === "festival") {
+    const f = festivalTodos.find((x) => x.key === id);
+    return f ? occasionSession(f.name, f.image, Sparkles, "Festival", true) : null;
+  }
+  return null;
+}
+const tejasSteps = (question: string, hasFiles = false) => {
+  const q = question.toLowerCase();
+  if (hasFiles && !q.trim())
+    return ["Receiving your files", "Checking what they are", "Writing a reply"];
+  if (q.includes("birthday") || q.includes("wish"))
+    return ["Finding the birthday", "Matching their language and tone", "Drafting the wish"];
+  if (q.includes("festival") || q.includes("diwali") || q.includes("greeting"))
+    return ["Checking the festival calendar", "Choosing a warm tone", "Drafting the greeting"];
+  if (q.includes("follow") || q.includes("meeting") || q.includes("visit"))
+    return ["Looking at recent meetings", "Finding who is due", "Preparing a suggestion"];
+  if (q.includes("target") || q.includes("sales"))
+    return ["Reading this month’s sales", "Comparing with your target", "Working out the gap"];
+  if (q.includes("top") || q.includes("best") || q.includes("contractor"))
+    return ["Checking loyalty and utilization", "Ranking your contractors", "Summarising the best"];
+  return ["Reading your question", "Checking your contractors", "Writing a reply"];
+};
+const TEJAS_INDEX = "tejas-chats";
+const DAY_MS = 86_400_000;
+const tejasChatKey = (id: string) => `tejas-chat:${id}`;
+const MAX_FILES = 4;
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
+const fileSize = (bytes: number) =>
+  bytes < 1024 * 1024
+    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
+    : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+const seedChats = [
+  { id: "seed-follow-up", question: "Who needs a follow-up?", ago: 25 * 60_000 },
+  { id: "seed-diwali", question: "Write a Diwali greeting for my contractors", ago: DAY_MS + 3 * 3_600_000 },
+  { id: "seed-target", question: "How far am I from this month’s target?", ago: 2 * DAY_MS + 5 * 3_600_000 },
+  { id: "seed-birthday", question: "Draft a birthday wish for Rajiv", ago: 5 * DAY_MS },
+  { id: "seed-top", question: "Who are my top contractors?", ago: 9 * DAY_MS },
+];
+function ensureTejasChats(): TejasChatMeta[] {
+  const saved = readStored<TejasChatMeta[] | null>(TEJAS_INDEX, null);
+  if (saved) return saved;
+  const now = Date.now();
+  const metas = seedChats.map(({ id, question, ago }) => {
+    const at = now - ago;
+    const answer = tejasReply(question);
+    writeStored(tejasChatKey(id), [
+      { id: 1, from: "me", text: question, at },
+      { id: 2, from: "tejas", text: answer, at: at + 4000 },
+    ]);
+    return { id, title: question, at: at + 4000, preview: answer };
+  });
+  writeStored(TEJAS_INDEX, metas);
+  return metas;
+}
+const dayDiff = (at: number) => {
+  const startOfDay = (d: Date) =>
+    new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  return Math.round((startOfDay(new Date()) - startOfDay(new Date(at))) / DAY_MS);
+};
+const tejasWhen = (at: number) => {
+  const diff = dayDiff(at);
+  if (diff <= 0) return tejasTime(at);
+  if (diff === 1) return "Yesterday";
+  const d = new Date(at);
+  return diff < 7
+    ? d.toLocaleDateString("en-IN", { weekday: "short" })
+    : d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+};
+const tejasGroup = (at: number) => {
+  const diff = dayDiff(at);
+  return diff <= 0 ? "Today" : diff === 1 ? "Yesterday" : "Earlier";
+};
+function TejasHistory({
+  activeId,
+  onClose,
+}: {
+  activeId: string | null;
+  onClose: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const groups = useMemo(() => {
+    const chats = [...ensureTejasChats()].sort((a, b) => b.at - a.at);
+    return ["Today", "Yesterday", "Earlier"]
+      .map((label) => ({
+        label,
+        chats: chats.filter((c) => tejasGroup(c.at) === label),
+      }))
+      .filter((g) => g.chats.length);
+  }, []);
+  useEffect(() => {
+    const el = ref.current;
+    const trigger = document.activeElement;
+    el?.showModal();
+    el?.querySelector<HTMLElement>(".tejas-drawer-head h2")?.focus({ preventScroll: true });
+    return () => {
+      el?.close();
+      if (trigger instanceof HTMLElement && trigger.isConnected)
+        trigger.focus({ preventScroll: true });
+    };
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      className="tejas-drawer"
+      aria-label="Chat history"
+      onCancel={onClose}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <header className="tejas-drawer-head">
+        <h2 tabIndex={-1}>Chat history</h2>
+        <IconButton icon={X} label="Close history" onClick={onClose} />
+      </header>
+      <div className="tejas-drawer-body">
+        {groups.map(({ label, chats }) => (
+          <section key={label} aria-label={label}>
+            <h3>{label}</h3>
+            <ul>
+              {chats.map((c) => (
+                <li key={c.id}>
+                  <button
+                    type="button"
+                    aria-current={c.id === activeId ? "true" : undefined}
+                    onClick={() => {
+                      go(`/tejas?chat=${c.id}`);
+                      onClose();
+                    }}
+                  >
+                    <span className="tejas-hist-top">
+                      <strong>{c.title}</strong>
+                      <time dateTime={new Date(c.at).toISOString()}>
+                        {tejasWhen(c.at)}
+                      </time>
+                    </span>
+                    <span className="tejas-hist-preview">{c.preview}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </dialog>
+  );
+}
+const THINK_STEP_MS = 650;
+function TejasStream({
+  text,
+  skip,
+  onTick,
+  onDone,
+}: {
+  text: string;
+  skip: number;
+  onTick: () => void;
+  onDone: () => void;
+}) {
+  const tokens = useMemo(() => text.match(/\S+\s*/g) ?? [], [text]);
+  const [count, setCount] = useState(0);
+  const callbacks = useRef({ onTick, onDone });
+  callbacks.current = { onTick, onDone };
+  const timer = useRef(0);
+  const finished = useRef(false);
+  const finish = () => {
+    window.clearTimeout(timer.current);
+    setCount(tokens.length);
+    if (!finished.current) {
+      finished.current = true;
+      callbacks.current.onDone();
+    }
+  };
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      finish();
+      return;
+    }
+    let i = 0;
+    const next = () => {
+      i += 1;
+      setCount(i);
+      callbacks.current.onTick();
+      if (i >= tokens.length) {
+        finish();
+        return;
+      }
+      const last = tokens[i - 1].trim();
+      const pause = /[.?!]$/.test(last) ? 260 : /[,;:]$/.test(last) ? 120 : 0;
+      timer.current = window.setTimeout(next, 32 + Math.random() * 28 + pause);
+    };
+    timer.current = window.setTimeout(next, 120);
+    return () => window.clearTimeout(timer.current);
+  }, [tokens]);
+  useEffect(() => {
+    if (skip > 0) finish();
+  }, [skip]);
+  return (
+    <span aria-hidden="true">
+      {count === 0 && (
+        <span className="tejas-dots" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </span>
+      )}
+      {tokens.slice(0, count).map((token, i) => (
+        <span key={i} className="tejas-word">
+          {token}
+        </span>
+      ))}
+      {count < tokens.length && <span className="tejas-caret" />}
+    </span>
+  );
+}
+function TejasChat({ session, chat }: { session?: string; chat?: string }) {
+  const { rm, plans } = useWorkspace();
+  const context = session ? tejasSession(session, plans) : null;
+  const storeKey = context ? `tejas-session:${session}` : null;
+  const [chatId, setChatId] = useState<string | null>(session ? null : (chat ?? null));
+  const [messages, setMessages] = useState<TejasMessage[]>(() => {
+    if (!session && chat) {
+      ensureTejasChats();
+      return readStored<TejasMessage[]>(tejasChatKey(chat), []);
+    }
+    if (!context || !storeKey) return [];
+    const saved = readStored<TejasMessage[]>(storeKey, []);
+    return saved.length
+      ? saved
+      : [{ id: 1, from: "tejas", text: context.intro, at: Date.now() }];
+  });
+  useEffect(() => {
+    if (storeKey) {
+      writeStored(storeKey, messages);
+      return;
+    }
+    if (!chatId || !messages.length) return;
+    writeStored(
+      tejasChatKey(chatId),
+      messages.map(({ attachments, ...m }) =>
+        attachments
+          ? { ...m, attachments: attachments.map(({ url, ...a }) => a) }
+          : m,
+      ),
+    );
+    const first = messages.find((m) => m.from === "me");
+    const last = messages[messages.length - 1];
+    const others = ensureTejasChats().filter((c) => c.id !== chatId);
+    writeStored(TEJAS_INDEX, [
+      {
+        id: chatId,
+        title: (first?.text || first?.attachments?.[0]?.name || "New chat").slice(0, 60),
+        at: last.at,
+        preview: last.text,
+      },
+      ...others,
+    ]);
+  }, [storeKey, chatId, messages]);
   const [input, setInput] = useState("");
-  const [thinking, setThinking] = useState(false);
+  const [thinkSteps, setThinkSteps] = useState<string[] | null>(null);
+  const [step, setStep] = useState(0);
+  const [typingId, setTypingId] = useState<number | null>(null);
+  const [skip, setSkip] = useState(0);
+  const timers = useRef<number[]>([]);
+  const [files, setFiles] = useState<PendingFile[]>([]);
+  const [fileError, setFileError] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
+  const objectUrls = useRef<string[]>([]);
+  useEffect(
+    () => () => objectUrls.current.forEach((u) => URL.revokeObjectURL(u)),
+    [],
+  );
+  const addFiles = (list: FileList | null) => {
+    if (!list) return;
+    let error = "";
+    const next: PendingFile[] = [];
+    for (const file of Array.from(list)) {
+      if (files.length + next.length >= MAX_FILES) {
+        error = `You can attach up to ${MAX_FILES} files`;
+        break;
+      }
+      if (file.size > MAX_FILE_BYTES) {
+        error = `${file.name} is over 10 MB`;
+        continue;
+      }
+      const url = file.type.startsWith("image/")
+        ? URL.createObjectURL(file)
+        : undefined;
+      if (url) objectUrls.current.push(url);
+      next.push({
+        id: `${file.name}-${file.size}-${Math.random().toString(36).slice(2, 8)}`,
+        name: file.name,
+        type: file.type,
+        size: file.size,
+        url,
+      });
+    }
+    setFileError(error);
+    if (next.length) setFiles((current) => [...current, ...next]);
+    if (fileRef.current) fileRef.current.value = "";
+  };
+  const removeFile = (id: string) => {
+    setFileError("");
+    setFiles((current) => current.filter((f) => f.id !== id));
+  };
+  const thinking = thinkSteps !== null;
+  const busy = thinking || typingId !== null;
+  useEffect(
+    () => () => timers.current.forEach((t) => window.clearTimeout(t)),
+    [],
+  );
   const [voice, setVoice] = useState(false);
-  const idRef = useRef(0);
+  const idRef = useRef(messages.reduce((max, m) => Math.max(max, m.id), 0));
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const firstName = rm.name.split(" ")[0];
@@ -5632,28 +7268,75 @@ function TejasChat() {
     { icon: Gift, title: "Diwali greeting", hint: "A short festival message" },
     { icon: TrendingUp, title: "How far is my target?", hint: "This month's progress" },
   ];
-  const add = (from: TejasMessage["from"], text: string) =>
-    setMessages((m) => [...m, { id: ++idRef.current, from, text, at: Date.now() }]);
+  const add = (
+    from: TejasMessage["from"],
+    text: string,
+    attachments?: TejasAttachment[],
+  ) => {
+    const id = ++idRef.current;
+    setMessages((m) => [
+      ...m,
+      {
+        id,
+        from,
+        text,
+        at: Date.now(),
+        ...(attachments?.length ? { attachments } : {}),
+      },
+    ]);
+    return id;
+  };
   const send = (text: string) => {
     const clean = text.trim();
-    if (!clean || thinking) return;
-    add("me", clean);
+    const sending = files;
+    if ((!clean && !sending.length) || busy) return;
+    if (!chatId && !context) setChatId(`chat-${Date.now()}`);
+    add(
+      "me",
+      clean,
+      sending.map(({ name, type, size, url }) => ({ name, type, size, url })),
+    );
     setInput("");
-    setThinking(true);
-    setTimeout(() => {
-      add("tejas", tejasReply(clean));
-      setThinking(false);
-    }, 900);
+    setFiles([]);
+    setFileError("");
+    const steps = tejasSteps(clean, sending.length > 0);
+    setThinkSteps(steps);
+    setStep(0);
+    steps.slice(1).forEach((_, i) =>
+      timers.current.push(
+        window.setTimeout(() => setStep(i + 1), (i + 1) * THINK_STEP_MS),
+      ),
+    );
+    timers.current.push(
+      window.setTimeout(() => {
+        const answer = clean
+          ? context
+            ? context.reply(clean)
+            : tejasReply(clean)
+          : `Tell me what you’d like to do with ${sending.length === 1 ? "it" : "them"}.`;
+        const note = sending.length
+          ? `Got ${sending.length === 1 ? sending[0].name : `${sending.length} files`}. I can’t open files in this prototype yet. `
+          : "";
+        const id = add("tejas", note + answer);
+        setTypingId(id);
+        setThinkSteps(null);
+      }, steps.length * THINK_STEP_MS),
+    );
+  };
+  const keepInView = () => {
+    const end = endRef.current;
+    if (end && end.getBoundingClientRect().top < window.innerHeight + 200)
+      end.scrollIntoView({ block: "end" });
   };
   const askByVoice = (text: string) => {
-    const answer = tejasReply(text);
+    const answer = context ? context.reply(text) : tejasReply(text);
     add("me", text);
     add("tejas", answer);
     return answer;
   };
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end", behavior: "smooth" });
-  }, [messages, thinking]);
+  }, [messages, thinking, step]);
   useEffect(() => {
     const el = inputRef.current;
     if (!el) return;
@@ -5661,8 +7344,35 @@ function TejasChat() {
     el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
   }, [input]);
   const empty = messages.length === 0;
+  const ContextIcon = context?.kindIcon;
   return (
-    <section className={`tejas ${empty ? "is-empty" : ""}`} aria-label="Ask Tejas">
+    <section
+      className={`tejas ${empty ? "is-empty" : ""}${context ? " has-session" : ""}`}
+      aria-label={context ? `Ask Tejas · ${context.title}` : "Ask Tejas"}
+    >
+      {context && ContextIcon && (
+        <header className="tejas-session">
+          <span className="todo-avatar">
+            <Avatar index={context.image} name={context.name} decorative />
+            <span className="todo-kind-badge" aria-hidden="true">
+              <ContextIcon size={11} strokeWidth={2.4} />
+            </span>
+          </span>
+          <span className="tejas-session-text">
+            <strong>{context.title}</strong>
+            <small>{context.subtitle}</small>
+          </span>
+          <a className="tejas-session-back" href="#/todo">
+            To do
+          </a>
+        </header>
+      )}
+      {session && !context && (
+        <p className="tejas-session-missing">
+          That visit or call is no longer scheduled.{" "}
+          <a href="#/todo">Back to To do</a>
+        </p>
+      )}
       {empty ? (
         <div className="tejas-welcome">
           <TejasOrb size="small" />
@@ -5703,30 +7413,69 @@ function TejasChat() {
                       {tejasTime(m.at)}
                     </time>
                   </header>
-                  <p>{m.text}</p>
+                  <p>
+                    {m.id === typingId ? (
+                      <TejasStream
+                        text={m.text}
+                        skip={skip}
+                        onTick={keepInView}
+                        onDone={() => setTypingId(null)}
+                      />
+                    ) : (
+                      m.text
+                    )}
+                  </p>
                 </div>
               </article>
             ) : (
               <article key={m.id} className="tejas-msg from-me">
-                <p>{m.text}</p>
+                {m.attachments && (
+                  <ul className="tejas-media" aria-label="Attachments">
+                    {m.attachments.map((a, i) => {
+                      const FileIcon = a.type.startsWith("image/") ? ImageIcon : FileText;
+                      return (
+                        <li key={i} className={a.url ? "is-image" : "is-file"}>
+                          {a.url ? (
+                            <img src={a.url} alt={a.name} />
+                          ) : (
+                            <>
+                              <FileIcon size={18} aria-hidden="true" />
+                              <span>
+                                <strong>{a.name}</strong>
+                                <small>{fileSize(a.size)}</small>
+                              </span>
+                            </>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+                {m.text && <p>{m.text}</p>}
                 <time dateTime={new Date(m.at).toISOString()}>
                   {tejasTime(m.at)}
                 </time>
               </article>
             ),
           )}
-          {thinking && (
+          {thinkSteps && (
             <article className="tejas-msg from-tejas">
               <TejasOrb size="small" state="thinking" />
               <div>
                 <header>
                   <strong>Tejas</strong>
                 </header>
-                <p className="tejas-typing" aria-label="Tejas is typing">
-                  <i />
-                  <i />
-                  <i />
-                </p>
+                <p className="sr-only">Tejas is thinking</p>
+                <ol className="tejas-steps" aria-hidden="true">
+                  {thinkSteps.slice(0, step + 1).map((label, i) => (
+                    <li key={label} className={i < step ? "is-done" : "is-active"}>
+                      <span className="tejas-step-mark">
+                        {i < step && <Check size={13} strokeWidth={2.4} />}
+                      </span>
+                      <span className="tejas-step-label">{label}</span>
+                    </li>
+                  ))}
+                </ol>
               </div>
             </article>
           )}
@@ -5740,7 +7489,74 @@ function TejasChat() {
           send(input);
         }}
       >
+        {context && (
+          <ul className="tejas-quick" aria-label="Suggested questions">
+            {context.starters.map(({ icon: Icon, title }) => (
+              <li key={title}>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => send(title)}
+                >
+                  <Icon size={15} aria-hidden="true" />
+                  {title}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
         <div className="tejas-field">
+          {files.length > 0 && (
+            <ul className="tejas-attach-tray" aria-label="Attachments to send">
+              {files.map((f) => {
+                const FileIcon = f.type.startsWith("image/") ? ImageIcon : FileText;
+                return (
+                  <li key={f.id} className={f.url ? "is-image" : "is-file"}>
+                    {f.url ? (
+                      <img src={f.url} alt="" />
+                    ) : (
+                      <>
+                        <FileIcon size={18} aria-hidden="true" />
+                        <span>
+                          <strong>{f.name}</strong>
+                          <small>{fileSize(f.size)}</small>
+                        </span>
+                      </>
+                    )}
+                    <button
+                      type="button"
+                      aria-label={`Remove ${f.name}`}
+                      onClick={() => removeFile(f.id)}
+                    >
+                      <X size={12} strokeWidth={2.4} aria-hidden="true" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {fileError && (
+            <p className="tejas-attach-error" role="alert">
+              {fileError}
+            </p>
+          )}
+          <button
+            type="button"
+            className="tejas-attach"
+            aria-label="Add photos or files"
+            title="Add photos or files"
+            onClick={() => fileRef.current?.click()}
+          >
+            <Plus size={20} aria-hidden="true" />
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            hidden
+            multiple
+            accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt"
+            onChange={(e) => addFiles(e.target.files)}
+          />
           <textarea
             ref={inputRef}
             rows={1}
@@ -5755,12 +7571,21 @@ function TejasChat() {
             placeholder="Message Tejas"
             aria-label="Message Tejas"
           />
-          {input.trim() ? (
+          {typingId !== null ? (
+            <button
+              type="button"
+              className="tejas-send is-stop"
+              aria-label="Stop writing"
+              onClick={() => setSkip((n) => n + 1)}
+            >
+              <Square size={14} fill="currentColor" />
+            </button>
+          ) : input.trim() || files.length ? (
             <button
               type="submit"
               className="tejas-send"
               aria-label="Send message"
-              disabled={thinking}
+              disabled={busy}
             >
               <ArrowUp size={20} />
             </button>

@@ -1,0 +1,1566 @@
+/* Home to-do and schedule sheet. Reuses the panel, occasion-row,
+   occasion-icon, Choice and account-form styles; only layout is added here. */
+.occasion-panel.todo-panel {
+  display: block;
+}
+
+.todo-panel .panel-heading {
+  align-items: baseline;
+  margin-bottom: 12px;
+}
+
+.todo-count {
+  color: var(--secondary);
+  font: 400 13px / 18px var(--sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.todo-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.todo-panel .todo-list {
+  position: relative;
+  display: grid;
+  margin: 0 -8px;
+}
+
+/* A task is a flat row on the panel, divided by a hairline. Tapping it
+   opens details in place. The surface sits on top of a coloured layer
+   that a swipe reveals. */
+.todo-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.todo-card + .todo-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 8px;
+  left: 8px;
+  z-index: 1;
+  height: 1px;
+  background: var(--line);
+  pointer-events: none;
+}
+
+.todo-card.open::before,
+.todo-card.open + .todo-card::before,
+.todo-card[data-dir]::before,
+.todo-card[data-dir] + .todo-card::before {
+  opacity: 0;
+}
+
+.todo-surface {
+  position: relative;
+  border-radius: 14px;
+  background: transparent;
+  transition: background-color 200ms ease;
+}
+
+/* Opaque only while dragged, so it covers the swipe colour beneath. */
+.todo-card[data-dir] .todo-surface {
+  background: #fff;
+  transition: none;
+}
+
+.todo-surface.swipeable {
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.todo-card.open .todo-surface {
+  background: #f8f7f4;
+}
+
+.todo-card-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px 0 0;
+}
+
+.todo-toggle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  min-height: 68px;
+  padding: 14px 6px 14px 10px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.todo-card .todo-avatar {
+  width: 36px;
+  height: 36px;
+  transition: opacity 400ms ease;
+}
+
+.todo-card .todo-avatar .avatar {
+  width: 36px;
+  height: 36px;
+  font-size: 12px;
+}
+
+.todo-avatar {
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 48px;
+}
+
+.todo-avatar .avatar {
+  width: 48px;
+  height: 48px;
+  font-size: 15px;
+}
+
+.todo-kind-badge {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+}
+
+.todo-card .todo-kind-badge {
+  width: 17px;
+  height: 17px;
+  border-width: 1.5px;
+}
+
+.todo-card .todo-kind-badge svg {
+  width: 9px;
+  height: 9px;
+}
+
+.todo-card.open .todo-kind-badge {
+  border-color: #f8f7f4;
+}
+
+[data-kind="call"] .todo-kind-badge {
+  background: var(--text);
+}
+
+[data-kind="wish"] .todo-kind-badge {
+  background: #c9677e;
+}
+
+[data-kind="festival"] .todo-kind-badge {
+  background: #c79a2e;
+}
+
+.todo-person-text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.todo-person-text strong {
+  overflow: hidden;
+  color: var(--text);
+  font: 400 17px / 22px var(--serif);
+  letter-spacing: -0.1px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-decoration: line-through;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  transition:
+    color 400ms ease,
+    text-decoration-color 400ms ease;
+}
+
+.todo-person-text small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  color: var(--secondary);
+  font: 400 13px / 18px var(--sans);
+}
+
+.todo-when {
+  flex: none;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.todo-card.overdue .todo-when {
+  color: #b4532a;
+}
+
+.todo-meta {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.todo-when + .todo-meta::before {
+  content: "·";
+  margin-right: 5px;
+  color: var(--muted);
+}
+
+.todo-chevron {
+  flex: none;
+  margin-right: 2px;
+  color: var(--muted);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.todo-card.open .todo-chevron {
+  transform: rotate(180deg);
+}
+
+/* Done: the row steps back but stays readable. */
+.todo-card.done .todo-person-text strong {
+  color: var(--secondary);
+  text-decoration-color: #1d1c1a40;
+}
+
+.todo-card.done .todo-avatar,
+.todo-card.done .todo-person-text small {
+  opacity: 0.55;
+}
+
+.todo-person-text small {
+  transition: opacity 400ms ease;
+}
+
+/* Tick: a small ring that fills green and draws its check. */
+.todo-tick {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.todo-tick svg {
+  width: 22px;
+  height: 22px;
+  overflow: visible;
+  transition: transform 160ms ease;
+}
+
+.todo-tick-ring {
+  fill: #fff;
+  stroke: #cfccc4;
+  stroke-width: 1.5;
+  transition:
+    fill 320ms ease,
+    stroke 320ms ease;
+}
+
+.todo-tick-check {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 16;
+  stroke-dashoffset: 16;
+  transition: stroke-dashoffset 380ms cubic-bezier(0.22, 1, 0.36, 1) 120ms;
+}
+
+.todo-tick[aria-checked="true"] .todo-tick-ring {
+  fill: #2f8f57;
+  stroke: #2f8f57;
+}
+
+.todo-tick[aria-checked="true"] .todo-tick-check {
+  stroke-dashoffset: 0;
+}
+
+.todo-tick:active svg {
+  transform: scale(0.88);
+}
+
+/* The moment of completion: the ring pops and a soft green ripple spreads. */
+/* The moment of completion: the ring settles in, a soft green halo spreads
+   and a faint wash passes over the row. Nothing snaps. */
+.todo-card.completing .todo-tick svg {
+  animation: todo-tick-pop 520ms cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+
+.todo-card.completing .todo-tick::after {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border-radius: 50%;
+  background: #2f8f57;
+  opacity: 0.28;
+  animation: todo-ripple 800ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  pointer-events: none;
+}
+
+.todo-card.completing .todo-surface {
+  animation: todo-wash 900ms ease-out;
+}
+
+@keyframes todo-tick-pop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(0.88);
+  }
+  70% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes todo-ripple {
+  to {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+@keyframes todo-wash {
+  35% {
+    background: #2f8f5712;
+  }
+}
+
+/* Opening body: grid rows animate from 0fr to 1fr. */
+.todo-card-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.todo-card.open .todo-card-body {
+  grid-template-rows: 1fr;
+}
+
+.todo-card-body > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Details line up under the name; buttons use the full row width. */
+.todo-body-inner {
+  padding: 2px 10px 16px;
+  transition:
+    opacity 240ms ease,
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.todo-card:not(.open) .todo-body-inner {
+  opacity: 0;
+  transform: translateY(-6px);
+  transition-duration: 120ms, 200ms;
+}
+
+.todo-card.open .todo-body-inner {
+  transition-delay: 60ms;
+}
+
+.todo-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.todo-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  color: var(--secondary);
+  font: 400 12px / 1 var(--sans);
+}
+
+.todo-tag.is-accent,
+.todo-tag.is-plain {
+  padding: 0 9px;
+  border-radius: 7px;
+  font-weight: 500;
+}
+
+.todo-tag.is-accent {
+  background: #fdeee2;
+  color: #b2541c;
+}
+
+.todo-tag.is-plain {
+  background: #edece7;
+  color: #4d4b46;
+}
+
+.todo-tag:not(.is-accent):not(.is-plain) {
+  padding-left: 2px;
+}
+
+.todo-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+  margin: 0;
+}
+
+.todo-facts > div {
+  min-width: 0;
+}
+
+.todo-facts dt {
+  color: var(--secondary);
+  font: 400 12px / 16px var(--sans);
+}
+
+.todo-facts dd {
+  margin: 3px 0 0;
+  color: var(--text);
+  font: 400 16px / 21px var(--serif);
+  overflow-wrap: break-word;
+}
+
+/* Main action on its own full-width row, the rest share the row below. */
+.todo-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.todo-pill {
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--hairline-strong, #1d1c1a1f);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 2px #1d1c1a0a;
+  color: var(--text);
+  font: 500 14px / 1 var(--sans);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 120ms ease;
+}
+
+.todo-pill > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.todo-pill > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.todo-pill.primary {
+  flex-basis: 100%;
+  height: 44px;
+  border: 0;
+  background: var(--ink, var(--text));
+  box-shadow: var(--black-button-shadow, none);
+  color: #fff;
+}
+
+.todo-pill.ask-tejas {
+  border-color: #d6e3fb;
+  background: #f2f6fe;
+  box-shadow: none;
+  color: #1f3f8f;
+}
+
+.todo-pill.ask-tejas .tejas-orb {
+  --orb: 18px;
+}
+
+.todo-pill.icon-only {
+  flex: 0 0 40px;
+  width: 40px;
+  padding: 0;
+}
+
+.todo-pill:active {
+  transform: scale(0.97);
+}
+
+.todo-profile-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 40px;
+  margin-top: 4px;
+  color: var(--secondary);
+  font: 500 13px / 1 var(--sans);
+  text-decoration: none;
+}
+
+/* Swipe layer: right reveals Reschedule, left reveals Delete. */
+.todo-swipe-bg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  color: #fff;
+  font: 500 13px / 1 var(--sans);
+}
+
+.todo-swipe-bg > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  transform: scale(calc(0.8 + var(--swipe, 0) * 0.2));
+}
+
+.todo-card[data-dir][data-tone="info"] {
+  background: #3d6fd1;
+}
+
+.todo-card[data-dir][data-tone="danger"] {
+  background: #d1453b;
+}
+
+.todo-card[data-dir][data-tone="success"] {
+  background: #2f8f57;
+}
+
+.todo-card[data-dir="right"] .todo-swipe-right,
+.todo-card[data-dir="left"] .todo-swipe-left {
+  opacity: var(--swipe, 0);
+}
+
+.todo-hint {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font: 400 12px / 16px var(--sans);
+}
+
+:is(.todo-toggle, .todo-tick, .todo-pill, .todo-profile-link):focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .todo-card:not(.open) .todo-toggle:hover {
+    background: #f8f7f4;
+  }
+  .todo-tick:hover .todo-tick-ring {
+    stroke: #2f8f57;
+  }
+  .todo-pill:not(.primary):not(.ask-tejas):hover {
+    background: #f6f5f2;
+  }
+  .todo-pill.primary:hover {
+    background: #333230;
+  }
+  .todo-pill.ask-tejas:hover {
+    background: #e8effc;
+  }
+  .todo-profile-link:hover {
+    color: var(--text);
+  }
+}
+
+@media (max-width: 360px) {
+  .todo-pill {
+    padding: 0 6px;
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .todo-surface,
+  .todo-chevron,
+  .todo-avatar,
+  .todo-tick svg,
+  .todo-tick-ring,
+  .todo-tick-check,
+  .todo-pill,
+  .todo-card-body {
+    transition: none;
+  }
+  .todo-card.completing .todo-tick svg,
+  .todo-card.completing .todo-tick::after,
+  .todo-card.completing .todo-surface {
+    animation: none;
+  }
+  .todo-body-inner,
+  .todo-person-text strong,
+  .todo-person-text small {
+    transition: none;
+  }
+}
+
+/* To do page */
+.todo-page {
+  display: grid;
+  gap: 16px;
+  max-width: 720px;
+}
+
+.main-content > .page-title.todo-title {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.page-title.todo-title .title-actions {
+  flex: none;
+  width: auto;
+  margin-top: 0;
+}
+
+/* Tejas: a chat scoped to one visit, call or occasion */
+.tejas-session {
+  position: sticky;
+  top: var(--mobile-header, 0px);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border: 1px solid #1d1c1a0f;
+  border-radius: 18px;
+  background: #fffffff2;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.tejas-session .todo-kind-badge {
+  border-color: #fff;
+}
+
+.tejas-session-text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tejas-session-text strong {
+  overflow: hidden;
+  color: var(--text);
+  font: 500 15px / 20px var(--sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tejas-session-text small {
+  overflow: hidden;
+  color: var(--secondary);
+  font: 400 13px / 18px var(--sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tejas-session-back {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #f3f2ee;
+  color: var(--text);
+  font: 500 13px / 1 var(--sans);
+  text-decoration: none;
+}
+
+.tejas-session-missing {
+  margin: 24px 0;
+  color: var(--secondary);
+  text-align: center;
+}
+
+.tejas.has-session .tejas-thread {
+  padding-top: 16px;
+}
+
+.tejas.has-session .tejas-composer {
+  padding-top: 24px;
+  background: linear-gradient(to bottom, #f7f5ef00, #f7f5ef 20px);
+}
+
+/* Keep the newest reply clear of the composer and its question chips. */
+.tejas.has-session .tejas-thread > div:last-child {
+  scroll-margin-bottom: 150px;
+}
+
+@media (max-width: 700px) {
+  .tejas.has-session .tejas-composer {
+    margin-inline: -20px;
+    padding-inline: 20px;
+  }
+  .tejas.has-session .tejas-thread > div:last-child {
+    scroll-margin-bottom: 230px;
+  }
+}
+
+.tejas.has-session .tejas-msg.from-tejas p {
+  white-space: pre-line;
+}
+
+.tejas-quick {
+  display: flex;
+  gap: 8px;
+  margin: 0 -16px;
+  padding: 0 16px 2px;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.tejas-quick::-webkit-scrollbar {
+  display: none;
+}
+
+.tejas-quick button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid #1d1c1a14;
+  border-radius: 999px;
+  background: #ffffffb3;
+  color: var(--text);
+  font: 500 13px / 1 var(--sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tejas-quick button > svg {
+  color: var(--secondary);
+}
+
+.tejas-quick button:disabled {
+  opacity: 0.5;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tejas-quick button:not(:disabled):hover {
+    background: #fff;
+  }
+}
+
+/* Undo in the toast */
+.toast > .toast-action {
+  margin-left: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #ffffff26;
+  color: #fff;
+  font-weight: 500;
+}
+
+.todo-panel .panel-heading .text-button {
+  min-height: 44px;
+  gap: 4px;
+}
+
+.todo-empty {
+  margin: 0;
+  padding: 8px 0;
+  font-size: var(--text-xs);
+  color: var(--secondary);
+}
+
+.mobile-moments .moments-action {
+  gap: 8px;
+}
+
+/* Schedule sheet: a fixed header and footer around a body that scrolls,
+   so the form never overflows the screen sideways. */
+.schedule-sheet[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overflow-x: clip;
+  max-width: min(480px, calc(100vw - 32px));
+}
+
+.schedule-sheet .modal-head {
+  flex: none;
+  padding: 16px 20px;
+}
+
+.schedule-form {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.schedule-form .sf-body {
+  display: grid;
+  flex: 1 1 auto;
+  align-content: start;
+  gap: 20px;
+  min-width: 0;
+  min-height: 0;
+  padding: 20px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.schedule-form .sf-kind {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: #f1f0ec;
+}
+
+.schedule-form .sf-kind button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--secondary);
+  font: 500 15px / 1 var(--sans);
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.schedule-form .sf-kind button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--text);
+  box-shadow: 0 1px 2px #1d1c1a14;
+}
+
+.schedule-form .sf-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.schedule-form .sf-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.schedule-form .sf-field > label > span {
+  font: 500 13px / 18px var(--sans);
+  color: var(--secondary);
+}
+
+.schedule-form .sf-field :is(select, input) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 48px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background-color: #f6f5f2;
+  box-shadow: none;
+  color: var(--text);
+  font: 400 16px / 24px var(--sans);
+  -webkit-appearance: none;
+  appearance: none;
+  outline: 0;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+.schedule-form .sf-field select {
+  padding-right: 40px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2372726e' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-position: right 14px center;
+  background-repeat: no-repeat;
+}
+
+.schedule-form .sf-field > span:first-child {
+  font: 500 13px / 18px var(--sans);
+  color: var(--secondary);
+}
+
+.schedule-form .sf-picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: #f6f5f2;
+  color: var(--text);
+  font: 400 16px / 24px var(--sans);
+  font-variant-numeric: tabular-nums;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+.schedule-form .sf-picker > svg {
+  flex: none;
+  color: var(--secondary);
+}
+
+.schedule-form .sf-picker-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The native control sits invisibly on top, so taps still open the system
+   picker while the text above stays the same in every browser. */
+.schedule-form .sf-field .sf-picker input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.schedule-form .sf-picker:has(input:focus-visible) {
+  border-color: var(--text);
+  background-color: #fff;
+}
+
+.schedule-form .sf-field input::placeholder {
+  color: var(--muted);
+}
+
+.schedule-form .sf-field :is(select, input):focus-visible {
+  border-color: var(--text);
+  background-color: #fff;
+}
+
+.schedule-form .sf-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.schedule-form .sf-chips button {
+  min-height: 36px;
+  max-width: 100%;
+  padding: 0 14px;
+  border: 1px solid #1d1c1a1a;
+  border-radius: 999px;
+  background: none;
+  color: var(--text);
+  font: 400 14px / 20px var(--sans);
+}
+
+.schedule-form .sf-chips button[aria-pressed="true"] {
+  border-color: var(--text);
+  background: var(--text);
+  color: #fff;
+}
+
+.schedule-form .sf-footer {
+  flex: none;
+  display: grid;
+  gap: 16px;
+  padding: 16px 20px 24px;
+  border-top: 1px solid var(--line);
+  background: #fff;
+}
+
+.schedule-form .sf-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #1d1c1a0f;
+  border-radius: 16px;
+  background: #f6f5f2;
+}
+
+.schedule-form .sf-summary .avatar {
+  width: 44px;
+  height: 44px;
+}
+
+.schedule-form .sf-summary > div {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.schedule-form .sf-summary > svg {
+  box-sizing: content-box;
+  flex: none;
+  padding: 9px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--text);
+}
+
+.schedule-form .sf-summary strong,
+.schedule-form .sf-summary span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.schedule-form .sf-summary strong {
+  color: var(--text);
+  font: 500 15px / 20px var(--sans);
+}
+
+.schedule-form .sf-summary span {
+  color: var(--secondary);
+  font: 400 13px / 18px var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.schedule-form .sf-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 8px;
+}
+
+.schedule-form .sf-actions > button {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  justify-content: center;
+}
+
+.schedule-form :is(.sf-kind, .sf-chips) button:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .schedule-form .sf-chips button:not([aria-pressed="true"]):hover {
+    background: #f6f5f2;
+  }
+  .schedule-form .sf-kind button[aria-pressed="false"]:hover {
+    color: var(--text);
+  }
+}
+
+@media (max-width: 700px) {
+  .schedule-sheet[open] {
+    width: 100%;
+    max-width: 100%;
+    margin: auto 0 0;
+  }
+  .schedule-sheet[open] {
+    padding-bottom: 0;
+  }
+  .schedule-form .sf-footer {
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 340px) {
+  .schedule-form .sf-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .schedule-form * {
+    transition: none !important;
+  }
+}
+
+/* Card footer: two quiet buttons */
+.todo-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.todo-actions:has(> :only-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.todo-actions .button {
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+}
+
+/* Day arc: the arc is the day's progress, one bead per task */
+.day-arc-progress {
+  transition: stroke-dasharray 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.day-arc-bead {
+  transition: fill 200ms ease;
+}
+
+.day-arc .moments-number svg {
+  display: block;
+  margin: 0 auto;
+  color: #e07a35;
+}
+
+.day-tally {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 14px 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.day-tally li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 12px;
+  border: 1px solid #ffffffb3;
+  border-radius: 999px;
+  background: #ffffff8c;
+  color: #5e5b54;
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.day-tally li svg {
+  color: #c27a45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .day-arc-progress,
+  .day-arc-bead {
+    transition: none;
+  }
+}
+
+/* Reminders: calendar button sits in the title row */
+.main-content > .page-title.rm-title {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.page-title.rm-title > div:first-child {
+  min-width: 0;
+}
+
+.page-title.rm-title .title-actions {
+  flex: none;
+  width: auto;
+  margin-top: 0;
+}
+
+.rm-title .rm-calendar-btn {
+  height: 44px;
+  white-space: nowrap;
+}
+
+@media (max-width: 380px) {
+  .rm-title .rm-calendar-btn {
+    width: 44px;
+    padding: 0;
+  }
+  .rm-title .rm-calendar-btn span {
+    display: none;
+  }
+}
+
+/* Contractor card footer: last meeting and last order as two stacked
+   cells, label above a serif date, with the favourite star kept at the end. */
+.contractor-card .contractor-footer {
+  position: relative;
+  display: block;
+  padding: 14px 20px;
+  border-top: 1px solid var(--line);
+}
+
+/* Same two columns as the figures above, so Last order lines up with Output. */
+.contractor-card .contractor-dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+}
+
+.contractor-card .contractor-dates > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.contractor-card .contractor-footer > .favorite {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+}
+
+.contractor-card .contractor-dates dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font: 500 12px / 16px var(--sans);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.contractor-card .contractor-dates dt svg {
+  flex: none;
+}
+
+.contractor-card .contractor-dates dd {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--text);
+  font: 400 15px / 20px var(--serif-text);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.contractor-card .contractor-meta strong {
+  font-family: var(--serif-text);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.contractor-card .contractor-meta .loyalty-highlight {
+  font-family: var(--sans);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.contractor-card .profile-utilization-value {
+  font-family: var(--serif-text);
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+.contractor-card .profile-utilization-amounts strong {
+  font-family: var(--serif-text);
+  font-size: 16px;
+  font-weight: 400;
+}
+
+@media (max-width: 360px) {
+  .contractor-card .contractor-dates dd {
+    font-size: 15px;
+  }
+}
+
+/* Reminders switcher: ToDo · Birthdays · Festivals */
+.rm-toggle {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 620px;
+}
+
+.rm-toggle-thumb {
+  width: calc((100% - 8px) / 3);
+}
+
+.rm-toggle[data-active="birthdays"] .rm-toggle-thumb {
+  transform: translateX(100%);
+}
+
+.rm-toggle[data-active="festivals"] .rm-toggle-thumb {
+  transform: translateX(200%);
+}
+
+.rm-calendar-btn.is-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 380px) {
+  .rm-toggle button {
+    padding: 0 4px;
+  }
+}
+
+/* Occasion count: one small tile per kind */
+.oc-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.oc-stats li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "icon count"
+    "label label";
+  align-items: center;
+  gap: 8px 10px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #ebe9e3;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.oc-stat-icon {
+  grid-area: icon;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+
+.oc-stats strong {
+  grid-area: count;
+  color: var(--text);
+  font: 400 26px / 1 var(--serif);
+  font-variant-numeric: tabular-nums;
+}
+
+.oc-stats li > span:last-child {
+  grid-area: label;
+  color: var(--secondary);
+  font: 400 12.5px / 16px var(--sans);
+}
+
+/* Occasion card: flat white, colour only where it carries meaning */
+.oc-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 12px;
+}
+
+.oc-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #ebe9e3;
+  border-radius: 20px;
+  background: #fff;
+}
+
+.oc-card.is-wished {
+  border-color: #cfe6d7;
+}
+
+.oc-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.oc-avatar {
+  position: relative;
+  flex: none;
+  width: 56px;
+  height: 56px;
+}
+
+.oc-avatar img,
+.oc-tile {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+}
+
+.oc-avatar img {
+  display: block;
+  object-fit: cover;
+  object-position: center 25%;
+}
+
+.oc-tile {
+  display: grid;
+  place-items: center;
+}
+
+.oc-badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  color: #fff;
+}
+
+.oc-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.oc-title h3 {
+  margin: 0;
+  overflow: hidden;
+  color: var(--text);
+  font: 400 19px / 24px var(--serif);
+  letter-spacing: -0.1px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.oc-title p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 6px 0 0;
+  color: var(--secondary);
+  font: 400 13px / 18px var(--sans);
+}
+
+.oc-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.oc-wished {
+  display: inline-flex;
+  flex: none;
+  align-self: flex-start;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 9px 0 7px;
+  border-radius: 999px;
+  background: #e6f4eb;
+  color: #237a47;
+  font: 500 12px / 1 var(--sans);
+}
+
+.oc-note {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f7f6f2;
+  color: var(--secondary);
+  font: 400 13.5px / 19px var(--sans);
+}
+
+.oc-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+/* Kind colours, shared by the count tiles and the cards */
+[data-occasion="anniversary"] :is(.oc-stat-icon, .oc-tile, .oc-chip) {
+  background: #fbe9ee;
+  color: #b4466a;
+}
+
+[data-occasion="birthday"] :is(.oc-stat-icon, .oc-tile, .oc-chip) {
+  background: #fdf0de;
+  color: #a8601a;
+}
+
+[data-occasion="child"] :is(.oc-stat-icon, .oc-tile, .oc-chip) {
+  background: #eceefd;
+  color: #4d58c9;
+}
+
+[data-occasion="anniversary"] .oc-badge {
+  background: #c9577c;
+}
+
+[data-occasion="birthday"] .oc-badge {
+  background: #d07a28;
+}
+
+[data-occasion="child"] .oc-badge {
+  background: #5f69d8;
+}
+
+@media (max-width: 360px) {
+  .oc-stats li {
+    padding: 10px;
+  }
+  .oc-card {
+    padding: 14px;
+  }
+}

@@ -18,12 +18,6 @@
   font-weight: 500;
   font-display: swap;
 }
-@font-face {
-  font-family: "DM Sans";
-  src: url("/assets/dm-sans-600.ttf") format("truetype");
-  font-weight: 600;
-  font-display: swap;
-}
 * {
   box-sizing: border-box;
 }
@@ -226,7 +220,7 @@ select {
 .phone-time {
   font-family: "DM Sans", sans-serif;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 .phone-status-icons {
@@ -256,7 +250,7 @@ iframe {
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .phone-statusbar {
-    background: linear-gradient(180deg, #fff, var(--top-chrome-edge));
+    background: linear-gradient(180deg, #fff, #f7f5ef);
   }
   iframe {
     background: var(--top-chrome-edge);

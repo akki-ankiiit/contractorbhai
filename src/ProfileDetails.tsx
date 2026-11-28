@@ -640,6 +640,9 @@ export default function ProfileDetails({ section }: { section: Section }) {
         </>
       ) : (
         <>
+          <dl className="detail-quality-ratings detail-price-rating">
+            <RatingRow field={fields[8]} icon={MapPin} />
+          </dl>
           <dl className="detail-quality-ratings">
             {fields.slice(0, 5).map((field, i) => (
               <RatingRow
@@ -701,9 +704,6 @@ export default function ProfileDetails({ section }: { section: Section }) {
               </div>
             </div>
           </div>
-          <dl className="detail-quality-ratings detail-price-rating">
-            <RatingRow field={fields[8]} icon={MapPin} />
-          </dl>
         </>
       )}
       {photo && <PhotoViewer photo={photo} onClose={() => setPhoto(null)} />}

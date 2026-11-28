@@ -144,6 +144,12 @@ dialog h2,
   line-height: 1.25;
 }
 
+/* Focus lands on the title when a dialog opens; no ring around it. */
+.modal-head h2:focus,
+.tejas-drawer-head h2:focus {
+  outline: none;
+}
+
 .rm-body h3,
 .attended-card h3,
 .rm-festival h3,
@@ -223,7 +229,7 @@ dialog h2,
 .target-bar small,
 .investment-bars strong {
   font-family: var(--sans) !important;
-  font-size: var(--fs-meta);
+  font-size: var(--fs-body);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
@@ -238,7 +244,7 @@ dialog h2,
 .contractor-meta span,
 .consumption > div:first-child > span {
   font-family: var(--sans);
-  font-size: var(--fs-small);
+  font-size: var(--fs-body);
   font-weight: 400;
   letter-spacing: 0;
   text-transform: none;
@@ -1115,7 +1121,7 @@ dialog .button:active:not(:disabled) {
 .lifestyle-entry dt {
   margin-bottom: 4px;
   color: var(--secondary);
-  font: 400 var(--fs-small) / 1.5 var(--sans);
+  font: 400 var(--fs-body) / 1.5 var(--sans);
 }
 
 .lifestyle-entry dd:not(.lifestyle-note, .lifestyle-photo) {
@@ -1127,7 +1133,7 @@ dialog .button:active:not(:disabled) {
   max-width: 44ch;
   margin-top: 6px;
   color: var(--secondary);
-  font: 400 var(--fs-small) / 1.55 var(--sans);
+  font: 400 var(--fs-body) / 1.55 var(--sans);
 }
 
 .lifestyle-entry {
@@ -1245,7 +1251,7 @@ dialog .button:active:not(:disabled) {
 }
 
 .profile-facts .profile-age {
-  font: 400 var(--fs-meta) / 1.4 var(--sans);
+  font: 400 var(--fs-body) / 1.4 var(--sans);
   white-space: nowrap;
 }
 
@@ -1364,7 +1370,7 @@ dialog .button:active:not(:disabled) {
   justify-content: center;
   padding: 0;
   border-radius: 50%;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .profile-badges .tag:not(.green) {
@@ -1541,7 +1547,7 @@ dialog .button:active:not(:disabled) {
 .brand small,
 .mobile-brand small {
   font-family: var(--sans);
-  font-size: var(--fs-meta);
+  font-size: var(--fs-body);
   letter-spacing: 0;
   color: var(--secondary);
 }
@@ -1851,7 +1857,7 @@ dialog .button:active:not(:disabled) {
     background: none;
     color: var(--text);
     font-size: var(--fs-small);
-    font-weight: 600;
+    font-weight: 500;
     line-height: inherit;
     font-variant-numeric: tabular-nums;
   }
@@ -2094,7 +2100,50 @@ dialog .button.secondary,
 .app-shell .topbar-actions :is(.global-search, .icon-button) > svg {
   width: 20px;
   height: 20px;
-  stroke-width: 1.8;
+  stroke-width: 1.6;
+}
+
+@media (max-width: 700px) {
+  .app-shell .topbar-actions :is(.global-search, .icon-button) {
+    border: 1px solid #e6e0d6;
+    box-shadow: none;
+    color: #635d50;
+  }
+
+  .app-shell .topbar-actions :is(.global-search, .icon-button) > svg {
+    stroke-width: 1.6;
+  }
+
+  .app-shell .manager-intro strong {
+    font-size: 16px;
+  }
+
+  .app-shell .mobile-brand > span {
+    font-size: 16px;
+    line-height: 20px;
+  }
+
+  .app-shell .mobile-overview > .page-title {
+    text-align: center;
+  }
+
+  .app-shell .mobile-overview > .page-title h1 {
+    font-size: 24px;
+    line-height: 30px;
+  }
+
+  .app-shell .mobile-overview > .page-title .description {
+    display: none;
+  }
+
+  .app-shell .mobile-overview > .page-title {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .app-shell .mobile-overview > .page-title > div {
+    width: 100%;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -2406,7 +2455,7 @@ dialog img.avatar {
 .others-label {
   margin: 0 0 3px;
   color: var(--secondary);
-  font: 400 var(--fs-small) / 1.5 var(--sans);
+  font: 400 var(--fs-body) / 1.5 var(--sans);
 }
 
 .others-value {
@@ -2468,7 +2517,7 @@ dialog img.avatar {
 .others-feature-list figcaption span {
   display: block;
   color: var(--secondary);
-  font: 400 var(--fs-meta) / 1.25 var(--sans);
+  font: 400 var(--fs-body) / 1.25 var(--sans);
 }
 
 .others-feature-list figcaption strong {
@@ -2512,7 +2561,7 @@ dialog img.avatar {
 .others-note {
   margin: 6px 0 0;
   color: var(--secondary);
-  font: 400 var(--fs-small) / 1.55 var(--sans);
+  font: 400 var(--fs-body) / 1.55 var(--sans);
 }
 
 .others-photos {
@@ -2851,7 +2900,7 @@ dialog img.avatar {
   border-radius: 999px;
   background: var(--surface);
   color: var(--secondary);
-  font: 500 var(--fs-small) / 1 var(--sans);
+  font: 500 var(--fs-body) / 1 var(--sans);
   cursor: pointer;
   transition:
     background-color 160ms ease-out,
@@ -2907,7 +2956,7 @@ dialog img.avatar {
 
 .sales-bar-value {
   color: var(--text);
-  font: 500 var(--fs-meta) / 1 var(--sans);
+  font: 500 var(--fs-body) / 1 var(--sans);
   font-variant-numeric: tabular-nums;
 }
 
@@ -3104,27 +3153,61 @@ svg.lucide {
 
 .workspace-stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
   margin: 0;
 }
 
 .workspace-stats > div {
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
+  display: grid;
+  gap: 6px;
+  text-align: left;
+  padding: 16px;
+  border-radius: 16px;
+  background: #f6f5f2;
 }
 
 .workspace-stats dt {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--secondary);
 }
 
 .workspace-stats dd {
-  margin: 2px 0 0;
+  margin: 0;
   font-family: var(--serif);
-  font-size: 24px;
-  line-height: 1.1;
+  font-size: 28px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ask Tejas: the featured entry, set apart from the plain links below */
+.workspace-tejas {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid #d6e3fb;
+  border-radius: 18px;
+  background: #f2f6fe;
+  text-align: left;
+  color: var(--text);
+  transition: background-color 160ms ease;
+}
+
+.workspace-tejas .workspace-nav-text strong {
+  color: #1f3f8f;
+}
+
+.workspace-tejas > svg:last-child {
+  flex: none;
+  color: #1f3f8f;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .workspace-tejas:hover {
+    background: #e8effc;
+  }
 }
 
 .workspace-nav {
@@ -3158,19 +3241,14 @@ svg.lucide {
 }
 
 .workspace-nav-icon {
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   flex: none;
   display: grid;
   place-items: center;
   border-radius: 12px;
-  background: #f3f2ee;
-  color: var(--text);
-}
-
-.workspace-nav > button.is-accent .workspace-nav-icon {
-  background: var(--ink);
-  color: #fff;
+  background: #f6f5f2;
+  color: var(--secondary);
 }
 
 .workspace-nav-text {
